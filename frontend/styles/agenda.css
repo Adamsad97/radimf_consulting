@@ -1,0 +1,176 @@
+/* Agenda de l'agent (espace professionnel) */
+
+@layer components {
+  /* Barre d'outils : semaine affichée, navigation groupée, actions */
+  .agenda-entete {
+    @apply mb-4 flex flex-wrap items-center justify-between gap-3;
+  }
+
+  .agenda-periode {
+    @apply flex flex-col;
+  }
+
+  .agenda-titre {
+    @apply m-0 text-intro font-bold text-titre;
+  }
+
+  .agenda-periode .hint {
+    @apply m-0;
+  }
+
+  .agenda-outils {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  /* ‹ | Aujourd'hui | › : boutons accolés, compacts */
+  .agenda-pagination {
+    @apply inline-flex overflow-hidden rounded-champ border border-solid border-bordure-champ bg-surface;
+  }
+
+  .agenda-pagination-bouton {
+    @apply h-9 min-w-9 cursor-pointer border-0 bg-transparent px-2.5 text-petit font-bold text-titre;
+  }
+
+  .agenda-pagination-bouton:hover {
+    @apply bg-fond;
+  }
+
+  .agenda-pagination-centre {
+    @apply border-0 border-x border-solid border-bordure-champ px-3.5;
+  }
+
+  .agenda-action {
+    @apply inline-flex h-9 items-center rounded-champ border border-solid border-bordure-champ bg-surface px-3.5 text-petit font-bold text-titre no-underline;
+  }
+
+  .agenda-action:hover {
+    @apply border-titre;
+  }
+
+  .agenda-action-principale {
+    @apply border-vert bg-vert text-white dark:border-titre;
+  }
+
+  .agenda-action-principale:hover {
+    @apply bg-vert-fonce;
+  }
+
+  /* Grille : un seul cadre, jours séparés par de fins filets (fond gris des interstices) */
+  .agenda-grille {
+    @apply grid grid-cols-(--colonnes) gap-px overflow-hidden rounded-xl border border-solid border-ligne bg-ligne;
+    @apply max-tablette:grid-cols-1;
+  }
+
+  .agenda-jour {
+    @apply flex min-w-0 flex-col bg-surface;
+  }
+
+  .agenda-jour-entete {
+    @apply m-0 flex flex-col items-center gap-0.5 border-0 border-b border-solid border-ligne bg-fond px-2 py-2.5;
+    @apply max-tablette:flex-row max-tablette:justify-start max-tablette:gap-2;
+  }
+
+  .agenda-jour-nom {
+    @apply text-surtitre font-bold tracking-legende text-gris uppercase;
+  }
+
+  .agenda-jour-numero {
+    @apply flex size-9 items-center justify-center rounded-full text-h3 font-bold text-encre;
+  }
+
+  /* Aujourd'hui : numéro dans une pastille verte */
+  .agenda-jour-aujourdhui .agenda-jour-nom {
+    @apply text-titre;
+  }
+
+  .agenda-jour-aujourdhui .agenda-jour-numero {
+    @apply bg-vert text-white;
+  }
+
+  .agenda-jour-contenu {
+    @apply min-h-40 flex-1 p-2;
+    @apply max-tablette:min-h-0;
+  }
+
+  .agenda-liste {
+    @apply m-0 flex list-none flex-col gap-1.5 p-0;
+  }
+
+  .agenda-vide {
+    @apply m-0 pt-2 text-center text-legende text-gris;
+  }
+
+  /* Rendez-vous : bloc compact, filet de couleur selon le statut */
+  .agenda-rdv {
+    @apply flex w-full min-w-0 cursor-pointer flex-col items-stretch gap-0.5 rounded-md border-0 border-l-3 border-solid border-l-titre bg-pastille px-2.5 py-2 text-left;
+    @apply transition-shadow duration-150;
+  }
+
+  .agenda-rdv:hover {
+    @apply shadow-carte;
+  }
+
+  .agenda-rdv:focus-visible {
+    @apply outline-2 outline-offset-1 outline-titre;
+  }
+
+  .agenda-rdv-ligne {
+    @apply flex items-baseline justify-between gap-2;
+  }
+
+  .agenda-rdv-heure {
+    @apply text-legende font-bold text-titre tabular-nums;
+  }
+
+  .agenda-rdv-duree {
+    @apply text-legende text-gris-sur-teinte;
+  }
+
+  .agenda-rdv-nom {
+    @apply truncate text-petit font-bold text-encre;
+  }
+
+  /* Prestation : deux lignes au plus (« Accompagnement administratif » reste lisible) */
+  .agenda-rdv-meta {
+    @apply line-clamp-2 text-legende leading-tight text-gris-sur-teinte;
+  }
+
+  .agenda-rdv-statut {
+    @apply mt-0.5 self-start text-legende font-bold;
+  }
+
+  .agenda-rdv-effectue {
+    @apply border-l-sable bg-note;
+  }
+
+  .agenda-rdv-effectue .agenda-rdv-statut,
+  .agenda-rdv-absent .agenda-rdv-statut {
+    @apply text-brun;
+  }
+
+  .agenda-rdv-absent {
+    @apply border-l-brun bg-fond;
+  }
+
+  .agenda-rdv-annule {
+    @apply border-l-bordure-champ bg-fond opacity-70;
+  }
+
+  .agenda-rdv-annule .agenda-rdv-nom {
+    @apply text-gris line-through;
+  }
+
+  .agenda-rdv-annule .agenda-rdv-statut {
+    @apply text-gris;
+  }
+
+  /* Fiche d'un rendez-vous */
+  .fiche-titre {
+    @apply first-letter:uppercase;
+  }
+
+  /* Pastille placée après un texte */
+  .pill-apres {
+    @apply ml-2;
+  }
+}

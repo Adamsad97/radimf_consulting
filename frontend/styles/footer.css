@@ -1,0 +1,48 @@
+/* Pied de page du site */
+
+@layer components {
+  .site-footer {
+    @apply bg-pied px-6 pt-4 pb-3 text-petit text-pied-texte;
+  }
+
+  /* Lignes rapprochées */
+  .foot p {
+    @apply m-0;
+  }
+
+  .foot strong {
+    @apply mb-0.5 block;
+  }
+
+  .foot {
+    @apply mx-auto flex max-w-contenu flex-wrap items-end justify-between gap-x-6 gap-y-3;
+  }
+
+  /* Coordonnées et bouton « Prendre rendez-vous » sur une même ligne */
+  .foot-contact {
+    @apply flex flex-wrap items-center gap-x-5 gap-y-2;
+  }
+
+  .foot strong {
+    @apply text-pied-titre text-white;
+  }
+
+  /* Titre « Nous contacter » (lien vers la page Contact), e-mail et téléphone cliquables */
+  .foot a:not(.btn) {
+    @apply text-pied-texte no-underline underline-offset-2 hover:underline;
+  }
+
+  /* Même taille que le titre « RADIMF » */
+  .foot .foot-titre-lien {
+    @apply text-pied-titre text-white;
+  }
+
+  /* Liens légaux et réseaux sociaux, sous le pied de page */
+  .foot-liens {
+    @apply mx-auto mt-3 flex max-w-contenu flex-wrap gap-x-5 gap-y-2 border-0 border-t border-solid border-separateur pt-2 text-legende;
+  }
+
+  .foot-liens a {
+    @apply text-pied-texte underline-offset-2 hover:underline;
+  }
+}

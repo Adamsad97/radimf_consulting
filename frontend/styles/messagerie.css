@@ -1,0 +1,171 @@
+/* Messagerie et notifications (espace bénéficiaire) */
+
+@layer components {
+  /* Liste des conversations + fil */
+  .messagerie {
+    @apply mt-5 grid grid-cols-messagerie overflow-hidden rounded-xl border border-solid border-bordure;
+    @apply max-tablette:grid-cols-1;
+  }
+
+  .conversations {
+    @apply m-0 list-none border-r border-solid border-bordure bg-fond p-0;
+    @apply max-tablette:border-r-0;
+  }
+
+  /* Sur mobile : la liste, ou bien le fil ouvert */
+  .messagerie-ouverte .conversations {
+    @apply max-tablette:hidden;
+  }
+
+  .conversation {
+    @apply flex w-full cursor-pointer flex-col gap-1 border-0 border-b border-solid border-bordure bg-transparent px-4 py-3 text-left;
+  }
+
+  .conversation:hover {
+    @apply bg-creme;
+  }
+
+  /* Bordure gauche verte ; le retrait compense sa largeur (4 + 12 = 16 px) */
+  .conversation-active,
+  .conversation-active:hover {
+    @apply border-l-4 border-l-titre bg-surface pl-3;
+  }
+
+  .conversation-haut {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  .conversation-sujet {
+    @apply font-bold text-titre;
+  }
+
+  .conversation-meta {
+    @apply text-petit text-gris;
+  }
+
+  .conversation-extrait {
+    @apply truncate text-petit text-encre;
+  }
+
+  /* Pastille du nombre de non-lus */
+  .badge {
+    @apply inline-flex min-w-5 items-center justify-center rounded-pastille bg-sable px-1.5 text-surtitre font-bold text-texte-bouton;
+  }
+
+  /* Fil d'une conversation */
+  .fil,
+  .fil-vide {
+    @apply flex min-w-0 flex-col bg-surface;
+  }
+
+  .fil-vide {
+    @apply justify-center p-5;
+    @apply max-tablette:hidden;
+  }
+
+  .fil-entete {
+    @apply border-b border-solid border-bordure px-5 py-3;
+  }
+
+  .fil-retour {
+    @apply hidden cursor-pointer border-0 bg-transparent p-0;
+    @apply max-tablette:inline-block;
+  }
+
+  .fil-sujet {
+    @apply mb-0;
+  }
+
+  .bulles {
+    @apply m-0 flex max-h-100 list-none flex-col gap-3 overflow-y-auto p-5;
+  }
+
+  .bulle {
+    @apply max-w-4/5 self-start rounded-xl rounded-tl-sm border border-solid border-bordure bg-surface px-4 py-3;
+  }
+
+  .bulle-moi {
+    @apply self-end rounded-xl rounded-tr-sm border-creme bg-creme;
+  }
+
+  .bulle-auteur {
+    @apply block text-petit text-gris;
+  }
+
+  .bulle-texte {
+    @apply mt-1 mb-0 whitespace-pre-line;
+  }
+
+  .bulle-piece {
+    @apply mt-2;
+  }
+
+  /* Pièce jointe : télécharger ou voir dans le site */
+  .bulle-pieces {
+    @apply mt-2 flex flex-wrap items-center gap-2;
+  }
+
+  .bulle-pieces .bulle-piece {
+    @apply mt-0;
+  }
+
+  /* Document transmis par le bénéficiaire : trace seulement, sans lien */
+  .bulle-piece-transmise {
+    @apply block text-petit font-bold text-titre;
+  }
+
+  .redaction-aide {
+    @apply mt-2 mb-0;
+  }
+
+  /* Rédaction */
+  .redaction {
+    @apply border-t border-solid border-bordure p-4;
+  }
+
+  .redaction textarea {
+    @apply min-h-20 w-full rounded-champ border border-solid border-bordure-champ bg-surface px-3 py-2;
+  }
+
+  .redaction textarea::placeholder {
+    @apply text-placeholder;
+  }
+
+  /* Pièce jointe choisie avant l'envoi */
+  .piece-jointe {
+    @apply mt-2;
+  }
+
+  .redaction-bas {
+    @apply mt-2 flex flex-wrap items-center justify-between gap-2;
+  }
+
+  /* Notifications */
+  .notifications-entete {
+    @apply mb-3 flex flex-wrap items-center justify-between gap-2;
+  }
+
+  .notifications {
+    @apply m-0 flex list-none flex-col gap-2 p-0;
+  }
+
+  .notification {
+    @apply flex items-center gap-3 rounded-md border border-solid border-ligne bg-surface px-4 py-3 text-encre no-underline;
+  }
+
+  .notification:hover {
+    @apply border-sable;
+  }
+
+  .notification-non-lue {
+    @apply border-l-4 border-l-sable bg-note;
+  }
+
+  .notification-non-lue .notification-texte {
+    @apply font-bold;
+  }
+
+  .notification-icone {
+    @apply flex size-10 shrink-0 items-center justify-center rounded-full bg-fond text-intro;
+  }
+}

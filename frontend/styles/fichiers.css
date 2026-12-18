@@ -1,0 +1,138 @@
+/* Fichiers : dépôt, liste des documents, actions, aperçu */
+
+@layer components {
+  /* Zone de dépôt de documents (glisser-déposer) */
+  .dropzone {
+    @apply mb-4 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-formulaire border-2 border-dashed border-bordure-champ bg-fond p-7.5 text-center;
+  }
+
+  .dropzone:hover,
+  .dropzone-active {
+    @apply border-titre bg-creme;
+  }
+
+  .dropzone:focus-within {
+    @apply outline-2 outline-offset-2 outline-sable outline-solid;
+  }
+
+  .dropzone-icon {
+    @apply text-symbole text-titre;
+  }
+
+  .dropzone-title {
+    @apply font-bold text-titre;
+  }
+
+  .dropzone-text {
+    @apply text-petit text-encre;
+  }
+
+  .dropzone-link {
+    @apply font-bold text-titre underline;
+  }
+
+  .dropzone-input {
+    @apply sr-only;
+  }
+
+  /* Liste des documents ajoutés */
+  .files {
+    @apply mt-0 mb-4 flex list-none flex-col gap-2 p-0;
+  }
+
+  .file {
+    @apply flex items-center gap-3 rounded-md border border-solid border-ligne bg-surface px-4 py-3;
+  }
+
+  .file-name {
+    @apply min-w-0 flex-1 truncate text-petit font-bold text-encre;
+  }
+
+  /* Nom + informations sur deux lignes */
+  .file-infos {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+
+  .file-meta {
+    @apply text-petit text-gris;
+  }
+
+  .file-size {
+    @apply text-petit text-gris;
+  }
+
+  /* Miniature (image) ou icône (PDF) */
+  .file-thumb {
+    @apply relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-fond text-intro;
+  }
+
+  .file-thumb-image {
+    @apply object-cover;
+  }
+
+  /* Boutons « Voir », « Retirer », « Fermer » */
+  .file-action {
+    @apply inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-solid border-bordure-champ bg-surface px-3 py-1 text-petit text-titre no-underline;
+    @apply max-mobile:p-2;
+  }
+
+  /* Sur mobile, les boutons d'action n'affichent que leur icône */
+  .file-action-label {
+    @apply max-mobile:sr-only;
+  }
+
+  /* Icône placée à côté d'un texte */
+  .icon {
+    @apply size-4 shrink-0;
+  }
+
+  /* Icône dans une ligne de texte (nom d'une pièce jointe) */
+  .icon-en-ligne {
+    @apply mr-1 inline-block align-text-bottom;
+  }
+  .file-action:hover {
+    @apply border-titre;
+  }
+
+  /* Action destructive (« Retirer ») */
+  .file-action-danger {
+    @apply border-bordure-erreur text-erreur;
+  }
+
+  .file-action-danger:hover {
+    @apply border-erreur bg-fond-erreur;
+  }
+
+  /* Fenêtre d'aperçu d'un document */
+  .preview {
+    @apply m-auto w-full max-w-4xl rounded-formulaire border-0 bg-surface p-0;
+    @apply backdrop:bg-encre/70;
+  }
+
+  .preview-head {
+    @apply flex items-center justify-between gap-4 border-b border-solid border-ligne px-5 py-3;
+    @apply max-mobile:flex-wrap max-mobile:gap-2 max-mobile:px-4;
+  }
+
+  .preview-title {
+    @apply min-w-0 truncate font-bold text-titre;
+    @apply max-mobile:basis-full;
+  }
+
+  .preview-actions {
+    @apply flex shrink-0 flex-wrap items-center gap-2;
+  }
+
+  .preview-body {
+    @apply relative h-160 bg-fond;
+    @apply max-mobile:h-100;
+  }
+
+  .preview-image {
+    @apply object-contain;
+  }
+
+  .preview-frame {
+    @apply size-full border-0;
+  }
+}

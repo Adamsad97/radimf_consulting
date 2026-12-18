@@ -1,0 +1,99 @@
+/* Page d'accueil */
+
+@layer components {
+  /* Bandeau principal */
+  .hero {
+    @apply flex items-center bg-hero text-white;
+  }
+
+  .hero .wrap {
+    @apply grid w-full grid-cols-hero items-center gap-10.5;
+    @apply max-tablette:grid-cols-1;
+  }
+
+  /* Titre principal : toujours sur une seule ligne */
+  .hero h1 {
+    @apply whitespace-nowrap;
+    @apply max-mobile:text-h1-mobile;
+  }
+
+  /* « Le bon chemin ensemble. » : reflet sable qui parcourt le titre */
+  .titre-reflet {
+    @apply relative inline-block bg-reflet fond-double bg-clip-text text-transparent animate-reflet;
+    @apply motion-reduce:animate-none motion-reduce:text-white;
+  }
+
+  /* Illustration : le chemin RADIMF (comprendre, orienter, accompagner, relier) */
+  .chemin-radimf {
+    @apply m-0 flex flex-col overflow-hidden rounded-2xl bg-chemin shadow-illustration;
+  }
+
+  .chemin-scene {
+    @apply block h-auto w-full;
+  }
+
+  .chemin-decor {
+    @apply animate-flotter motion-reduce:animate-none;
+  }
+
+  .chemin-decor-creme {
+    @apply fill-sur-vert/25;
+  }
+
+  .chemin-decor-sable {
+    @apply fill-sable/30;
+  }
+
+  .chemin-route {
+    @apply fill-none stroke-white/15 stroke-14;
+  }
+
+  .chemin-pointilles {
+    @apply fill-none stroke-sur-vert/80 stroke-2 animate-pas motion-reduce:animate-none;
+  }
+
+  /* Étape : pastille crème, icône verte ; elle s'anime au passage du voyageur */
+  .chemin-pastille {
+    @apply transform-fill origin-center animate-etape motion-reduce:animate-none;
+  }
+
+  .chemin-pastille > circle {
+    @apply fill-sur-vert stroke-sable stroke-2;
+  }
+
+  .chemin-icone {
+    @apply stroke-vert stroke-2;
+  }
+
+  .chemin-onde {
+    @apply fill-none stroke-sable stroke-2 opacity-0 transform-fill origin-center animate-onde motion-reduce:animate-none;
+  }
+
+  .chemin-voyageur-halo {
+    @apply fill-sable/35;
+  }
+
+  .chemin-voyageur-point {
+    @apply fill-sable stroke-white stroke-2;
+  }
+
+  .chemin-voyageur {
+    @apply motion-reduce:hidden;
+  }
+
+  /* Légende : le mot de l'étape atteinte s'allume */
+  .chemin-legende {
+    @apply m-0 mx-4 mb-4 flex list-none flex-wrap justify-center gap-x-1 gap-y-1 rounded-lg bg-fond-legende px-3 py-3 text-legende tracking-legende text-white uppercase;
+  }
+
+  .chemin-legende li {
+    @apply rounded-full px-2.5 py-1 animate-mot motion-reduce:animate-none;
+  }
+
+  /* Décalage de chaque étape (pastille et mot) : arrivée du voyageur */
+  .chemin-etape:nth-child(1) > *, .chemin-legende li:nth-child(1) { @apply decalage-1; }
+  .chemin-etape:nth-child(2) > *, .chemin-legende li:nth-child(2) { @apply decalage-2; }
+  .chemin-etape:nth-child(3) > *, .chemin-legende li:nth-child(3) { @apply decalage-3; }
+  .chemin-etape:nth-child(4) > *, .chemin-legende li:nth-child(4) { @apply decalage-4; }
+
+}

@@ -1,0 +1,181 @@
+/* Espace administrateur : comptes, paramétrage */
+
+@layer components {
+  /* Donnée d'un compte (e-mail, identifiant), masquée par défaut */
+  .compte-donnee {
+    @apply flex flex-wrap items-center gap-x-2 gap-y-1;
+  }
+
+  /* Bouton icône (œil) : afficher ou masquer l'identifiant */
+  .bouton-oeil {
+    @apply inline-flex cursor-pointer items-center rounded-md border-0 bg-transparent p-1 text-titre transition-colors hover:bg-pastille;
+  }
+
+  /* Renvoyer l'identifiant : survol en douceur, icône qui s'envole à l'envoi, coche une fois envoyé */
+  .bouton-renvoi {
+    @apply inline-flex cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-2 py-1 text-petit text-titre transition-colors duration-200 hover:bg-pastille;
+    @apply disabled:cursor-default;
+  }
+
+  .bouton-renvoi .icon {
+    @apply transition-transform duration-200;
+  }
+
+  .bouton-renvoi:hover .icon {
+    @apply -translate-y-0.5;
+  }
+
+  .bouton-renvoi-envoi .icon {
+    @apply animate-envol motion-reduce:animate-none;
+  }
+
+  .bouton-renvoi-envoye {
+    @apply bg-pastille font-bold;
+  }
+
+  .bouton-renvoi-envoye .icon {
+    @apply animate-apparition-coche motion-reduce:animate-none;
+  }
+
+  /* Liste des permissions d'un compte */
+  .permissions {
+    @apply m-0 mb-4 border-0 p-0;
+  }
+
+  .permission {
+    @apply mb-2;
+  }
+
+  /* Paramétrage : réglage pas encore disponible */
+  .reglage-a-venir {
+    @apply opacity-70;
+  }
+
+  /* Paramétrage : délais */
+  .delais {
+    @apply mb-4 flex flex-col gap-3;
+  }
+
+  .delai {
+    @apply rounded-md border border-solid border-ligne bg-surface px-4 py-3;
+  }
+
+  .delai-aide {
+    @apply mt-0 mb-2;
+  }
+
+  .delai-saisie {
+    @apply flex items-center gap-2 text-petit;
+  }
+
+  .delai-saisie input {
+    @apply w-24 rounded-champ border border-solid border-bordure-champ bg-surface h-9.5 px-3 leading-tight;
+  }
+
+  /* Paramétrage : étapes d'un type de dossier */
+  .etapes-modele {
+    @apply mt-0 mb-3 flex list-none flex-col gap-2 p-0;
+  }
+
+  .etape-modele {
+    @apply flex flex-wrap items-center gap-2 rounded-md border border-solid border-ligne bg-surface px-3 py-2;
+  }
+
+  /* Pièces attendues d'une étape (volet repliable sous l'étape) */
+  .pieces-etape {
+    @apply basis-full pl-9 text-petit;
+  }
+
+  .pieces-etape summary {
+    @apply cursor-pointer font-bold text-titre;
+  }
+
+  .pieces-etape-liste {
+    @apply my-2 flex list-none flex-col gap-1.5 p-0;
+  }
+
+  .pieces-etape-piece {
+    @apply flex items-center justify-between gap-2 rounded-md bg-fond px-3 py-1.5;
+  }
+
+  .pieces-etape .ajout-ligne {
+    @apply mb-1;
+  }
+
+  .etape-modele-numero {
+    @apply flex size-7 shrink-0 items-center justify-center rounded-full bg-pastille text-petit font-bold text-titre;
+  }
+
+  .etape-modele > input {
+    @apply min-w-0 flex-1 rounded-champ border border-solid border-bordure-champ bg-surface h-9.5 px-3 leading-tight;
+  }
+
+  .etape-modele .file-action:disabled {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  /* Paramétrage : fermetures (l'avertissement passe sous les dates) */
+  .fermeture {
+    @apply items-start;
+  }
+
+  /* Paramétrage : modèles de messages */
+  .champ-modele {
+    @apply mb-5;
+  }
+
+  .champ-modele input {
+    @apply box-border w-full rounded-champ border border-solid border-bordure-champ bg-surface h-9.5 px-3 leading-tight;
+  }
+
+  .champ-modele textarea {
+    @apply box-border w-full rounded-champ border border-solid border-bordure-champ bg-surface px-3 py-2;
+  }
+
+  .variables {
+    @apply mt-2 flex flex-wrap gap-1.5;
+  }
+
+  .variable {
+    @apply cursor-pointer rounded-pastille border border-solid border-bordure-champ bg-fond px-2.5 py-1 text-petit text-titre;
+  }
+
+  .variable:hover {
+    @apply border-titre;
+  }
+
+
+  .apercu-modele {
+    @apply mt-2 rounded-md bg-creme px-4 py-3 text-petit;
+  }
+
+  .apercu-modele-titre {
+    @apply mb-1 block font-bold text-gris;
+  }
+
+  .apercu-modele p {
+    @apply m-0 whitespace-pre-line;
+  }
+
+  /* Annuaire des bénéficiaires : pastille d'initiales, nom et suivi, étiquettes, lien vers la fiche */
+  .annuaire-ligne {
+    @apply flex-nowrap max-mobile:flex-wrap;
+  }
+
+  .annuaire-ligne .file-infos {
+    @apply flex-1;
+  }
+
+  .annuaire-etiquettes {
+    @apply flex flex-wrap gap-1.5;
+  }
+
+  /* Suivi des e-mails : un échec est signalé par un liseré rouge ; contenu du message dans sa fenêtre */
+  .envoi-echec {
+    @apply border-l-4 border-l-erreur;
+  }
+
+  .envoi-corps {
+    @apply mt-4 rounded-md bg-fond p-4 whitespace-pre-line;
+  }
+}

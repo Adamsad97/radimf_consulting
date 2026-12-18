@@ -1,0 +1,142 @@
+/* Ateliers : cartes de session (site public, espace bénéficiaire, administration) et participants */
+
+@layer components {
+  .ateliers {
+    @apply m-0 flex list-none flex-col gap-3 p-0;
+  }
+
+  .atelier {
+    @apply grid grid-cols-atelier items-start gap-x-4 gap-y-3 rounded-md border border-solid border-ligne bg-surface p-4 transition-shadow hover:shadow-md;
+  }
+
+  .atelier-annule {
+    @apply bg-fond opacity-75;
+  }
+
+  .atelier-annule .atelier-titre {
+    @apply line-through decoration-gris;
+  }
+
+  /* Pastille de date façon calendrier */
+  .atelier-date {
+    @apply flex w-16 shrink-0 flex-col items-center rounded-md bg-vert py-2 text-legende font-bold text-white uppercase;
+  }
+
+  .atelier-jour {
+    @apply text-h2 leading-none text-sable;
+  }
+
+  .atelier-infos {
+    @apply min-w-0 flex-1;
+  }
+
+  .atelier-titre {
+    @apply m-0 mb-1 text-base text-titre;
+  }
+
+  .atelier-meta {
+    @apply m-0 text-petit text-gris;
+  }
+
+  .modal .atelier-meta {
+    @apply mb-5;
+  }
+
+  .atelier-places {
+    @apply m-0 mt-2 flex items-center gap-2 text-legende font-semibold text-encre;
+  }
+
+  .atelier-jauge {
+    @apply relative h-1.5 w-24 overflow-hidden rounded-full bg-ligne;
+  }
+
+  .atelier-jauge-remplie {
+    @apply absolute inset-y-0 left-0 w-(--part) rounded-full bg-sable;
+  }
+
+  .atelier-actions {
+    @apply col-start-2 flex flex-wrap items-center gap-2;
+    @apply max-mobile:col-span-2 max-mobile:col-start-1;
+  }
+
+  .ateliers-section-titre {
+    @apply mt-12;
+  }
+
+  /* Participants d'une session */
+  .participants-titre {
+    @apply mt-5 mb-2 flex flex-wrap items-baseline gap-x-3 text-base;
+  }
+
+  .participants-bilan {
+    @apply text-petit font-normal text-gris;
+  }
+
+  .participants {
+    @apply m-0 list-none overflow-hidden rounded-md border border-solid border-ligne p-0;
+  }
+
+  .participant {
+    @apply flex flex-wrap items-center gap-3 px-4 py-2.5;
+  }
+
+  .participant + .participant {
+    @apply border-0 border-t border-solid border-ligne;
+  }
+
+  .participant-rang {
+    @apply inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-pastille text-legende font-bold text-titre;
+  }
+
+  .participant-nom {
+    @apply flex flex-1 flex-col font-semibold;
+  }
+
+  .participant-origine {
+    @apply text-legende font-normal text-gris;
+  }
+
+  .participant-contact {
+    @apply mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-petit font-normal text-gris;
+  }
+
+  .participant-donnee {
+    @apply inline-flex items-center gap-1;
+  }
+
+  .participant-contact strong {
+    @apply font-semibold text-encre;
+  }
+
+  .participant-besoin {
+    @apply mt-1 self-start rounded-pastille bg-note px-2.5 py-0.5 text-legende font-semibold text-brun;
+  }
+
+  .participant-presence {
+    @apply inline-flex overflow-hidden rounded-champ border border-solid border-bordure-champ;
+  }
+
+  .presence {
+    @apply cursor-pointer border-0 bg-surface px-3 py-1.5 text-petit font-semibold text-gris transition-colors hover:bg-fond;
+  }
+
+  .presence + .presence {
+    @apply border-0 border-l border-solid border-bordure-champ;
+  }
+
+  .presence-present[aria-pressed="true"] {
+    @apply bg-vert text-white dark:bg-titre dark:text-fond;
+  }
+
+  .presence-absent[aria-pressed="true"] {
+    @apply bg-brun text-white;
+  }
+
+  .participants-ajout {
+    @apply mt-6 rounded-md border border-dashed border-bordure-champ bg-fond p-4;
+  }
+
+  .participants-ajout .participants-titre {
+    @apply mt-0;
+  }
+}

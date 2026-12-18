@@ -1,0 +1,109 @@
+/* Listes : pagination, bouton de tri, changement de page */
+
+@layer components {
+  /* Pagination : Précédent, numéros de page (page courante en vert), Suivant, puis la position dans la liste */
+  .pagination {
+    @apply mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-formulaire border border-solid border-ligne bg-fond px-3 py-3;
+  }
+
+  .pagination-fleche {
+    @apply inline-flex cursor-pointer items-center gap-1 rounded-full border border-solid border-bordure-bouton bg-surface px-4 py-2 text-petit font-bold text-titre transition-colors duration-200;
+    @apply hover:border-titre hover:bg-pastille;
+    @apply disabled:cursor-not-allowed disabled:border-ligne disabled:bg-surface disabled:opacity-40;
+    @apply max-mobile:px-2.5;
+  }
+
+  .pagination-fleche .icon {
+    @apply transition-transform duration-200;
+  }
+
+  .pagination-fleche:not(:disabled):first-child:hover .icon {
+    @apply -translate-x-0.5;
+  }
+
+  .pagination-fleche:not(:disabled):last-of-type:hover .icon {
+    @apply translate-x-0.5;
+  }
+
+  .pagination-fleche-libelle {
+    @apply max-mobile:sr-only;
+  }
+
+  .pagination-pages {
+    @apply m-0 flex list-none items-center gap-1 p-0;
+  }
+
+  .pagination-page {
+    @apply size-9 cursor-pointer rounded-full border-0 bg-transparent text-petit font-bold text-titre tabular-nums transition-colors duration-200 hover:bg-pastille;
+  }
+
+  .pagination-page[aria-current="page"] {
+    @apply bg-vert text-white shadow-carte dark:ring-1 dark:ring-titre;
+  }
+
+  .pagination-ellipse {
+    @apply px-1 text-gris;
+  }
+
+  .pagination-position {
+    @apply m-0 basis-full text-center text-legende text-gris tabular-nums;
+  }
+
+  /* Pagination resserrée, en pied de bloc : flèches de part et d'autre de « 1–5 sur 17 » */
+  .pagination-compacte {
+    @apply m-0 flex-nowrap rounded-none border-0 border-t border-bordure-bouton bg-transparent px-4 py-3;
+  }
+
+  .pagination-compacte .pagination-fleche {
+    @apply px-3 py-1.5 text-legende;
+  }
+
+  .pagination-compacte .pagination-fleche:first-child {
+    @apply order-1;
+  }
+
+  .pagination-compacte .pagination-position {
+    @apply order-2 basis-auto;
+  }
+
+  .pagination-compacte .pagination-fleche:last-of-type {
+    @apply order-3;
+  }
+
+  /* Sous un graphique en barres : un peu d'air avant la pagination */
+  .barres + .pagination-compacte,
+  .tableau-defilant + .pagination-compacte {
+    @apply mt-3 px-0 pb-0;
+  }
+
+  /* Bouton de tri d'une liste datée (du plus récent / du plus ancien) */
+  .bouton-tri {
+    @apply mr-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-solid border-bordure-bouton bg-surface px-3 py-1.5 text-legende font-bold text-titre transition-colors duration-200 hover:border-titre hover:bg-pastille;
+  }
+
+  /* Un peu d'air autour du bouton de tri, sous une recherche ou au-dessus d'une liste */
+  .recherche-champ + .bouton-tri {
+    @apply mt-3;
+  }
+
+  .bouton-tri + ul {
+    @apply mt-3;
+  }
+
+  .bouton-tri-libelle {
+    @apply max-mobile:sr-only;
+  }
+
+  .bouton-tri .icon {
+    @apply transition-transform duration-300;
+  }
+
+  .bouton-tri:active .icon {
+    @apply -scale-y-100;
+  }
+
+  /* Liste qui change de page : apparition en douceur */
+  .liste-paginee {
+    @apply animate-page motion-reduce:animate-none;
+  }
+}

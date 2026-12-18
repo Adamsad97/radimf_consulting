@@ -1,0 +1,235 @@
+/* Tableaux de bord : en-tête, indicateurs, blocs, lignes */
+
+@layer components {
+  /* Tableaux de bord : en-tête (titre et date sur une ligne) */
+  .entete-tableau {
+    @apply mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-linear-to-br from-vert to-vert-fonce px-6 py-5;
+  }
+
+  .entete-tableau-titre {
+    @apply m-0 text-white;
+  }
+
+  .entete-tableau-date {
+    @apply m-0 rounded-pastille bg-white/10 px-3 py-1 text-petit font-medium text-sur-vert;
+  }
+
+  /* Indicateurs clés : cartes côte à côte (icône, valeur, libellé, évolution) */
+  .chiffres {
+    @apply m-0 mb-5 grid list-none grid-cols-4 gap-4 p-0;
+    @apply max-tablette:grid-cols-2 max-mobile:gap-3;
+  }
+
+  .chiffre {
+    @apply flex h-full flex-col gap-1 rounded-xl border border-solid border-transparent px-5 py-4 text-encre no-underline transition-colors;
+    @apply max-mobile:px-3.5 max-mobile:py-3;
+  }
+
+  .chiffres li:nth-child(4n + 1) .chiffre {
+    @apply bg-vert text-white;
+  }
+
+  .chiffres li:nth-child(4n + 2) .chiffre {
+    @apply bg-pastille;
+  }
+
+  .chiffres li:nth-child(4n + 3) .chiffre {
+    @apply bg-note;
+  }
+
+  .chiffres li:nth-child(4n + 4) .chiffre {
+    @apply bg-creme;
+  }
+
+  .chiffre:hover {
+    @apply border-titre;
+  }
+
+  .chiffres li:nth-child(4n + 1) .chiffre:hover {
+    @apply border-vert bg-vert-fonce;
+  }
+
+  .chiffres li:nth-child(4n + 1) .chiffre-valeur,
+  .chiffres li:nth-child(4n + 1) .chiffre-libelle {
+    @apply text-white;
+  }
+
+  .chiffres li:nth-child(4n + 1) .chiffre-evolution {
+    @apply text-sur-vert;
+  }
+
+  .chiffres li:nth-child(4n + 1) .chiffre-icone {
+    @apply bg-white/15 text-white;
+  }
+
+  .chiffre-libelle {
+    @apply text-petit font-medium text-encre;
+  }
+
+  .chiffre-icone {
+    @apply mb-2 flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface text-titre;
+  }
+
+  .chiffre-icone-trace {
+    @apply size-4.5;
+  }
+
+  .chiffre-valeur {
+    @apply text-h2 leading-h2 font-bold text-titre tabular-nums;
+  }
+
+  .chiffre-evolution {
+    @apply text-legende text-gris-sur-teinte;
+  }
+
+  /* Blocs sur deux colonnes */
+  .colonnes-tableau {
+    @apply mb-5 grid grid-cols-2 items-start gap-5;
+    @apply max-tablette:grid-cols-1;
+  }
+
+  /* Dernier bloc seul sur sa ligne, ou bloc « large » : toute la largeur, sans trou à droite */
+  .colonnes-tableau > :last-child:nth-child(odd),
+  .liste-tableau-large {
+    @apply col-span-2 max-tablette:col-span-1;
+  }
+
+  .colonnes-tableau-seule {
+    @apply grid-cols-1;
+  }
+
+  .colonnes-tableau > div {
+    @apply flex flex-col gap-5;
+  }
+
+  /* Bloc : carte blanche, en-tête compact (titre, compteur, précision, lien) */
+  .liste-tableau {
+    @apply overflow-hidden rounded-xl border border-solid border-ligne bg-surface;
+  }
+
+  .liste-tableau-entete {
+    @apply flex flex-wrap items-center gap-2 border-0 border-b border-solid border-ligne bg-pastille px-4 py-3;
+  }
+
+  .liste-tableau-ton-sable .liste-tableau-entete {
+    @apply bg-note;
+  }
+
+  .liste-tableau-ton-creme .liste-tableau-entete {
+    @apply border-bordure-bouton bg-bordure-bouton;
+  }
+
+  /* Bloc crème : tout le bloc teinté, pas seulement l'en-tête */
+  .liste-tableau-ton-creme {
+    @apply border-bordure-bouton bg-creme;
+  }
+
+  .liste-tableau-ton-creme .liste-legere li + li {
+    @apply border-bordure-bouton;
+  }
+
+  .liste-tableau-ton-creme .ligne-legere:hover {
+    @apply bg-surface/60;
+  }
+
+  .liste-tableau-ton-creme .activite-type,
+  .liste-tableau-ton-creme .activite-role-systeme {
+    @apply bg-surface;
+  }
+
+  .liste-tableau-ton-creme .activite-jour,
+  .liste-tableau-ton-creme .activite-type,
+  .liste-tableau-ton-creme .activite-heure,
+  .liste-tableau-ton-creme .activite-objet,
+  .liste-tableau-ton-creme .activite-filtre,
+  .liste-tableau-ton-creme .file-meta,
+  .liste-tableau-ton-creme .ligne-horaire,
+  .liste-tableau-ton-creme .liste-tableau-vide,
+  .liste-tableau-ton-creme .pagination-position {
+    @apply text-gris-sur-teinte;
+  }
+
+  .liste-tableau-ton-sombre .liste-tableau-entete {
+    @apply border-vert bg-vert;
+  }
+
+  .liste-tableau-ton-sombre .liste-tableau-entete h3,
+  .liste-tableau-ton-sombre .liste-tableau-lien {
+    @apply text-white;
+  }
+
+  .liste-tableau-ton-sombre .liste-tableau-precision {
+    @apply text-sur-vert;
+  }
+
+  .liste-tableau-entete h3 {
+    @apply m-0 text-base font-semibold text-titre;
+  }
+
+  .liste-tableau-precision {
+    @apply text-legende text-gris-sur-teinte;
+  }
+
+  .liste-tableau-lien {
+    @apply ml-auto text-legende font-semibold text-titre no-underline;
+  }
+
+  .liste-tableau-lien:hover {
+    @apply underline;
+  }
+
+  .liste-tableau-corps {
+    @apply p-4;
+  }
+
+  .liste-tableau-compteur {
+    @apply rounded-pastille bg-surface px-2 text-legende font-bold text-titre;
+  }
+
+  .liste-tableau-vide {
+    @apply m-0 px-4 py-5 text-petit text-gris;
+  }
+
+  /* Lignes compactes, séparées par un filet, toute la ligne est cliquable */
+  .liste-legere {
+    @apply m-0 list-none p-0;
+  }
+
+  .liste-legere li + li {
+    @apply border-0 border-t border-solid border-ligne;
+  }
+
+  .ligne-legere {
+    @apply flex items-center gap-3 px-4 py-3 text-encre no-underline;
+  }
+
+  .ligne-legere:hover {
+    @apply bg-fond;
+  }
+
+  .ligne-legere-titre {
+    @apply text-petit font-medium leading-snug text-encre first-letter:uppercase;
+  }
+
+  .ligne-legere-fleche {
+    @apply text-intro text-gris;
+  }
+
+  /* Colonne horaire : heure en vert, jour en dessous */
+  .ligne-horaire {
+    @apply flex w-14 shrink-0 flex-col self-start text-legende text-gris tabular-nums;
+  }
+
+  .ligne-horaire-heure {
+    @apply text-petit font-bold text-titre;
+  }
+
+  /* Barre de progression sous une ligne (étapes d'une démarche) */
+  .ligne-progression {
+    @apply mt-1.5 block h-1.5 w-full max-w-56 overflow-hidden rounded-full bg-pastille;
+  }
+
+  .ligne-progression > span {
+    @apply block h-full w-(--part) rounded-full bg-titre;
+  }
+}

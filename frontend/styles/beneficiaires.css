@@ -1,0 +1,81 @@
+/* Bénéficiaires (espace professionnel) : recherche, fiche, association à un dossier */
+
+@layer components {
+  /* Recherche d'un bénéficiaire (programmation, liste des fiches) */
+  .recherche {
+    @apply mb-5;
+  }
+
+  .recherche-label {
+    @apply mb-1.25 block text-petit font-bold;
+  }
+
+  .recherche-champ {
+    @apply w-full rounded-champ border border-solid border-bordure-champ bg-surface h-9.5 px-3 leading-tight;
+  }
+
+  .recherche-champ::placeholder {
+    @apply text-placeholder;
+  }
+
+  .recherche-resultats {
+    @apply mt-2 mb-2 flex list-none flex-col gap-1.5 p-0;
+  }
+
+  .recherche-resultat {
+    @apply flex w-full cursor-pointer flex-col items-start rounded-md border border-solid border-ligne bg-surface px-4 py-2.5 text-left text-encre no-underline;
+  }
+
+  .recherche-resultat:hover {
+    @apply border-sable;
+  }
+
+  .recherche-resultat-choisi,
+  .recherche-resultat-choisi:hover {
+    @apply border-titre bg-creme;
+  }
+
+  .recherche-nom {
+    @apply font-bold text-titre;
+  }
+
+  .recherche-nouveau {
+    @apply mt-1 font-bold;
+  }
+
+  /* En-tête « Nouveau bénéficiaire » */
+  .nouveau-entete {
+    @apply mb-2 flex flex-wrap items-center justify-between gap-2 text-intro text-titre;
+  }
+
+  /* Bouton présenté comme un lien */
+  .bouton-lien {
+    @apply mb-0 cursor-pointer border-0 bg-transparent p-0;
+  }
+
+  /* Formulaire en colonne (association à un dossier) */
+  .form-colonne {
+    @apply flex-col items-stretch;
+  }
+
+  /* Onglets « Dossier existant » / « Nouveau dossier » */
+  .onglets {
+    @apply mb-3 flex gap-1 border-b border-solid border-ligne;
+  }
+
+  .onglet {
+    @apply -mb-px cursor-pointer border-b-2 border-solid border-transparent px-3 py-2 text-petit font-bold text-gris;
+  }
+
+  .onglet-actif {
+    @apply border-titre text-titre;
+  }
+
+  .onglet:has(:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-sable outline-solid;
+  }
+
+  .onglet:has(:disabled) {
+    @apply cursor-not-allowed opacity-50;
+  }
+}

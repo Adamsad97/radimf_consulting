@@ -1,0 +1,152 @@
+/* En-tête du site */
+
+@layer components {
+  .site-header {
+    @apply sticky top-0 z-10 bg-surface shadow-entete;
+  }
+
+  .head {
+    @apply mx-auto flex max-w-entete items-center justify-between gap-4 px-5.5 py-3.5;
+    @apply max-tablette:flex-wrap;
+    @apply max-mobile:gap-2 max-mobile:px-4;
+  }
+
+  /* Logo texte */
+  .brand {
+    @apply cursor-pointer text-logo leading-none font-extrabold text-titre no-underline;
+  }
+
+  .brand small {
+    @apply mt-2 block text-sous-logo tracking-surtitre text-brun;
+  }
+
+  /* Menu (ordinateur : en ligne ; mobile : liste ouverte par le bouton burger) */
+  .site-nav {
+    @apply flex flex-wrap gap-1;
+    @apply max-tablette:hidden;
+  }
+
+  .site-nav.open {
+    @apply max-tablette:flex max-tablette:w-full max-tablette:flex-col max-tablette:border-t max-tablette:border-solid max-tablette:border-ligne max-tablette:pt-2;
+  }
+
+  .site-nav a {
+    @apply flex cursor-pointer items-center rounded-md px-2.25 py-2.25 text-center text-petit leading-bouton text-nav no-underline;
+    @apply max-tablette:px-3 max-tablette:py-3 max-tablette:text-left max-tablette:text-base;
+  }
+
+  .site-nav a:hover,
+  .site-nav a.active {
+    @apply bg-creme text-titre;
+  }
+
+  /* Lien mis en avant (Prendre rendez-vous) */
+  .site-nav a.cta {
+    @apply bg-vert! text-white! dark:ring-1 dark:ring-titre;
+    @apply max-tablette:hidden;
+  }
+
+  /* Sous-menus : déroulants sur ordinateur ; sur mobile, titre masqué et liens à plat dans le menu burger */
+  .sous-menu {
+    @apply relative;
+    @apply max-tablette:contents;
+  }
+
+  .sous-menu-titre {
+    @apply flex cursor-pointer items-center gap-1 rounded-md border-0 bg-transparent px-2.25 py-2.25 text-petit leading-bouton text-nav;
+    @apply max-tablette:hidden;
+  }
+
+  .sous-menu-titre:hover,
+  .sous-menu-titre.active,
+  .sous-menu-ouvert .sous-menu-titre {
+    @apply bg-creme text-titre;
+  }
+
+  .sous-menu-chevron {
+    @apply size-4 transition-transform motion-reduce:transition-none;
+  }
+
+  .sous-menu-ouvert .sous-menu-chevron {
+    @apply rotate-180;
+  }
+
+  .sous-menu-liste {
+    @apply absolute top-full left-0 z-20 mt-1 hidden min-w-48 flex-col gap-0.5 rounded-md border border-solid border-ligne bg-surface p-1.5 shadow-carte;
+    @apply max-tablette:contents;
+  }
+
+  /* Pont invisible au-dessus de la liste : le pointeur passe du titre à la liste sans la refermer */
+  .sous-menu-liste::before {
+    @apply absolute inset-x-0 -top-1.5 h-1.5 content-[''];
+  }
+
+  .sous-menu-ouvert .sous-menu-liste {
+    @apply flex max-tablette:contents;
+  }
+
+  /* Ordinateur : le survol ouvre aussi le sous-menu (appareils à pointeur seulement ; le mobile garde le menu burger) */
+  @media (hover: hover) {
+    .sous-menu:hover .sous-menu-liste {
+      @apply flex max-tablette:contents;
+    }
+
+    .sous-menu:hover .sous-menu-titre {
+      @apply bg-creme text-titre;
+    }
+
+    .sous-menu:hover .sous-menu-chevron {
+      @apply rotate-180;
+    }
+  }
+
+  .sous-menu-liste a {
+    @apply text-left;
+  }
+
+  /* Barre mobile : rendez-vous + bouton burger */
+  .nav-mobile-bar {
+    @apply hidden items-center gap-2;
+    @apply max-tablette:flex;
+  }
+
+  .nav-cta-mobile {
+    @apply rounded-md bg-vert px-3 py-2.25 text-petit leading-bouton font-bold text-white no-underline dark:ring-1 dark:ring-titre;
+  }
+
+  .nav-cta-court {
+    @apply hidden max-mobile:inline;
+  }
+
+  /* Masqué visuellement sur petit écran, mais lu par les lecteurs d'écran */
+  .nav-cta-long {
+    @apply max-mobile:sr-only;
+  }
+
+  .burger {
+    @apply inline-flex size-10 cursor-pointer items-center justify-center rounded-md border border-solid border-bordure-champ bg-surface text-titre;
+  }
+
+  .burger:hover {
+    @apply border-titre;
+  }
+
+  .burger-icon {
+    @apply size-6;
+  }
+
+  /* Thème : icône seule sur ordinateur (lune ou soleil), avec son libellé dans le menu mobile */
+  .choix-theme {
+    @apply inline-flex cursor-pointer items-center gap-2 rounded-md border border-solid border-bordure-champ bg-surface p-1.75 text-titre transition-colors hover:border-titre;
+    @apply max-tablette:mt-2 max-tablette:self-start max-tablette:px-3;
+  }
+
+  .choix-theme-icone {
+    @apply size-5;
+  }
+
+  .choix-theme-libelle {
+    @apply sr-only text-petit font-semibold;
+    @apply max-tablette:not-sr-only;
+  }
+}

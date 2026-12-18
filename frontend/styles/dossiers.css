@@ -1,0 +1,155 @@
+/* Dossiers de l'agent (espace professionnel) */
+
+@layer components {
+  /* Section d'écran avec titre et phrase d'aide */
+  .bloc {
+    @apply mt-8 border-t border-solid border-ligne pt-6;
+  }
+
+  .bloc-titre {
+    @apply mb-1;
+  }
+
+  .bloc-aide {
+    @apply mb-4;
+  }
+
+  /* Bouton sous une étape de la frise */
+  .frise-action {
+    @apply mt-1.5 self-start;
+  }
+
+  /* Pièces habituelles de l'étape en cours (proposées en un clic) */
+  .pieces-suggerees {
+    @apply mb-3 rounded-md bg-fond px-4 py-3;
+  }
+
+  .pieces-suggerees .hint {
+    @apply mt-0 mb-2;
+  }
+
+  .pieces-suggerees-boutons {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .ajout-ligne {
+    @apply mb-3 flex flex-wrap items-center gap-2;
+  }
+
+  .ajout-ligne input {
+    @apply min-w-0 flex-1 rounded-champ border border-solid border-bordure-champ bg-surface h-9.5 px-3 leading-tight;
+  }
+
+  .ajout-ligne input[type="date"] {
+    @apply flex-none;
+  }
+
+  .ajout-ligne .btn {
+    @apply m-0;
+  }
+
+  /* Pièces du dossier */
+  .piece-actions,
+  .piece-refus {
+    @apply flex w-full flex-wrap items-center gap-2;
+  }
+
+  .piece-refus .case-confirmation {
+    @apply my-0 basis-full;
+  }
+
+  .piece-refus > select,
+  .piece-refus > input {
+    @apply min-w-0 flex-1 rounded-champ border border-solid border-bordure-champ bg-surface px-2.5 py-1.5;
+  }
+
+  .piece-refus .file-action:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  /* Document apporté à l'agence : enregistrement par l'agent */
+  .reception-texte {
+    @apply m-0 basis-full;
+  }
+
+  .reception-copie {
+    @apply min-w-0 flex-1 px-3 py-1;
+  }
+
+  .piece-motif {
+    @apply text-petit font-bold text-erreur;
+  }
+
+  /* Étape bloquée par des pièces manquantes */
+  .frise-blocage {
+    @apply mt-1.5 rounded-md bg-note px-3 py-2 text-petit text-brun;
+  }
+
+  /* Actions de suivi */
+  .suivi {
+    @apply mb-0 items-center;
+  }
+
+  .suivi-fait {
+    @apply opacity-60;
+  }
+
+  .suivi-fait strong,
+  .suivi-fait span {
+    @apply line-through;
+  }
+
+  /* Observation interne */
+  .observation {
+    @apply border-l-gris bg-fond;
+  }
+
+  /* Zone de texte d'un formulaire libre */
+  .redaction-champ {
+    @apply mb-2 min-h-20 w-full rounded-champ border border-solid border-bordure-champ bg-surface px-3 py-2;
+  }
+
+  /* Lien mis en valeur (ex. vers la fiche) */
+  .lien-fort {
+    @apply font-bold text-titre;
+  }
+
+  /* Lien d'envoi sécurisé généré */
+  .lien-securise {
+    @apply rounded-md border border-dashed border-bordure-champ bg-fond p-4;
+  }
+
+  .dossiers-agent {
+    @apply mt-4;
+  }
+
+  /* Notes de transmission : en tête du dossier repris d'un autre agent */
+  .transmissions {
+    @apply mb-6 flex flex-col gap-3;
+  }
+
+  .transmission-entete {
+    @apply m-0 mb-1 text-legende text-brun;
+  }
+
+  .transmission-texte {
+    @apply m-0 whitespace-pre-line text-encre;
+  }
+
+  /* Partage pour avis : question posée, choix des agents */
+  .partage-question {
+    @apply mb-4;
+  }
+
+  .choix-partage {
+    @apply m-0 mb-4 flex flex-col gap-2 border-0 p-0;
+  }
+
+  .choix-partage legend {
+    @apply mb-2 p-0 text-petit font-bold;
+  }
+
+  .choix-agents {
+    @apply m-0 ml-7 flex list-none flex-col gap-1.5 p-0;
+  }
+}

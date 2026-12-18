@@ -1,0 +1,57 @@
+/*
+ * Mode sombre : data-theme="sombre" sur <html>, posé avant le premier affichage par le script de app/layout.tsx
+ * (choix enregistré, sinon préférence du système). Tout passe au noir, y compris les fonds verts de la charte ;
+ * le vert clair « titre » garde l'identité (titres, liens, traits d'accent, données). La variante dark: de Tailwind
+ * sert aux réglages propres à un composant (contour d'un élément sélectionné…).
+ */
+
+@custom-variant dark (&:where([data-theme=sombre], [data-theme=sombre] *));
+
+@layer base {
+  /* Contrôles natifs (champs date, barres de défilement) assortis au thème */
+  :root {
+    @apply scheme-light;
+  }
+
+  [data-theme="sombre"] {
+    @apply scheme-dark;
+
+    /* Fonds noirs, du plus profond (pied de page, page) au plus relevé (bandeaux, menu, teintes) */
+    --color-pied: #080a09;
+    --color-fond: #0d0f0e;
+    --color-vert-fonce: #111412;
+    --color-surface: #161918;
+    --color-vert: #1e2321;
+    --color-creme: #202422;
+    --color-pastille: #1b2320;
+    --color-note: #262119;
+    --color-fond-erreur: #2b1716;
+    --color-fond-legende: #0d0f0ec9;
+    --background-image-hero: linear-gradient(110deg, #0d0f0e 0%, #161918 62%, #1e2321 100%);
+    --background-image-chemin: linear-gradient(145deg, #2a302d, #161918);
+    --background-image-maintenance:
+      radial-gradient(circle at 72% 48%, #202624 0%, transparent 52%),
+      linear-gradient(135deg, #080a09 0%, #0d0f0e 55%, #141716 100%);
+
+    /* Textes : contraste d'au moins 4,5:1 sur tous les fonds ci-dessus */
+    --color-encre: #e6e9e7;
+    --color-gris: #a9b0ac;
+    --color-titre: #9fd0b2;
+    --color-nav: #d0d6d2;
+    --color-brun: #dcb88e;
+    --color-placeholder: #8d9490;
+    --color-erreur: #f19a92;
+
+    /* Filets et bordures */
+    --color-ligne: #282c2a;
+    --color-bordure: #2a2e2c;
+    --color-bordure-form: #2a2e2c;
+    --color-bordure-champ: #434946;
+    --color-bordure-bouton: #4a4335;
+    --color-bordure-erreur: #5c2a27;
+
+    /* Ombres plus marquées sur fond noir */
+    --shadow-entete: 0 2px 18px #0008;
+    --shadow-carte: 0 6px 18px #0006;
+  }
+}

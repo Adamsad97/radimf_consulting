@@ -1,0 +1,138 @@
+/*
+ * Charte graphique RADIMF
+ * Source : Cahier de charge/RADIMF_modele_site_interactif.html
+ *
+ * Toutes les valeurs propres à la maquette sont déclarées ici, dans le thème,
+ * pour être utilisées comme des classes Tailwind nommées (pas de valeurs [..]).
+ */
+@theme {
+  /* Inter (next/font, voir app/layout.tsx), Arial en secours */
+  --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;
+
+  /* Points de rupture de la maquette */
+  --breakpoint-mobile: 540px;
+  --breakpoint-tablette: 850px;
+
+  /* Largeurs maximales */
+  --container-texte: 720px;
+  --container-formulaire: 730px;
+  --container-contenu: 1120px;
+  --container-entete: 1180px;
+
+  /* Couleurs principales */
+  --color-vert: #244b3c;
+  --color-vert-fonce: #17372d;
+  --color-sable: #d1a477;
+  --color-creme: #f3ede3;
+  /* Crème des textes et traits posés sur le vert : identique dans les deux thèmes */
+  --color-sur-vert: #f3ede3;
+  /* Sable éclairci pour les petits textes posés sur le vert : le sable seul n'y atteint pas 4,5:1 */
+  --color-sable-clair: color-mix(in oklab, var(--color-sable) 70%, white);
+  --color-encre: #28332e;
+  --color-gris: #68736e;
+  /* Texte secondaire sur fond teinté (crème, vert pâle, sable pâle) : le gris n'y atteint pas 4,5:1 */
+  --color-gris-sur-teinte: color-mix(in oklab, var(--color-encre) 78%, white);
+
+  /*
+   * Couleurs par rôle : en mode clair, ce sont celles de la charte ; le mode sombre les redéfinit (sombre.css).
+   * Le vert et le sable de la charte, eux, ne changent jamais.
+   */
+  --color-surface: #fff; /* cartes, champs, en-tête */
+  --color-titre: #244b3c; /* titres, liens et textes en vert */
+  --color-erreur: oklch(50.5% 0.213 27.518); /* rouge des messages d'erreur */
+  --color-fond-erreur: oklch(97.1% 0.013 17.38);
+  --color-bordure-erreur: oklch(88.5% 0.062 18.334);
+
+  /* Couleurs secondaires */
+  --color-fond: #faf9f6;
+  --color-pied: #152e25;
+  --color-pied-texte: #dfe9e0;
+  --color-nav: #33483e;
+  --color-brun: #8b6a42;
+  --color-bordure: #e8e5dd;
+  --color-texte-bouton: #203328;
+  --color-bordure-bouton: #e2d5bd;
+  --color-note: #fff6e7;
+  --color-ligne: #e3e5df;
+  --color-pastille: #e4ede5;
+  --color-bordure-form: #e5e2db;
+  --color-bordure-champ: #cdd5cd;
+  --color-placeholder: #757575;
+  --color-fond-legende: #17392fc9;
+  --color-separateur: #ffffff2c;
+
+  /* Tailles de texte (l'interligne hérite de celui du texte courant, 1.6) */
+  --text-sous-logo: 9px;
+  --text-legende: 12px;
+  --text-surtitre: 12px;
+  --text-petit: 14px;
+  --text-bouton: 14px;
+  --text-intro: 18px;
+  --text-h3: 20px;
+  --text-pied-titre: 20px;
+  --text-logo: 27px;
+  --text-prix: 28px;
+  --text-symbole: 29px;
+  --text-h2: 28px;
+  --text-titre-page: 40px;
+  --text-h1: clamp(32px, 5vw, 52px);
+  --text-h1-mobile: clamp(22px, 7vw, 34px);
+
+  /* Interlignes */
+  --leading-texte: 1.6;
+  --leading-h1: 1.13;
+  --leading-h2: 1.2;
+  --leading-bouton: normal;
+
+  /* Espacement des lettres */
+  --tracking-surtitre: 2px;
+  --tracking-legende: 1.3px;
+  /* Grands titres : interlettrage légèrement resserré (rendu net avec Inter) */
+  --tracking-titre: -0.02em;
+
+  /* Arrondis */
+  --radius-champ: 7px;
+  --radius-formulaire: 14px;
+  --radius-pastille: 20px;
+
+  /* Ombres */
+  --shadow-entete: 0 2px 18px #17372d12;
+  --shadow-carte: 0 6px 18px #17372d0a;
+  --shadow-illustration: 0 22px 55px #0003;
+
+  /* Fonds dégradés */
+  --background-image-hero: linear-gradient(110deg, #17392f 0%, #2b5544 62%, #48705a 100%);
+  --background-image-chemin: linear-gradient(145deg, #6f9c82, #345e4a);
+
+  /* Grilles */
+  --grid-template-columns-hero: 1.4fr 0.6fr;
+  --grid-template-columns-tableau: 230px 1fr;
+  --grid-template-columns-messagerie: 280px 1fr;
+
+  /* Titre du bandeau d'accueil : un reflet sable parcourt le texte blanc */
+  --background-image-reflet: linear-gradient(
+    100deg,
+    var(--color-white) 0%,
+    var(--color-white) 40%,
+    var(--color-sable) 50%,
+    var(--color-white) 60%,
+    var(--color-white) 100%
+  );
+
+  /* Page de maintenance : fond vert nuit éclairé derrière l'illustration */
+  --background-image-maintenance:
+    radial-gradient(circle at 72% 48%, #2f5c4a 0%, transparent 52%),
+    linear-gradient(135deg, var(--color-pied) 0%, #17392f 55%, #1d4235 100%);
+  --color-coque: #c9d3cd;
+  --grid-template-columns-maintenance: 1fr 1.15fr;
+  /* Cartes de chiffres : autant de colonnes que la largeur le permet (9 rem minimum chacune) */
+  --grid-template-columns-chiffres: repeat(auto-fit, minmax(9rem, 1fr));
+  --grid-template-columns-atelier: auto 1fr;
+  --text-titre-maintenance: clamp(40px, 6vw, 68px);
+  --shadow-lueur: 0 0 22px #d1a47759;
+  --background-image-barre: linear-gradient(90deg, var(--color-sable), #ecd0ad);
+
+  /* Cartes de témoignage de l'accueil */
+  --text-guillemet: 140px;
+  --shadow-temoignage: 0 12px 28px #17372d33;
+}

@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "../styles/theme.css";
+@import "../styles/animations.css";
+@import "../styles/sombre.css";
+
+/*
+ * Styles par partie (règles écrites avec @apply).
+ * Après l'ajout d'un nouveau fichier ici, modifier ce commentaire
+ * (ou redémarrer `npm run dev`) : le serveur de développement le prendra alors en compte.
+ */
+@import "../styles/base.css";
+@import "../styles/listes.css";
+@import "../styles/header.css";
+@import "../styles/footer.css";
+@import "../styles/home.css";
+@import "../styles/espace.css";
+@import "../styles/fichiers.css";
+@import "../styles/tableaux-de-bord.css";
+@import "../styles/activite.css";
+@import "../styles/form.css";
+@import "../styles/rendez-vous.css";
+@import "../styles/demarches.css";
+@import "../styles/messagerie.css";
+@import "../styles/agenda.css";
+@import "../styles/disponibilites.css";
+@import "../styles/beneficiaires.css";
+@import "../styles/dossiers.css";
+@import "../styles/admin.css";
+@import "../styles/statistiques.css";
+@import "../styles/journal.css";
+@import "../styles/affectations.css";
+@import "../styles/connexion.css";
+@import "../styles/maintenance.css";
+@import "../styles/annonces.css";
+@import "../styles/ateliers.css";
+@import "../styles/satisfaction.css";

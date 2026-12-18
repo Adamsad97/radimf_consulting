@@ -1,0 +1,192 @@
+/* Espace administrateur : statistiques et rapport d'activité */
+
+@layer components {
+  /* Chiffres clés d'un thème (page Statistiques), en cartes dans leur bloc */
+  .chiffres-cles {
+    @apply m-0 grid list-none grid-cols-chiffres gap-3 p-0;
+  }
+
+  .chiffre-cle {
+    @apply flex flex-col gap-1 rounded-md border border-solid border-ligne bg-surface px-4 py-3;
+  }
+
+  .chiffre-cle-libelle {
+    @apply text-petit font-bold text-encre;
+  }
+
+  .chiffre-cle-valeur {
+    @apply text-h2 leading-h2 font-bold text-titre tabular-nums;
+  }
+
+  /* Statistiques : barres horizontales (une série) */
+  .barres {
+    @apply m-0 flex list-none flex-col gap-2.5 p-0;
+  }
+
+  .barre-ligne {
+    @apply grid grid-cols-2 items-center gap-3 text-petit;
+    @apply max-mobile:grid-cols-1 max-mobile:gap-1;
+  }
+
+  .barre-libelle {
+    @apply text-encre;
+  }
+
+  .barre-piste {
+    @apply flex items-center gap-2;
+  }
+
+  /* Barre fine, extrémité de donnée arrondie, carrée sur la ligne de base */
+  .barre {
+    @apply h-4 w-(--part) rounded-r-sm bg-titre;
+  }
+
+  .barre-valeur {
+    @apply font-bold text-encre tabular-nums;
+  }
+
+  /* Statistiques : tableau de la charge des agents */
+  .tableau-defilant {
+    @apply overflow-x-auto;
+  }
+
+  .tableau-stats {
+    @apply w-full border-collapse text-petit;
+  }
+
+  .tableau-stats th,
+  .tableau-stats td {
+    @apply border-0 border-b border-solid border-ligne px-3 py-2.5 text-left;
+  }
+
+  .tableau-stats thead th {
+    @apply font-bold text-gris-sur-teinte;
+  }
+
+  .tableau-stats td {
+    @apply tabular-nums;
+  }
+
+  /* Charge des agents : en-têtes triables, pastille d'initiales, jauge dans chaque case */
+  .tri-colonne {
+    @apply inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-bold text-gris-sur-teinte transition-colors hover:text-titre;
+  }
+
+  .tri-colonne .icon {
+    @apply size-4 opacity-30 transition-opacity;
+  }
+
+  .tri-colonne-actif {
+    @apply text-titre;
+  }
+
+  .tri-colonne-actif .icon {
+    @apply opacity-100;
+  }
+
+  .tableau-charge tbody tr {
+    @apply transition-colors hover:bg-surface/70;
+  }
+
+  .charge-agent {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .charge-initiales {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-full bg-vert text-legende font-bold text-white;
+    @apply max-mobile:hidden;
+  }
+
+  .charge-valeur {
+    @apply flex items-center gap-2 font-bold text-encre;
+  }
+
+  .charge-jauge {
+    @apply relative h-1.5 w-16 overflow-hidden rounded-full bg-ligne;
+    @apply max-mobile:hidden;
+  }
+
+  .charge-jauge-remplie {
+    @apply absolute inset-y-0 left-0 w-(--part) rounded-full bg-sable;
+  }
+
+  /* Rapport d'activité : choix de la période et actions, puis le document */
+  .rapport-actions {
+    @apply mb-5 flex flex-wrap items-center justify-between gap-3;
+  }
+
+  .rapport-actions .onglets {
+    @apply mb-0;
+  }
+
+  .rapport-export {
+    @apply inline-flex items-center gap-1.5;
+  }
+
+  .rapport {
+    @apply rounded-formulaire border border-solid border-ligne bg-surface p-8;
+    @apply max-mobile:p-4;
+  }
+
+  .rapport-entete {
+    @apply mb-6 border-0 border-b-2 border-solid border-sable pb-5;
+  }
+
+  .rapport-marque {
+    @apply m-0 mb-4 text-h3 leading-none font-extrabold text-titre;
+  }
+
+  .rapport-marque small {
+    @apply mt-1.5 block text-sous-logo tracking-surtitre text-brun;
+  }
+
+  .rapport-entete h3 {
+    @apply m-0 text-h2 text-titre;
+  }
+
+  .rapport-periode {
+    @apply m-0 mt-1 text-intro font-bold text-brun first-letter:uppercase;
+  }
+
+  .rapport-section {
+    @apply mb-6 break-inside-avoid last:mb-0;
+  }
+
+  .rapport-section h4 {
+    @apply mt-0 mb-3 text-h3 text-titre;
+  }
+
+  .rapport tfoot th,
+  .rapport tfoot td {
+    @apply border-0 border-t-2 border-solid border-ligne font-bold;
+  }
+
+  /* Impression (ou « Enregistrer en PDF ») : seul le rapport, sans le site autour */
+  .site-header,
+  .site-footer,
+  .pagehead,
+  .rapport-actions,
+  .lien-evitement {
+    @apply print:hidden;
+  }
+
+  .dashboard:has(.rapport) {
+    @apply print:block;
+  }
+
+  body:has(.rapport) {
+    @apply print:bg-surface;
+  }
+
+  .card:has(.rapport) {
+    @apply print:border-0 print:p-0 print:shadow-none;
+  }
+
+  .card:has(.rapport) > h2 {
+    @apply print:hidden;
+  }
+
+  .rapport {
+    @apply print:border-0 print:p-0;
+  }
+}

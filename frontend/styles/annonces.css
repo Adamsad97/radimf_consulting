@@ -1,0 +1,70 @@
+/* Annonces : bandeau sous l'en-tête, et leur gestion dans l'espace administrateur */
+
+@layer components {
+  .annonces {
+    @apply flex flex-col;
+  }
+
+  .annonce {
+    @apply border-0 border-b border-solid px-6 py-2.5 animate-apparition-2 motion-reduce:animate-none;
+    @apply max-mobile:px-4.5;
+  }
+
+  .annonce-info {
+    @apply border-bordure-bouton bg-pastille text-titre;
+  }
+
+  .annonce-important {
+    @apply border-sable bg-note text-brun;
+  }
+
+  .annonce-contenu {
+    @apply mx-auto flex max-w-contenu items-center gap-3;
+  }
+
+  .annonce-icone {
+    @apply size-5 shrink-0;
+  }
+
+  .annonce-texte {
+    @apply m-0 flex-1 text-petit font-semibold;
+  }
+
+  .annonce-lien {
+    @apply font-bold whitespace-nowrap text-inherit underline underline-offset-2 hover:no-underline;
+  }
+
+  .annonce-fermer {
+    @apply inline-flex shrink-0 cursor-pointer items-center rounded-full border-0 bg-transparent p-1.5 text-inherit transition-colors hover:bg-surface/60;
+  }
+
+  .annonce-fermer .icon {
+    @apply size-4;
+  }
+
+  /* Liste de l'administrateur : un liseré rappelle le niveau de l'annonce */
+  .annonce-ligne {
+    @apply border-l-4;
+  }
+
+  .annonce-ligne-info {
+    @apply border-l-titre;
+  }
+
+  .annonce-ligne-important {
+    @apply border-l-sable;
+  }
+
+  /* Aperçu dans le formulaire */
+  .annonce-apercu {
+    @apply mt-2 mb-3 overflow-hidden rounded-md border border-solid border-ligne;
+  }
+
+  .annonce-apercu .recherche-label {
+    @apply m-0 bg-fond px-3 py-1.5;
+  }
+
+  .annonce-apercu .annonce {
+    @apply animate-none border-b-0;
+  }
+}

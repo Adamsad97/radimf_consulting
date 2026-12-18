@@ -1,0 +1,139 @@
+/* Formulaires */
+
+@layer components {
+  .form {
+    @apply max-w-formulaire rounded-formulaire border border-solid border-bordure-form bg-surface p-7.5;
+  }
+
+  .field {
+    @apply mb-3.75 flex flex-col gap-1.25;
+  }
+
+  .field label {
+    @apply text-petit font-bold;
+  }
+
+  /* Astérisque des champs obligatoires */
+  .required {
+    @apply ml-1 text-erreur;
+  }
+
+  /* Gabarit commun des champs : une ligne = 38 px de haut (hauteur fixe : texte, date, nombre et listes alignés) */
+  .field input,
+  .field select {
+    @apply w-full rounded-champ border border-solid border-bordure-champ bg-surface h-9.5 px-3 leading-tight;
+  }
+
+  /* Zone de texte : même marge intérieure, interligne normal pour la lecture */
+  .field textarea {
+    @apply w-full rounded-champ border border-solid border-bordure-champ bg-surface px-3 py-2;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    @apply text-placeholder;
+  }
+
+  .field textarea {
+    @apply min-h-26.25;
+  }
+
+  /* Champ au format incorrect (regex) : bordure rouge et message juste en dessous */
+  .field input[aria-invalid="true"] {
+    @apply border-erreur;
+  }
+
+  .champ-erreur {
+    @apply mt-1.5 mb-0;
+  }
+
+  /* Aide sous un champ (à quoi il sert) */
+  .champ-aide {
+    @apply mt-1.5 mb-0;
+  }
+
+  /* Case à cocher obligatoire dans une fenêtre de confirmation */
+  .case-confirmation {
+    @apply mt-4 rounded-md border border-solid border-bordure-bouton bg-note px-4 py-3 font-semibold;
+  }
+
+  /* Interrupteur (toggle switch) : rail gris, vert une fois activé ; le curseur glisse */
+  .interrupteur-ligne {
+    @apply flex items-center gap-3 border-0 border-b border-solid border-ligne py-3.75;
+  }
+
+  .interrupteur-libelle {
+    @apply flex flex-1 flex-col;
+  }
+
+  .interrupteur-detail {
+    @apply mt-0.5;
+  }
+
+  .interrupteur {
+    @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-0 bg-bordure-champ p-0 transition-colors motion-reduce:transition-none;
+  }
+
+  .interrupteur[aria-checked="true"] {
+    @apply bg-vert dark:bg-titre;
+  }
+
+  .interrupteur:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .interrupteur-curseur {
+    @apply absolute left-0.5 size-5 rounded-full bg-white shadow-carte transition-transform motion-reduce:transition-none;
+  }
+
+  .interrupteur[aria-checked="true"] .interrupteur-curseur {
+    @apply translate-x-5;
+  }
+
+  .interrupteur-etat {
+    @apply min-w-24 text-petit font-semibold text-gris-sur-teinte;
+  }
+
+  .interrupteur-etat-actif {
+    @apply text-titre;
+  }
+
+  /* Petite fenêtre d'avertissement ancrée sous l'interrupteur (flèche vers lui) ; toute la largeur du bloc sur mobile */
+  .reglage-avec-avertissement {
+    @apply relative;
+  }
+
+  .avertissement {
+    @apply absolute top-full right-0 z-20 mt-2 flex w-sm items-start gap-3 rounded-md border border-l-4 border-solid border-bordure-erreur border-l-erreur bg-surface p-4 shadow-illustration animate-apparition motion-reduce:animate-none;
+    @apply max-mobile:left-0 max-mobile:w-auto;
+  }
+
+  /* Flèche vers l'interrupteur (au-dessus de l'état « Activée / Désactivée ») */
+  .avertissement::before {
+    @apply absolute -top-1.75 right-27 size-3 rotate-45 border-0 border-t border-l border-solid border-bordure-erreur bg-surface content-[''];
+  }
+
+  .avertissement-icone {
+    @apply size-6 shrink-0 text-erreur;
+  }
+
+  .avertissement-contenu {
+    @apply flex-1;
+  }
+
+  .avertissement-titre {
+    @apply block text-erreur;
+  }
+
+  .avertissement-texte {
+    @apply m-0 mt-1 text-petit text-encre;
+  }
+
+  .avertissement-fermer {
+    @apply -mt-1 -mr-1 inline-flex shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-1.5 text-gris transition-colors hover:bg-fond-erreur hover:text-erreur;
+  }
+
+  .avertissement-fermer .icon {
+    @apply size-4;
+  }
+}

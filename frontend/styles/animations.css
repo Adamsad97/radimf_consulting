@@ -1,0 +1,183 @@
+/* Animations : jetons, images clés et utilitaires de décalage */
+
+@theme {
+  /* Titre du bandeau d'accueil : reflet */
+  --animate-reflet: reflet 6s ease-in-out infinite;
+
+  /* Chemin de l'accueil : boucle de 8 s ; chaque étape démarre avec son décalage (utilitaires decalage-1 à 4) */
+  --animate-etape: etape 8s ease-out infinite;
+  --animate-onde: onde 8s ease-out infinite;
+  --animate-mot: mot 8s ease-in-out infinite;
+  --animate-pas: pas 1.4s linear infinite;
+
+  @keyframes pas {
+    to { stroke-dashoffset: -11; }
+  }
+
+  @keyframes etape {
+    0%, 12%, 100% { transform: scale(1); }
+    4% { transform: scale(1.18); }
+  }
+
+  @keyframes onde {
+    0% { transform: scale(1); opacity: 0.9; }
+    14%, 100% { transform: scale(1.9); opacity: 0; }
+  }
+
+  @keyframes mot {
+    0%, 24%, 100% { background-color: transparent; color: var(--color-white); }
+    3%, 18% { background-color: var(--color-sable); color: var(--color-texte-bouton); }
+  }
+
+  /* Changement de page d'une liste */
+  --animate-page: apparition 0.35s ease-out both;
+
+  /* Renvoi de l'identifiant (espace admin) : l'icône s'envole, la coche apparaît */
+  --animate-envol: envol 0.8s ease-in infinite;
+  --animate-apparition-coche: apparition-coche 0.35s ease-out both;
+
+  @keyframes envol {
+    0% { transform: translateY(0); opacity: 1; }
+    70% { transform: translateY(-8px); opacity: 0; }
+    71% { transform: translateY(6px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  @keyframes apparition-coche {
+    from { transform: scale(0.4); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* Animations de la page de maintenance */
+  --animate-tourner: tourner 26s linear infinite;
+  --animate-tourner-vite: tourner 5s linear infinite;
+  --animate-serrage: serrage 2.8s ease-in-out infinite;
+  --animate-ecrou: ecrou 2.8s ease-in-out infinite;
+  --animate-flotter: flotter 6s ease-in-out infinite;
+  --animate-orbite: orbite 10s linear infinite;
+  --animate-lueur: lueur 4s ease-in-out infinite;
+  --animate-lueur-decalee: lueur 4s ease-in-out 2s infinite;
+  --animate-chargement: chargement 2.6s ease-in-out infinite;
+  --animate-remplissage: remplissage 3.2s ease-in-out infinite;
+  --animate-apparition: apparition 0.8s ease-out both;
+  --animate-apparition-2: apparition 0.8s ease-out 0.15s both;
+  --animate-apparition-3: apparition 0.8s ease-out 0.3s both;
+  --animate-apparition-4: apparition 0.8s ease-out 0.45s both;
+
+  @keyframes tourner {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* La clé tourne d'un sixième de tour avec l'écrou, puis revient seule */
+  @keyframes serrage {
+    0%,
+    12% {
+      transform: rotate(0deg);
+    }
+    45%,
+    58% {
+      transform: rotate(60deg);
+    }
+    88%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes ecrou {
+    0%,
+    12% {
+      transform: rotate(0deg);
+    }
+    45%,
+    100% {
+      transform: rotate(60deg);
+    }
+  }
+
+  @keyframes flotter {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes orbite {
+    to {
+      stroke-dashoffset: -600;
+    }
+  }
+
+  @keyframes lueur {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes chargement {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(260%);
+    }
+  }
+
+  @keyframes remplissage {
+    0% {
+      transform: scaleX(0.05);
+    }
+    70%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes apparition {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes reflet {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+}
+
+/* Décalage de l'animation de chaque étape du chemin (arrivée du voyageur) */
+@utility decalage-1 { animation-delay: 1.2s; }
+@utility decalage-2 { animation-delay: 2.9s; }
+@utility decalage-3 { animation-delay: 4.6s; }
+@utility decalage-4 { animation-delay: 6.3s; }
+
+/* Fond deux fois plus large que l'élément : le reflet peut le traverser */
+/* Bords du défilement des témoignages : les cartes apparaissent et disparaissent en fondu */
+@utility fondu-bords {
+  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+
+/* Barre de défilement masquée (le défilement reste possible : flèches, doigt, molette) */
+@utility sans-barre { scrollbar-width: none; }
+
+@utility fond-double {
+  background-size: 200% 100%;
+}

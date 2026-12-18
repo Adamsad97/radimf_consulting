@@ -1,0 +1,156 @@
+/* Satisfaction : étoiles du questionnaire, commentaires de l'administration */
+
+@layer components {
+  /* Note en étoiles : vraies cases radio (clavier, lecteurs d'écran), affichées en étoiles */
+  .etoiles {
+    @apply m-0 mb-4 flex flex-wrap gap-1 border-0 p-0;
+  }
+
+  .etoiles legend {
+    @apply mb-1 w-full;
+  }
+
+  .etoile {
+    @apply cursor-pointer rounded-md px-0.5 text-symbole leading-none text-bordure-champ transition-colors hover:text-sable;
+  }
+
+  .etoile-pleine {
+    @apply text-sable;
+  }
+
+  .etoile:has(:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-titre outline-solid;
+  }
+
+  /* Une question de l'enquête (étoiles, choix, oui / non) */
+  .question {
+    @apply mb-5;
+  }
+
+  /* Commentaires : étoiles, texte, contexte ; un avis négatif est signalé par un liseré rouge */
+  .avis-etoiles {
+    @apply tracking-wider text-brun;
+  }
+
+  .avis-commentaire {
+    @apply my-1 block text-encre;
+  }
+
+  .avis-negatif {
+    @apply border-l-4 border-l-erreur;
+  }
+
+  /* Témoignages de l'accueil : cartes blanches à bande verte (côté gauche), grand guillemet vert pâle en filigrane */
+  .section-temoignages {
+    @apply bg-fond;
+  }
+
+  .section-temoignages .wrap {
+    @apply pb-8 max-mobile:pb-6;
+  }
+
+  .temoignages-entete {
+    @apply flex flex-wrap items-end justify-between gap-4;
+  }
+
+  .temoignages-fleches {
+    @apply flex gap-2;
+  }
+
+  /* Flèches précédent / suivant : comme celles de la pagination */
+  .fleche-temoignage {
+    @apply flex size-11 cursor-pointer items-center justify-center rounded-full border border-solid border-bordure-bouton bg-surface p-0 text-titre transition-colors;
+    @apply hover:border-titre hover:bg-pastille;
+  }
+
+  .fleche-temoignage .icon {
+    @apply size-5;
+  }
+
+  /* Défilement (déplacé en continu par le script, ou à la main / au doigt) ; fondu sur les bords */
+  .defilement {
+    @apply relative overflow-x-auto pt-2 pb-8 fondu-bords sans-barre;
+  }
+
+  .defilement-piste {
+    @apply flex w-max;
+  }
+
+  .defilement-piste > .temoignage {
+    @apply mr-4.5 w-90 max-mobile:w-72;
+  }
+
+  .defilement-piste > .defilement-copie {
+    @apply motion-reduce:hidden;
+  }
+
+  .temoignage {
+    @apply relative m-0 flex flex-col gap-4 overflow-hidden border-l-6 border-l-vert bg-surface text-encre shadow-temoignage dark:border-l-titre;
+  }
+
+  .temoignage-guillemet {
+    @apply pointer-events-none absolute -top-4 right-4 font-serif text-guillemet leading-none text-vert/12 select-none dark:text-titre/20;
+  }
+
+  .temoignage-texte {
+    @apply relative m-0 italic;
+  }
+
+  .temoignage-auteur {
+    @apply relative flex items-center gap-3 font-bold text-titre;
+  }
+
+  .temoignage-nom {
+    @apply flex flex-col;
+  }
+
+  .temoignage-contexte {
+    @apply text-legende font-normal text-gris;
+  }
+
+  /* Photo du témoin (facultative) ou, à défaut, son initiale (ou une silhouette) */
+  .photo-temoin {
+    @apply size-14 shrink-0 rounded-full object-cover;
+  }
+
+  .photo-temoin-initiale {
+    @apply flex items-center justify-center bg-pastille text-pied-titre font-bold text-titre;
+  }
+
+  .photo-temoin-icone {
+    @apply size-7;
+  }
+
+  .photo-choix {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  /* Cercle cliquable du formulaire : ouvre le choix de la photo ; pastille appareil photo en bas à droite */
+  .photo-cercle {
+    @apply relative cursor-pointer rounded-full transition-shadow hover:ring-2 hover:ring-sable;
+  }
+
+  .photo-cercle .photo-temoin {
+    @apply size-20;
+  }
+
+  .photo-choix:has(input:focus-visible) .photo-cercle {
+    @apply outline-2 outline-offset-2 outline-titre outline-solid;
+  }
+
+  .photo-cercle-badge {
+    @apply absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full border-2 border-solid border-surface bg-vert text-white dark:bg-pastille dark:text-titre;
+  }
+
+  .photo-cercle-badge .icon {
+    @apply size-4;
+  }
+
+  .temoignage-origine .file-action {
+    @apply m-3 mt-0;
+  }
+
+  .temoignage-ligne {
+    @apply flex-wrap;
+  }
+}

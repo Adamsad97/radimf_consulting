@@ -1,0 +1,50 @@
+/* Disponibilités de l'agent (espace professionnel) */
+
+@layer components {
+  /* Semaine type */
+  .semaine-type {
+    @apply mb-4 flex flex-col gap-2;
+  }
+
+  .jour-travail {
+    @apply rounded-md border border-solid border-ligne bg-surface p-3;
+  }
+
+  .plages {
+    @apply mt-3 mb-0 flex list-none flex-col gap-2 p-0 pl-6;
+  }
+
+  .plage {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .plage-champ {
+    @apply flex items-center gap-2 text-petit;
+  }
+
+  .plage-champ input {
+    @apply h-9.5 rounded-champ border border-solid border-bordure-champ bg-surface px-2 leading-tight;
+  }
+
+  /* Formulaire sur une ligne (créneau bloqué, absence) */
+  .form-ligne {
+    @apply mb-2 flex flex-wrap items-end gap-x-3 rounded-md border border-dashed border-bordure-champ bg-fond p-4;
+  }
+
+  .form-ligne .field {
+    @apply mb-0;
+  }
+
+  .form-ligne .btn {
+    @apply mb-0;
+  }
+
+  .form-ligne .form-error {
+    @apply mt-2 mb-0 w-full;
+  }
+
+  /* Texte dont la première lettre passe en majuscule (« mardi » → « Mardi ») */
+  .first-letter-majuscule {
+    @apply first-letter:uppercase;
+  }
+}

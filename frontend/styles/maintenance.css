@@ -1,0 +1,179 @@
+/* Page de maintenance */
+
+@layer components {
+  .maintenance {
+    @apply relative flex min-h-screen items-center justify-center overflow-hidden bg-maintenance px-6 py-16 text-white;
+    @apply max-tablette:flex-col max-tablette:justify-start max-tablette:py-8;
+    @apply max-mobile:px-4.5;
+  }
+
+  .maintenance-marque {
+    @apply absolute top-6 left-8 m-0 text-h3 leading-none font-extrabold text-white animate-apparition;
+    @apply max-tablette:static max-tablette:mb-8 max-tablette:text-center;
+    @apply motion-reduce:animate-none;
+  }
+
+  .maintenance-marque small {
+    @apply mt-1.5 block text-sous-logo tracking-surtitre text-sable;
+  }
+
+  .maintenance-grille {
+    @apply grid w-full max-w-contenu grid-cols-maintenance items-center gap-12;
+    @apply max-tablette:grid-cols-1 max-tablette:gap-6;
+  }
+
+  /* Texte */
+  .maintenance-texte {
+    @apply flex flex-col items-start;
+    @apply max-tablette:order-2 max-tablette:items-center max-tablette:text-center;
+  }
+
+  .maintenance-icone {
+    @apply mb-6 flex size-16 items-center justify-center rounded-full border border-solid border-sable/50 bg-white/5 text-white shadow-lueur animate-apparition;
+    @apply motion-reduce:animate-none;
+  }
+
+  /* Clé qui serre un écrou */
+  .cle {
+    @apply size-12 overflow-visible;
+  }
+
+  .cle-forme {
+    @apply fill-white;
+  }
+
+  .cle-ecrou {
+    @apply fill-sable transform-view origin-top-left animate-ecrou;
+    @apply motion-reduce:animate-none;
+  }
+
+  .cle-corps {
+    @apply transform-view origin-top-left animate-serrage;
+    @apply motion-reduce:animate-none;
+  }
+
+  .maintenance h1 {
+    @apply m-0 text-titre-maintenance leading-h1 font-extrabold tracking-titre text-white animate-apparition-2;
+    @apply max-mobile:text-h1-mobile;
+    @apply motion-reduce:animate-none;
+  }
+
+  .maintenance h1 span {
+    @apply block text-sable;
+  }
+
+  .maintenance-message {
+    @apply mt-6 mb-0 text-intro text-pied-texte animate-apparition-3;
+    @apply max-mobile:text-base;
+    @apply motion-reduce:animate-none;
+  }
+
+  .maintenance-retour {
+    @apply mt-5 mb-0 inline-block rounded-pastille border border-solid border-sable px-4 py-1.5 text-petit font-bold text-sable;
+  }
+
+  /* Barre de progression continue */
+  .maintenance-progression {
+    @apply relative mt-8 h-2 w-80 max-w-full overflow-hidden rounded-full bg-white/12 animate-apparition-4;
+    @apply motion-reduce:animate-none;
+  }
+
+  .maintenance-progression span {
+    @apply absolute inset-y-0 left-0 w-2/5 rounded-full bg-barre shadow-lueur animate-chargement;
+    @apply motion-reduce:animate-none;
+  }
+
+  .maintenance-merci {
+    @apply mt-7 mb-0 flex items-center gap-4 text-petit text-pied-texte animate-apparition-4;
+    @apply motion-reduce:animate-none;
+  }
+
+  .maintenance-merci::before,
+  .maintenance-merci::after {
+    @apply h-px w-10 bg-pied-texte/50 content-[''];
+  }
+
+  .maintenance-contact {
+    @apply mt-3 mb-0 text-petit text-pied-texte/80 animate-apparition-4;
+    @apply motion-reduce:animate-none;
+  }
+
+  .maintenance-contact a {
+    @apply font-bold text-white underline-offset-4 hover:text-sable hover:underline;
+    @apply focus-visible:outline-sable;
+  }
+
+  /* Illustration */
+  .maintenance-illustration {
+    @apply h-auto w-full overflow-visible animate-flotter;
+    @apply max-tablette:order-1 max-tablette:mx-auto max-tablette:max-w-md;
+    @apply motion-reduce:animate-none;
+  }
+
+  .orbite {
+    @apply fill-none;
+  }
+
+  .orbite-fond {
+    @apply stroke-sable/35 stroke-2;
+  }
+
+  .halo {
+    @apply fill-sable/20 animate-lueur;
+    @apply motion-reduce:animate-none;
+  }
+
+  .etincelle {
+    @apply fill-white animate-lueur;
+    @apply motion-reduce:animate-none;
+  }
+
+  .etincelle-decalee {
+    @apply fill-sable animate-lueur-decalee;
+  }
+
+  .orbite-trait {
+    @apply stroke-sable stroke-3 animate-orbite;
+    @apply motion-reduce:animate-none;
+  }
+
+  .orbite-avant {
+    @apply stroke-white;
+  }
+
+  .orbite-groupe {
+    @apply animate-lueur;
+    @apply motion-reduce:animate-none;
+  }
+
+  .engrenage-grand {
+    @apply origin-center opacity-95 transform-fill animate-tourner;
+    @apply motion-reduce:animate-none;
+  }
+
+  .engrenage-ecran {
+    @apply origin-center fill-sable transform-fill animate-tourner-vite;
+    @apply motion-reduce:animate-none;
+  }
+
+  .ecran-cadre {
+    @apply fill-encre stroke-coque stroke-3;
+  }
+
+  .ecran-piste {
+    @apply fill-white/15;
+  }
+
+  .ecran-barre {
+    @apply origin-left fill-sable transform-fill animate-remplissage;
+    @apply motion-reduce:animate-none;
+  }
+
+  .clavier {
+    @apply fill-none stroke-gris/40 stroke-2;
+  }
+
+  .pave {
+    @apply fill-gris/40;
+  }
+}

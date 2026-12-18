@@ -1,0 +1,207 @@
+/* Tableaux de bord : histogramme, points d'attention, fil d'activité */
+
+@layer components {
+  /* Histogramme : une barre par période, la période en cours en vert plein */
+  .histogramme {
+    @apply m-0;
+  }
+
+  .histogramme-zone {
+    @apply grid h-40 grid-flow-col auto-cols-fr items-end gap-2 border-0 border-b border-solid border-ligne;
+  }
+
+  .histogramme-colonne {
+    @apply flex h-full cursor-default flex-col items-center justify-end gap-1;
+  }
+
+  .histogramme-valeur {
+    @apply text-legende font-bold text-encre tabular-nums opacity-0 transition-opacity;
+  }
+
+  .histogramme-barre {
+    @apply block h-(--part) min-h-0.5 w-full max-w-9 rounded-t-sm bg-titre/25 transition-colors;
+  }
+
+  .histogramme-colonne:hover .histogramme-valeur,
+  .histogramme-courant .histogramme-valeur {
+    @apply opacity-100;
+  }
+
+  .histogramme-colonne:hover .histogramme-barre {
+    @apply bg-titre/50;
+  }
+
+  .histogramme-courant .histogramme-barre,
+  .histogramme-courant:hover .histogramme-barre {
+    @apply bg-titre;
+  }
+
+  .histogramme-axe {
+    @apply mt-2 grid grid-flow-col auto-cols-fr gap-2 text-center text-legende whitespace-nowrap text-gris tabular-nums;
+  }
+
+  /* Écran étroit : une date sur deux (et toujours la période en cours) pour qu'elles ne se chevauchent pas */
+  .histogramme-axe span:nth-child(even):not(.histogramme-libelle-courant),
+  .histogramme-axe span:nth-last-child(2) {
+    @apply max-mobile:invisible;
+  }
+
+  .histogramme-libelle-courant {
+    @apply font-bold text-titre;
+  }
+
+  /* Points d'attention : une alerte par ligne, teintée selon le niveau */
+  .alertes {
+    @apply m-0 flex list-none flex-col gap-3 p-4;
+  }
+
+  .alerte {
+    @apply flex items-start gap-3 rounded-lg border-0 border-l-4 border-solid p-3;
+    @apply max-mobile:flex-wrap;
+  }
+
+  .alerte-urgent {
+    @apply border-erreur bg-fond-erreur;
+  }
+
+  .alerte-attention {
+    @apply border-sable bg-note;
+  }
+
+  .alerte-icone {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-full bg-surface;
+  }
+
+  .alerte-urgent .alerte-icone {
+    @apply text-erreur;
+  }
+
+  .alerte-attention .alerte-icone {
+    @apply text-brun;
+  }
+
+  .alerte-icone-trace {
+    @apply size-4;
+  }
+
+  .alerte-texte {
+    @apply flex min-w-0 flex-1 flex-col gap-0.5;
+  }
+
+  .alerte-niveau {
+    @apply text-legende font-bold uppercase tracking-wide;
+  }
+
+  .alerte-urgent .alerte-niveau {
+    @apply text-erreur;
+  }
+
+  .alerte-attention .alerte-niveau {
+    @apply text-brun;
+  }
+
+  .alerte-titre {
+    @apply text-petit font-semibold leading-snug text-encre;
+  }
+
+  .alerte-detail {
+    @apply text-legende text-gris-sur-teinte;
+  }
+
+  .alerte-action {
+    @apply shrink-0 self-center rounded-champ border border-solid border-bordure-bouton bg-surface px-3 py-1.5 text-legende font-semibold text-encre no-underline transition-colors;
+    @apply max-mobile:ml-11;
+  }
+
+  .alerte-action:hover {
+    @apply border-titre text-titre;
+  }
+
+  .alertes-ok {
+    @apply m-0 flex items-center gap-3 p-4 text-petit text-gris;
+  }
+
+  .alertes-ok .alerte-icone {
+    @apply bg-pastille text-titre;
+  }
+
+  /* Fil d'activité : jours, puis entrées reliées par un trait vertical */
+  .activite {
+    @apply px-4 pt-3 pb-4;
+  }
+
+  .activite-jour {
+    @apply m-0 mb-2 text-legende font-bold uppercase tracking-wide text-gris;
+  }
+
+  /* Filtre par date, en haut du fil */
+  .activite-filtre {
+    @apply flex flex-wrap items-center gap-2 border-0 border-b border-solid border-bordure-bouton px-4 py-2.5 text-legende font-semibold text-gris;
+  }
+
+  .activite-filtre input {
+    @apply box-border h-8 rounded-champ border border-solid border-bordure-champ bg-surface px-2 text-legende text-encre;
+  }
+
+  .activite section + section {
+    @apply mt-5;
+  }
+
+  .activite-liste {
+    @apply relative m-0 list-none p-0;
+  }
+
+  .activite-entree {
+    @apply relative flex gap-3 pb-4 last:pb-0;
+  }
+
+  /* Trait vertical reliant les pastilles */
+  .activite-entree:not(:last-child)::before {
+    @apply absolute top-9 bottom-1 left-4 w-px bg-ligne content-[''];
+  }
+
+  .activite-auteur-pastille {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-full text-legende font-bold;
+  }
+
+  .activite-role-admin {
+    @apply bg-vert text-white;
+  }
+
+  .activite-role-agent {
+    @apply bg-pastille text-titre;
+  }
+
+  .activite-role-systeme,
+  .activite-role-beneficiaire {
+    @apply bg-creme text-brun;
+  }
+
+  .activite-contenu {
+    @apply flex min-w-0 flex-1 flex-col gap-0.5;
+  }
+
+  .activite-tete {
+    @apply flex items-baseline gap-2;
+  }
+
+  .activite-auteur {
+    @apply text-petit font-semibold text-encre;
+  }
+
+  .activite-type {
+    @apply rounded-pastille bg-fond px-2 text-legende text-gris;
+  }
+
+  .activite-heure {
+    @apply ml-auto shrink-0 text-legende text-gris tabular-nums;
+  }
+
+  .activite-action {
+    @apply text-petit leading-snug text-encre;
+  }
+
+  .activite-objet {
+    @apply text-legende text-gris;
+  }
+}

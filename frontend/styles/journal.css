@@ -1,0 +1,119 @@
+/* Espace administrateur : journal d'activité */
+
+@layer components {
+  /* Journal d'activité : filtres sur une ligne */
+  .filtres-journal {
+    @apply mb-4 flex flex-wrap items-end gap-3;
+  }
+
+  /* Chaque filtre se partage la ligne ; ils passent à la ligne seulement sur petit écran */
+  .filtre {
+    @apply min-w-40 flex-1;
+  }
+
+  .filtre select,
+  .filtre input {
+    @apply box-border h-9.5 w-full rounded-champ border border-solid border-bordure-champ bg-surface px-3;
+  }
+
+  .journal-entete {
+    @apply mb-2 flex items-center justify-between gap-3;
+  }
+
+  .journal-entete .hint {
+    @apply m-0 whitespace-nowrap;
+  }
+
+  .journal-entete .file-action:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  /* Journal : filtres, compteur, tri et export réunis dans un encadré */
+  .journal-outils {
+    @apply mb-5 rounded-formulaire border border-solid border-ligne bg-fond p-4;
+  }
+
+  .journal-outils .filtres-journal {
+    @apply mb-3;
+  }
+
+  .journal-outils .journal-entete {
+    @apply mb-0 border-0 border-t border-solid border-ligne pt-3;
+  }
+
+  .journal-entete .file-action {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap;
+  }
+
+  /* Un jour = une frise : un trait relie les pastilles des auteurs */
+  .journal-jour {
+    @apply mb-6;
+  }
+
+  .journal-jour-titre {
+    @apply mt-0 mb-3 inline-block rounded-pastille bg-pastille px-3 py-1 text-legende font-bold tracking-legende text-titre uppercase;
+  }
+
+  .journal-liste {
+    @apply relative m-0 flex list-none flex-col gap-2 p-0;
+  }
+
+  .journal-liste::before {
+    @apply absolute top-2 bottom-2 left-4 w-px -translate-x-1/2 bg-ligne content-[''];
+  }
+
+  .journal-entree {
+    @apply relative flex items-start gap-3;
+  }
+
+  .journal-pastille {
+    @apply relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full text-legende font-bold ring-4 ring-surface;
+  }
+
+  .journal-contenu {
+    @apply flex min-w-0 flex-1 flex-col gap-0.5 rounded-md border border-solid border-ligne bg-surface px-4 py-2.5 transition-colors hover:border-bordure-bouton;
+  }
+
+  .journal-tete {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .journal-heure {
+    @apply text-legende font-bold text-titre tabular-nums;
+  }
+
+  /* Type d'action : une couleur douce par famille */
+  .journal-type {
+    @apply rounded-pastille px-2 py-0.5 text-legende font-bold;
+  }
+
+  .journal-type-connexion,
+  .journal-type-e-mail,
+  .journal-type-parametrage {
+    @apply bg-fond text-gris;
+  }
+
+  .journal-type-compte,
+  .journal-type-affectation {
+    @apply bg-pastille text-titre;
+  }
+
+  .journal-type-rendez-vous,
+  .journal-type-atelier {
+    @apply bg-creme text-texte-bouton dark:text-brun;
+  }
+
+  .journal-type-dossier,
+  .journal-type-document {
+    @apply bg-note text-brun;
+  }
+
+  .journal-action {
+    @apply text-petit text-encre;
+  }
+
+  /* Terme recherché, surligné */
+  .journal-contenu mark {
+    @apply rounded-sm bg-sable/40 px-0.5 text-encre;
+  }
+}

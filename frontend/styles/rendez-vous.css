@@ -1,0 +1,202 @@
+/* Parcours de prise de rendez-vous */
+
+@layer components {
+  /* Cadre du parcours */
+  .booking {
+    @apply rounded-formulaire border border-solid border-bordure-form bg-surface p-7.5;
+    @apply max-mobile:p-5;
+  }
+
+  /* Indicateur d'étapes */
+  .steps {
+    @apply mt-0 mb-7.5 flex list-none flex-wrap gap-2 p-0;
+  }
+
+  .step {
+    @apply rounded-pastille bg-pastille px-3 py-1.25 text-surtitre font-bold text-titre;
+  }
+
+  .step-current {
+    @apply bg-vert text-white dark:ring-1 dark:ring-titre;
+  }
+
+  .step-todo {
+    @apply bg-creme text-gris-sur-teinte;
+  }
+
+  /* Texte d'aide */
+  .hint {
+    @apply text-petit text-gris;
+  }
+
+  .hint a {
+    @apply font-bold text-titre underline;
+  }
+
+  /* Étape 1 : choix du type de consultation */
+  .choices {
+    @apply grid grid-cols-2 gap-4.5;
+    @apply max-mobile:grid-cols-1;
+  }
+
+  .choice {
+    @apply flex cursor-pointer flex-col gap-2 rounded-xl border-2 border-solid border-bordure bg-surface p-6.25 text-left;
+  }
+
+  .choice-title {
+    @apply text-h3 font-bold text-titre;
+  }
+
+  .choice:hover {
+    @apply border-sable;
+  }
+
+  .choice-selected,
+  .choice-selected:hover {
+    @apply border-titre bg-creme;
+  }
+
+  .choice-meta {
+    @apply text-petit font-bold text-brun;
+  }
+
+  .choice-text {
+    @apply text-petit text-encre;
+  }
+
+  /* Étape 2 : calendrier à gauche, créneaux à droite */
+  .picker {
+    @apply grid grid-cols-2 items-start gap-7.5;
+    @apply max-tablette:grid-cols-1;
+  }
+
+  /* Calendrier mensuel */
+  .calendar {
+    @apply max-w-md;
+  }
+
+  .calendar-head {
+    @apply mb-3 flex items-center justify-between;
+  }
+
+  .calendar-title {
+    @apply text-intro font-bold text-titre capitalize;
+  }
+
+  .calendar-nav {
+    @apply cursor-pointer rounded-md border border-solid border-bordure-champ bg-surface px-3 py-1 text-intro font-bold text-titre;
+  }
+
+  .calendar-nav:hover {
+    @apply border-titre;
+  }
+
+  .calendar-nav:disabled {
+    @apply cursor-not-allowed border-ligne text-gris opacity-40;
+  }
+
+  .calendar-grid {
+    @apply grid grid-cols-7 gap-1;
+  }
+
+  .calendar-weekday {
+    @apply py-1 text-center text-surtitre font-bold text-gris;
+  }
+
+  .calendar-day {
+    @apply cursor-pointer rounded-md border border-solid border-bordure-champ bg-surface py-2.5 text-center text-petit font-bold text-titre;
+  }
+
+  .calendar-day:hover {
+    @apply border-titre;
+  }
+
+  .calendar-day-selected,
+  .calendar-day-selected:hover {
+    @apply border-vert bg-vert text-white dark:border-titre;
+  }
+
+  .calendar-day:disabled {
+    @apply cursor-not-allowed border-transparent bg-transparent font-normal text-gris opacity-50;
+  }
+
+  /* Étape 2 : créneaux */
+  .slots-title {
+    @apply mb-3 text-intro font-bold text-titre first-letter:uppercase;
+  }
+
+  .slots {
+    @apply mb-6 grid grid-cols-3 gap-2;
+  }
+
+  .slot {
+    @apply cursor-pointer rounded-md border border-solid border-bordure-champ bg-surface py-2.5 text-center text-petit font-bold text-titre;
+  }
+
+  .slot:hover {
+    @apply border-titre;
+  }
+
+  .slot-selected,
+  .slot-selected:hover {
+    @apply border-vert bg-vert text-white dark:border-titre;
+  }
+
+  .slot:disabled {
+    @apply cursor-not-allowed border-ligne bg-fond font-normal text-gris line-through;
+  }
+
+  /* Mes rendez-vous (espace bénéficiaire) */
+  .rdv-list {
+    @apply mt-0 mb-6 flex list-none flex-col gap-3 p-0;
+  }
+
+  .rdv {
+    @apply flex flex-wrap items-center justify-between gap-4 rounded-xl border border-solid border-bordure bg-surface p-5;
+  }
+
+  .rdv-infos {
+    @apply min-w-0;
+  }
+
+  .rdv-date {
+    @apply mb-1 font-bold text-titre first-letter:uppercase;
+  }
+
+  .rdv-meta {
+    @apply mb-2 text-petit text-gris;
+  }
+
+  .rdv-actions {
+    @apply flex flex-wrap;
+  }
+
+  /* Message de confirmation ou d'erreur après une action */
+  .notice {
+    @apply mb-5 rounded-md border-l-4 border-solid border-titre bg-pastille p-4 text-petit text-titre;
+  }
+
+  .notice-erreur {
+    @apply mb-5 rounded-md border-l-4 border-solid border-erreur bg-fond-erreur p-4;
+  }
+
+  /* Confirmation dans une ligne de liste (ex. « Document envoyé. ») : cadre resserré */
+  .demande .notice {
+    @apply m-0 basis-full px-3 py-1.5;
+  }
+
+  /* Fenêtres (modification, annulation) */
+  .modal {
+    @apply m-auto w-full max-w-xl rounded-formulaire border-0 bg-surface p-7.5 text-encre;
+    @apply backdrop:bg-encre/70 max-mobile:p-5;
+  }
+
+  .modal-large {
+    @apply max-w-4xl;
+  }
+
+  /* Boutons de navigation */
+  .booking-actions {
+    @apply mt-6 flex flex-wrap;
+  }
+}

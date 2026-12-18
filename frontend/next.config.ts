@@ -1,0 +1,51 @@
+import type { NextConfig } from "next";
+
+const enDeveloppement = process.env.NODE_ENV === "development";
+
+/**
+ * Politique de sécurité du contenu : seules les ressources du site lui-même sont chargées.
+ * Sans « nonce » : incompatible avec le pré-rendu partiel (voir le guide Next.js « Content Security Policy »).
+ * « unsafe-eval » seulement en développement (outils de React) ; blob: pour l'aperçu des fichiers choisis.
+ */
+const politiqueContenu = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${enDeveloppement ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "font-src 'self'",
+  `connect-src 'self'${enDeveloppement ? " ws://localhost:*" : ""}`,
+  "frame-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  ...(enDeveloppement ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
+const enTetesSecurite = [
+  { key: "Content-Security-Policy", value: politiqueContenu },
+  // Le site ne s'affiche pas dans le site d'un autre (piège au clic) ; l'aperçu des documents reste possible.
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  // HTTPS imposé pendant deux ans (pas en développement : localhost reste en HTTP).
+  ...(enDeveloppement ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
+];
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  poweredByHeader: false,
+  headers: async () => [{ source: "/(.*)", headers: enTetesSecurite }],
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
