@@ -7,9 +7,9 @@ import type { AgentPermission } from '../user-accounts/user-account.entity.js';
 import {
   createInputSchema,
   InvalidInputError,
-  isUuid,
   readText,
 } from '../validation/create-input-schema.js';
+import { readUuid } from '../validation/readers.js';
 
 const PRIVATE_FIELDS = ['email', 'phoneNumber', 'staffCode'] as const;
 
@@ -36,12 +36,10 @@ export const updateStaffAccountSchema = createInputSchema<StaffAccountChanges>(
 );
 
 export const suspendStaffAccountSchema = createInputSchema<Suspension>(
-  (fields) => {
-    const substituteAccountId = readText(fields, 'substituteAccountId');
-    if (!isUuid(substituteAccountId))
-      throw new InvalidInputError('substituteAccountId must be an account id');
-    return { substituteAccountId, reason: readReason(fields) };
-  },
+  (fields) => ({
+    substituteAccountId: readUuid(fields, 'substituteAccountId'),
+    reason: readReason(fields),
+  }),
 );
 
 export const deactivateStaffAccountSchema = createInputSchema<{

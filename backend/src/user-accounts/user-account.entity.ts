@@ -18,7 +18,7 @@ export enum UserRole {
 }
 
 export enum UserAccountStatus {
-  /** Invitation envoyée, mot de passe pas encore choisi. */
+  /** Mot de passe pas encore choisi : invitation en cours, ou bénéficiaire suivi sans compte en ligne. */
   Invited = 'invited',
   Active = 'active',
   /** Absence temporaire : l'accès est coupé, puis rendu à la réactivation. */
@@ -43,16 +43,22 @@ export enum AgentPermission {
   unique: true,
   where: `role = 'beneficiary'`,
 })
-@Index('user_accounts_beneficiary_phone_number_unique', ['phoneNumber'], {
-  unique: true,
-  where: `role = 'beneficiary'`,
-})
+@Index('user_accounts_phone_number_index', ['phoneNumber'])
+@Index('user_accounts_referent_agent_id_index', ['referentAgentId'])
 @Unique('user_accounts_staff_code_unique', ['staffCode'])
 @Check(
   'user_accounts_staff_code_matches_role',
   `(role = 'beneficiary') = (staff_code IS NULL)`,
 )
 @Check('user_accounts_staff_code_format', `staff_code ~ '^[0-9]{8}[A-Z]$'`)
+@Check(
+  'user_accounts_email_required_to_sign_in',
+  `email IS NOT NULL OR (role = 'beneficiary' AND password_hash IS NULL)`,
+)
+@Check(
+  'user_accounts_referent_agent_only_for_beneficiaries',
+  `role = 'beneficiary' OR referent_agent_id IS NULL`,
+)
 @Check('user_accounts_email_lowercase', `email = lower(email)`)
 @Check('user_accounts_phone_number_format', `phone_number ~ '^0[1-9][0-9]{8}$'`)
 @Check(
@@ -88,10 +94,11 @@ export class UserAccount {
   @Column({ name: 'last_name', type: 'varchar', length: 100 })
   lastName: string;
 
-  @Column({ type: 'varchar', length: 254 })
-  email: string;
+  /** Absent seulement pour un bénéficiaire sans compte en ligne. */
+  @Column({ type: 'varchar', length: 254, nullable: true })
+  email: string | null;
 
-  /** Format national sans séparateur : « 0612345678 ». */
+  /** Format national sans séparateur : « 0612345678 ». Une même famille peut partager un numéro. */
   @Column({ name: 'phone_number', type: 'varchar', length: 10, nullable: true })
   phoneNumber: string | null;
 
@@ -121,7 +128,15 @@ export class UserAccount {
   })
   agentPermissions: AgentPermission[];
 
-  /** Agent qui reprend les dossiers pendant la suspension. */
+  /** Agent qui suit ce bénéficiaire ; absent : non affecté. */
+  @Column({ name: 'referent_agent_id', type: 'uuid', nullable: true })
+  referentAgentId: string | null;
+
+  @ManyToOne(() => UserAccount, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'referent_agent_id' })
+  referentAgent: UserAccount | null;
+
+  /** Agent qui reprend les bénéficiaires et les dossiers pendant la suspension. */
   @Column({ name: 'substitute_account_id', type: 'uuid', nullable: true })
   substituteAccountId: string | null;
 
@@ -158,3 +173,9 @@ export const getFullName = ({
 
 export const isStaff = (account: Pick<UserAccount, 'role'>): boolean =>
   account.role !== UserRole.Beneficiary;
+
+/** Tout compte qui peut se connecter a une adresse e-mail : la base le garantit. */
+export function requireEmail({ id, email }: UserAccount): string {
+  if (!email) throw new Error(`Account ${id} has no email address`);
+  return email;
+}

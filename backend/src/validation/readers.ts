@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { InvalidInputError, readText } from './create-input-schema.js';
+import { InvalidInputError, isUuid, readText } from './create-input-schema.js';
 
 export type InputFields = Record<string, unknown>;
 
@@ -57,6 +57,37 @@ export function readInteger(
     );
   }
   return value;
+}
+
+export function readUuid(fields: InputFields, fieldName: string): string {
+  const value = readText(fields, fieldName);
+  if (!isUuid(value)) throw new InvalidInputError(`${fieldName} must be an id`);
+  return value;
+}
+
+export type Pagination = { page: number; pageSize: number };
+
+/** Paramètres d'adresse : les nombres arrivent sous forme de texte. */
+export function readPagination(fields: InputFields): Pagination {
+  const readNumber = (
+    fieldName: string,
+    defaultValue: number,
+    maximum: number,
+  ) =>
+    readInteger(
+      {
+        [fieldName]: Number(
+          readOptionalText(fields, fieldName) || defaultValue,
+        ),
+      },
+      fieldName,
+      1,
+      maximum,
+    );
+  return {
+    page: readNumber('page', 1, 1_000_000),
+    pageSize: readNumber('pageSize', 20, 100),
+  };
 }
 
 export function readBoolean(fields: InputFields, fieldName: string): boolean {

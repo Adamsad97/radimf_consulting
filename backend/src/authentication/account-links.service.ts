@@ -7,7 +7,12 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Mailer } from '@nestjs/mail';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { LessThan, MoreThan, type DataSource } from 'typeorm';
+import {
+  LessThan,
+  MoreThan,
+  type DataSource,
+  type EntityManager,
+} from 'typeorm';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import { ActivityType } from '../activity-log/activity-log-entry.entity.js';
 import type { Environment } from '../config/environment.js';
@@ -16,6 +21,7 @@ import type { MessageTemplateKey } from '../message-templates/message-template-d
 import { MessageTemplatesService } from '../message-templates/message-templates.service.js';
 import {
   isStaff,
+  requireEmail,
   UserAccount,
   UserAccountStatus,
 } from '../user-accounts/user-account.entity.js';
@@ -100,7 +106,7 @@ export class AccountLinksService {
           prénom: account.firstName,
           lien: url.href,
         });
-    await this.mailer.send({ to: account.email, ...email });
+    await this.mailer.send({ to: requireEmail(account), ...email });
   }
 
   /** Pour un compte déjà enregistré : si l'e-mail ne part pas, l'invitation pourra être renvoyée. */
@@ -110,8 +116,22 @@ export class AccountLinksService {
       return true;
     } catch (error) {
       this.logger.error(`Invitation not sent to account ${account.id}`, error);
+      // Le lien n'est jamais arrivé : l'invitation n'est pas « en cours ».
+      await this.dataSource.getRepository(AccountLink).delete({
+        userAccountId: account.id,
+        purpose: AccountLinkPurpose.Invitation,
+      });
       return false;
     }
+  }
+
+  /** Annule les liens et les codes envoyés, quand l'accès est coupé ou que l'adresse change. */
+  async cancelPendingAccess(
+    userAccountId: string,
+    manager: EntityManager,
+  ): Promise<void> {
+    await manager.delete(AccountLink, { userAccountId });
+    await manager.delete(SignInChallenge, { userAccountId });
   }
 
   /** État d'un lien, pour afficher la bonne page avant la saisie du mot de passe. */

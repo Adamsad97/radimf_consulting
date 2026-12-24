@@ -94,14 +94,20 @@ describe('Invitations and forgotten password', () => {
   async function inviteBeneficiary() {
     const email = createEmail();
     const { body } = await post(
-      '/invitations/beneficiaries',
-      { firstName: 'Aminata', lastName: "N'Diaye", email },
+      '/beneficiaries',
+      {
+        firstName: 'Aminata',
+        lastName: "N'Diaye",
+        email,
+        phoneNumber: '0612345678',
+        sendInvitation: true,
+      },
       agentCookie,
     ).expect(201);
     expect(body.isInvitationSent).toBe(true);
     return {
       email,
-      accountId: body.accountId as string,
+      accountId: body.beneficiaryId as string,
       token: await readToken(email),
     };
   }
@@ -205,27 +211,33 @@ describe('Invitations and forgotten password', () => {
     };
     const { cookie } = await createActiveBeneficiary();
     await post('/invitations/staff', invitation, agentCookie).expect(403);
-    await post('/invitations/beneficiaries', invitation, cookie).expect(403);
-    await post('/invitations/beneficiaries', invitation).expect(401);
+    await post('/beneficiaries', invitation, cookie).expect(403);
+    await post('/beneficiaries', invitation).expect(401);
     mailbox.assertNotSent();
   });
 
   it('refuses an email already used and invalid details', async () => {
     const { email } = await inviteBeneficiary();
-    const person = { firstName: 'Aminata', lastName: 'K', email };
-    await post('/invitations/beneficiaries', person, agentCookie).expect(409);
+    const person = {
+      firstName: 'Aminata',
+      lastName: 'K',
+      email,
+      phoneNumber: '0612345678',
+      sendInvitation: true,
+    };
+    await post('/beneficiaries', person, agentCookie).expect(409);
     await post(
-      '/invitations/beneficiaries',
+      '/beneficiaries',
       { ...person, email: 'wrong' },
       agentCookie,
     ).expect(400);
     await post(
-      '/invitations/beneficiaries',
+      '/beneficiaries',
       { ...person, firstName: 'http://evil.example' },
       agentCookie,
     ).expect(400);
     await post(
-      '/invitations/beneficiaries',
+      '/beneficiaries',
       { ...person, phoneNumber: '12' },
       agentCookie,
     ).expect(400);
@@ -234,11 +246,15 @@ describe('Invitations and forgotten password', () => {
   it('replaces the previous invitation when it is sent again', async () => {
     const { email, accountId, token } = await inviteBeneficiary();
     mailbox.clear();
-    await post(`/invitations/${accountId}/resend`, {}, agentCookie).expect(204);
+    await post(`/beneficiaries/${accountId}/invite`, {}, agentCookie).expect(
+      204,
+    );
     await checkLink(token, 'invitation').expect(200, { status: 'unknown' });
     await setPassword(await readToken(email), 'invitation').expect(204);
-    await post(`/invitations/${accountId}/resend`, {}, agentCookie).expect(404);
-    await post(`/invitations/${randomUUID()}/resend`, {}, agentCookie).expect(
+    await post(`/beneficiaries/${accountId}/invite`, {}, agentCookie).expect(
+      409,
+    );
+    await post(`/beneficiaries/${randomUUID()}/invite`, {}, agentCookie).expect(
       404,
     );
   });
@@ -256,11 +272,13 @@ describe('Invitations and forgotten password', () => {
       },
       administratorCookie,
     ).expect(201);
-    await post(`/invitations/${body.accountId}/resend`, {}, agentCookie).expect(
-      404,
-    );
     await post(
-      `/invitations/${body.accountId}/resend`,
+      `/invitations/staff/${body.accountId}/resend`,
+      {},
+      agentCookie,
+    ).expect(403);
+    await post(
+      `/invitations/staff/${body.accountId}/resend`,
       {},
       administratorCookie,
     ).expect(204);
@@ -290,11 +308,11 @@ describe('Invitations and forgotten password', () => {
       200,
     );
     const code = mailbox
-      .assertSent({ to: account.email })
+      .assertSent({ to: account.email! })
       .text!.match(/\b\d{6}\b/)![0];
     mailbox.clear();
     await forgotPassword('staff', account.staffCode).expect(204);
-    await setPassword(await readToken(account.email), 'password_reset').expect(
+    await setPassword(await readToken(account.email!), 'password_reset').expect(
       204,
     );
     await post('/authentication/verify-code', {

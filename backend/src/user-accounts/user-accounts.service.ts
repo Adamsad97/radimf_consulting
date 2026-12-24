@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
-import { ConflictException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { type FindOptionsWhere, type Repository } from 'typeorm';
+import { IsNull, Not, type FindOptionsWhere, type Repository } from 'typeorm';
 import { findViolatedConstraint } from '../database/find-violated-constraint.js';
 import { normalizeEmail } from './account-identifiers.js';
 import {
@@ -10,19 +10,16 @@ import {
   UserRole,
 } from './user-account.entity.js';
 
-export type NewUserAccount = Pick<
-  UserAccount,
-  'firstName' | 'lastName' | 'email'
-> &
+export type NewStaffAccount = Pick<UserAccount, 'firstName' | 'lastName'> &
   Partial<
     Pick<
       UserAccount,
       'phoneNumber' | 'passwordHash' | 'status' | 'agentPermissions'
     >
-  >;
-export type NewStaffAccount = NewUserAccount & {
-  role: UserRole.Agent | UserRole.Administrator;
-};
+  > & {
+    email: string;
+    role: UserRole.Agent | UserRole.Administrator;
+  };
 
 /** 8 chiffres au hasard et la première lettre du nom de famille, sans accent. */
 function generateStaffCode(lastName: string): string {
@@ -63,39 +60,32 @@ export class UserAccountsService {
     await this.userAccountRepository.update({ id }, { twoFactorEnabled });
   }
 
-  findInvitedAccount(id: string): Promise<UserAccount | null> {
+  findInvitedStaffMember(id: string): Promise<UserAccount | null> {
     return this.userAccountRepository.findOneBy({
       id,
       status: UserAccountStatus.Invited,
+      staffCode: Not(IsNull()),
     });
   }
 
-  async createBeneficiaryAccount(
-    newAccount: NewUserAccount,
-  ): Promise<UserAccount> {
-    try {
-      return await this.userAccountRepository.save(
-        this.userAccountRepository.create({
-          ...newAccount,
-          role: UserRole.Beneficiary,
-        }),
-      );
-    } catch (error) {
-      const constraint = findViolatedConstraint(error);
-      if (constraint === 'user_accounts_beneficiary_email_unique')
-        throw new ConflictException('Email already used');
-      if (constraint === 'user_accounts_beneficiary_phone_number_unique')
-        throw new ConflictException('Phone number already used');
-      throw error;
-    }
-  }
-
-  /** Bénéficiaire : e-mail ou téléphone, déjà normalisés. */
-  findBeneficiaryWithPassword(emailOrPhoneNumber: string) {
-    const identifier = emailOrPhoneNumber.includes('@')
-      ? { email: emailOrPhoneNumber }
-      : { phoneNumber: emailOrPhoneNumber };
-    return this.findWithPassword({ ...identifier, role: UserRole.Beneficiary });
+  /** E-mail ou téléphone, déjà normalisés. Un numéro partagé par plusieurs comptes ne suffit pas : il faut alors l'e-mail. */
+  async findBeneficiaryWithPassword(emailOrPhoneNumber: string) {
+    if (emailOrPhoneNumber.includes('@'))
+      return this.findWithPassword({
+        email: emailOrPhoneNumber,
+        role: UserRole.Beneficiary,
+      });
+    const accounts = await this.userAccountRepository.find({
+      where: {
+        phoneNumber: emailOrPhoneNumber,
+        role: UserRole.Beneficiary,
+        passwordHash: Not(IsNull()),
+      },
+      take: 2,
+    });
+    return accounts.length === 1
+      ? this.findWithPassword({ id: accounts[0].id })
+      : null;
   }
 
   findStaffMemberWithPassword(staffCode: string) {

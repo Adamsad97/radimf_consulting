@@ -12,6 +12,7 @@ import {
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { readTargetedAccount } from './authentication/authentication.schemas.js';
 import { UserAuthenticationModule } from './authentication/user-authentication.module.js';
+import { BeneficiariesModule } from './beneficiaries/beneficiaries.module.js';
 import { CaseFileTypesModule } from './case-file-types/case-file-types.module.js';
 import { ClosuresModule } from './closures/closures.module.js';
 import { validateEnvironment } from './config/environment.js';
@@ -59,6 +60,7 @@ import { StaffAccountsModule } from './staff-accounts/staff-accounts.module.js';
     }),
     UserAuthenticationModule,
     InvitationsModule,
+    BeneficiariesModule,
     StaffAccountsModule,
     SessionsModule,
     ActivityLogModule,

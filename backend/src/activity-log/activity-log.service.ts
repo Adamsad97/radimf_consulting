@@ -2,6 +2,7 @@ import { AuthenticationContext } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, EntityManager, SelectQueryBuilder } from 'typeorm';
+import { createSearchPattern } from '../database/create-search-pattern.js';
 import {
   getFullName,
   UserRole,
@@ -105,11 +106,11 @@ export class ActivityLogService {
       query.andWhere('entry.authorAccountId = :author', { author });
     if (since) query.andWhere('entry.occurredAt >= :since', { since });
     if (search) {
-      // Sans tenir compte des accents ni des majuscules ; % et _ sont cherchés tels quels.
+      // Sans tenir compte des accents ni des majuscules.
       query.andWhere(
         `unaccent(concat_ws(' ', entry.action, entry.subject, entry.authorName)) ILIKE unaccent(:searchPattern)`,
         {
-          searchPattern: `%${search.replace(/[\\%_]/g, '\\$&')}%`,
+          searchPattern: createSearchPattern(search),
         },
       );
     }

@@ -9,9 +9,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { In, IsNull, Not, type DataSource, type EntityManager } from 'typeorm';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import { ActivityType } from '../activity-log/activity-log-entry.entity.js';
-import { AccountLink } from '../authentication/account-link.entity.js';
 import { AccountLinksService } from '../authentication/account-links.service.js';
-import { SignInChallenge } from '../authentication/sign-in-challenge.entity.js';
 import { createStaffCodeReminderEmail } from '../mail/account-emails.js';
 import {
   maskEmail,
@@ -19,6 +17,7 @@ import {
 } from '../user-accounts/account-identifiers.js';
 import {
   getFullName,
+  requireEmail,
   UserAccount,
   UserAccountStatus,
   UserRole,
@@ -59,7 +58,7 @@ const toStaffAccountResponse = (account: UserAccount) => ({
   status: account.status,
   firstName: account.firstName,
   lastName: account.lastName,
-  maskedEmail: maskEmail(account.email),
+  maskedEmail: maskEmail(requireEmail(account)),
   maskedStaffCode: maskStaffCode(account.staffCode ?? ''),
   agentPermissions: account.agentPermissions,
   substituteAccountId: account.substituteAccountId,
@@ -126,7 +125,11 @@ export class StaffAccountsService {
         );
         const hasNewEmail = updatedAccount.email !== existingAccount.email;
         // Les liens et codes partis à l'ancienne adresse ne doivent plus rien ouvrir.
-        if (hasNewEmail) await this.cancelPendingAccess(accountId, manager);
+        if (hasNewEmail)
+          await this.accountLinksService.cancelPendingAccess(
+            accountId,
+            manager,
+          );
         const havePermissionsChanged =
           updatedAccount.agentPermissions.join() !==
           existingAccount.agentPermissions.join();
@@ -169,15 +172,24 @@ export class StaffAccountsService {
         account.status === UserAccountStatus.Suspended;
       if (account.role !== UserRole.Agent || !isSuspendable)
         throw new ConflictException('Only an active agent can be suspended');
-      const substitute = await manager.findOneBy(UserAccount, {
-        id: substituteAccountId,
-        role: UserRole.Agent,
-        status: UserAccountStatus.Active,
+      const substitute = await manager.findOne(UserAccount, {
+        where: {
+          id: substituteAccountId,
+          role: UserRole.Agent,
+          status: UserAccountStatus.Active,
+        },
+        lock: { mode: 'pessimistic_read' },
       });
       if (!substitute || substitute.id === account.id)
         throw new ConflictException(
           'The substitute must be another active agent',
         );
+      // Les collègues qu'il remplaçait passent au même suppléant.
+      await manager.update(
+        UserAccount,
+        { substituteAccountId: accountId },
+        { substituteAccountId },
+      );
       return {
         changes: {
           status: UserAccountStatus.Suspended,
@@ -190,15 +202,27 @@ export class StaffAccountsService {
     });
   }
 
-  /** Départ définitif. */
+  /** Départ définitif. Ses bénéficiaires lui restent rattachés jusqu'à ce que l'administrateur les confie à d'autres agents. */
   async deactivate(accountId: string, reason: string): Promise<void> {
-    await this.blockAccess(accountId, (account) => {
+    await this.blockAccess(accountId, async (account, manager) => {
       if (account.status === UserAccountStatus.Deactivated)
         throw new ConflictException('Account already deactivated');
-      return Promise.resolve({
-        changes: { status: UserAccountStatus.Deactivated, ...NO_SUSPENSION },
-        action: `Départ définitif (${reason}) : compte désactivé`,
+      const replacedAgents = await manager.findBy(UserAccount, {
+        substituteAccountId: accountId,
       });
+      await manager.update(
+        UserAccount,
+        { substituteAccountId: accountId },
+        { substituteAccountId: null },
+      );
+      const substitutesToChoose =
+        replacedAgents.length > 0
+          ? ` ; suppléant à choisir pour ${replacedAgents.map(getFullName).join(', ')}`
+          : '';
+      return {
+        changes: { status: UserAccountStatus.Deactivated, ...NO_SUSPENSION },
+        action: `Départ définitif (${reason}) : compte désactivé${substitutesToChoose}`,
+      };
     });
   }
 
@@ -242,7 +266,7 @@ export class StaffAccountsService {
     if (account.status !== UserAccountStatus.Active)
       throw new ConflictException('Account is not active');
     await this.mailer.send({
-      to: account.email,
+      to: requireEmail(account),
       ...createStaffCodeReminderEmail(account),
     });
     await this.activityLogService.record({
@@ -266,21 +290,13 @@ export class StaffAccountsService {
       const account = await this.findStaffAccount(accountId, manager);
       const { changes, action } = await decide(account, manager);
       await manager.update(UserAccount, { id: accountId }, changes);
-      await this.cancelPendingAccess(accountId, manager);
+      await this.accountLinksService.cancelPendingAccess(accountId, manager);
       await this.activityLogService.record(
         { type: ActivityType.Account, action, subject: getFullName(account) },
         manager,
       );
     });
     await this.sessionService.revokeAll(accountId);
-  }
-
-  private async cancelPendingAccess(
-    userAccountId: string,
-    manager: EntityManager,
-  ): Promise<void> {
-    await manager.delete(AccountLink, { userAccountId });
-    await manager.delete(SignInChallenge, { userAccountId });
   }
 
   /** Dans une transaction, le compte est verrouillé : deux administrateurs ne le modifient pas en même temps. */

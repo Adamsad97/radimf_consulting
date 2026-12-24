@@ -99,7 +99,7 @@ describe('Authentication', () => {
     const agent = await createAgent();
     const { body } = await signIn('staff', agent.staffCode).expect(200);
     const code = mailbox
-      .assertSent({ to: agent.email })
+      .assertSent({ to: agent.email! })
       .text!.match(/\b\d{6}\b/)![0];
     return { agent, code, challengeToken: body.challengeToken as string, body };
   }
@@ -118,7 +118,7 @@ describe('Authentication', () => {
 
   it('signs a beneficiary in by email or phone number, without a code', async () => {
     const account = await createBeneficiary();
-    await signIn('beneficiary', account.email.toUpperCase()).expect(200);
+    await signIn('beneficiary', account.email!.toUpperCase()).expect(200);
     const response = await signIn(
       'beneficiary',
       `+33 ${account.phoneNumber!.slice(1)}`,

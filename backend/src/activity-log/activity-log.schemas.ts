@@ -4,9 +4,8 @@ import {
   isUuid,
   readText,
 } from '../validation/create-input-schema.js';
+import { readPagination, type Pagination } from '../validation/readers.js';
 import { ActivityType } from './activity-log-entry.entity.js';
-
-const MAXIMUM_PAGE_SIZE = 100;
 
 export type Audience = 'staff' | 'beneficiaries';
 export type ActivityLogFilters = {
@@ -18,10 +17,7 @@ export type ActivityLogFilters = {
   search?: string;
   order: 'ASC' | 'DESC';
 };
-export type ActivityLogPage = ActivityLogFilters & {
-  page: number;
-  pageSize: number;
-};
+export type ActivityLogPage = ActivityLogFilters & Pagination;
 
 const readOptionalText = (
   fields: Record<string, unknown>,
@@ -36,21 +32,6 @@ function readAudience(fields: Record<string, unknown>): Audience {
   if (audience !== 'staff' && audience !== 'beneficiaries')
     throw new InvalidInputError('audience must be "staff" or "beneficiaries"');
   return audience;
-}
-
-function readPositiveInteger(
-  fields: Record<string, unknown>,
-  fieldName: string,
-  defaultValue: number,
-  maximum: number,
-): number {
-  const number = Number(readOptionalText(fields, fieldName) ?? defaultValue);
-  if (!Number.isInteger(number) || number < 1 || number > maximum) {
-    throw new InvalidInputError(
-      `${fieldName} must be an integer between 1 and ${maximum}`,
-    );
-  }
-  return number;
 }
 
 function readFilters(fields: Record<string, unknown>): ActivityLogFilters {
@@ -87,7 +68,6 @@ export const activityLogFiltersSchema =
 export const activityLogPageSchema = createInputSchema<ActivityLogPage>(
   (fields) => ({
     ...readFilters(fields),
-    page: readPositiveInteger(fields, 'page', 1, 1_000_000),
-    pageSize: readPositiveInteger(fields, 'pageSize', 20, MAXIMUM_PAGE_SIZE),
+    ...readPagination(fields),
   }),
 );

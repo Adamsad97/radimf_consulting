@@ -5,10 +5,16 @@ import {
 import { normalizeEmail, normalizePhoneNumber } from './account-identifiers.js';
 import { AgentPermission, type UserAccount } from './user-account.entity.js';
 
+/** Personne qui se connecte : l'adresse e-mail est obligatoire. */
 export type ContactDetails = Pick<
   UserAccount,
-  'firstName' | 'lastName' | 'email' | 'phoneNumber'
->;
+  'firstName' | 'lastName' | 'phoneNumber'
+> & { email: string };
+/** Bénéficiaire : l'agence doit pouvoir l'appeler, l'adresse e-mail est facultative. */
+export type BeneficiaryDetails = Pick<
+  UserAccount,
+  'firstName' | 'lastName' | 'email'
+> & { phoneNumber: string };
 
 /** Lettres (accents compris), espaces, tirets, apostrophes et points : « Jean-Pierre », « N'Diaye ». */
 const NAME_PATTERN = /^\p{L}[\p{L}\p{M}' .’-]*$/u;
@@ -22,30 +28,39 @@ function readName(fields: Record<string, unknown>, fieldName: string): string {
   return name;
 }
 
-export function readContactDetails(
-  fields: Record<string, unknown>,
-): ContactDetails {
+function readEmail(fields: Record<string, unknown>): string {
   const email = normalizeEmail(readText(fields, 'email', 254));
   if (!email)
     throw new InvalidInputError('email must be a valid email address');
-  const isPhoneNumberGiven =
-    fields.phoneNumber !== undefined &&
-    fields.phoneNumber !== null &&
-    fields.phoneNumber !== '';
-  const phoneNumber = isPhoneNumberGiven
-    ? normalizePhoneNumber(readText(fields, 'phoneNumber', 30))
-    : null;
-  if (isPhoneNumberGiven && !phoneNumber)
+  return email;
+}
+
+function readPhoneNumber(fields: Record<string, unknown>): string {
+  const phoneNumber = normalizePhoneNumber(readText(fields, 'phoneNumber', 30));
+  if (!phoneNumber)
     throw new InvalidInputError(
       'phoneNumber must be a valid French phone number',
     );
-  return {
-    firstName: readName(fields, 'firstName'),
-    lastName: readName(fields, 'lastName'),
-    email,
-    phoneNumber,
-  };
+  return phoneNumber;
 }
+
+export const readContactDetails = (
+  fields: Record<string, unknown>,
+): ContactDetails => ({
+  firstName: readName(fields, 'firstName'),
+  lastName: readName(fields, 'lastName'),
+  email: readEmail(fields),
+  phoneNumber: fields.phoneNumber ? readPhoneNumber(fields) : null,
+});
+
+export const readBeneficiaryDetails = (
+  fields: Record<string, unknown>,
+): BeneficiaryDetails => ({
+  firstName: readName(fields, 'firstName'),
+  lastName: readName(fields, 'lastName'),
+  email: fields.email ? readEmail(fields) : null,
+  phoneNumber: readPhoneNumber(fields),
+});
 
 export function readAgentPermissions({
   agentPermissions,

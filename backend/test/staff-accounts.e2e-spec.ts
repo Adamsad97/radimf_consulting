@@ -370,7 +370,7 @@ describe('Staff accounts, sessions and activity log', () => {
       administrator.cookie,
     ).expect(204);
     expect(response.text).toBe('');
-    expect(mailbox.assertSent({ to: agent.account.email }).text).toContain(
+    expect(mailbox.assertSent({ to: agent.account.email! }).text).toContain(
       agent.account.staffCode,
     );
   });

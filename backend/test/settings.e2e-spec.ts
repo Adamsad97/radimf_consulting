@@ -506,10 +506,12 @@ describe('Settings', () => {
       template,
     ).expect(204);
     const email = createEmail();
-    await send('post', '/invitations/beneficiaries', agentCookie, {
+    await send('post', '/beneficiaries', agentCookie, {
       firstName: 'Samba',
       lastName: 'Réglage',
       email,
+      phoneNumber: '0612345678',
+      sendInvitation: true,
     }).expect(201);
     const message = mailbox.assertSent({ to: email });
     expect(message.subject).toBe('Bienvenue chez RADIMF');

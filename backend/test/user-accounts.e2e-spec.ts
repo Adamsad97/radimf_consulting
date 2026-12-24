@@ -56,6 +56,13 @@ describe('user_accounts table', () => {
     expect(account.passwordHash).toBeUndefined();
   });
 
+  it('accepts beneficiaries without an email who share a phone number', async () => {
+    await saveAccount({ ...beneficiary, email: null });
+    await expect(
+      saveAccount({ ...beneficiary, email: null }),
+    ).resolves.toBeDefined();
+  });
+
   it('accepts the same email for a beneficiary and a staff member', async () => {
     await saveAccount(beneficiary);
     await expect(
@@ -70,9 +77,14 @@ describe('user_accounts table', () => {
       'user_accounts_beneficiary_email_unique',
     ],
     [
-      'two beneficiaries with the same phone number',
-      { ...beneficiary, email: 'other@example.org' },
-      'user_accounts_beneficiary_phone_number_unique',
+      'a staff member without an email',
+      { ...agent, email: null },
+      'user_accounts_email_required_to_sign_in',
+    ],
+    [
+      'a beneficiary with a password and no email',
+      { ...beneficiary, email: null, passwordHash: 'hash' },
+      'user_accounts_email_required_to_sign_in',
     ],
     [
       'a beneficiary with a staff code',

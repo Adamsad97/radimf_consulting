@@ -8,12 +8,12 @@ const matchOrNull = (value: string, pattern: RegExp): string | null =>
 export const normalizeEmail = (value: string): string | null =>
   matchOrNull(value.trim().toLowerCase(), EMAIL_PATTERN);
 
-/** « +33 6 12 34 56 78 » ou « 06.12.34.56.78 » → « 0612345678 ». */
+/** « +33 6 12 34 56 78 » ou « 06.12.34.56.78 » → « 0612345678 », sans vérifier que le numéro est complet. */
+export const cleanPhoneNumber = (value: string): string =>
+  value.replace(/[\s.-]/g, '').replace(/^(?:\+|00)33/, '0');
+
 export const normalizePhoneNumber = (value: string): string | null =>
-  matchOrNull(
-    value.replace(/[\s.-]/g, '').replace(/^(?:\+|00)33/, '0'),
-    PHONE_NUMBER_PATTERN,
-  );
+  matchOrNull(cleanPhoneNumber(value), PHONE_NUMBER_PATTERN);
 
 /** « 4827 1936 d » → « 48271936D ». */
 export const normalizeStaffCode = (value: string): string | null =>
@@ -26,3 +26,7 @@ export const maskEmail = (email: string): string =>
 /** « 48271936D » → « ••••••••D ». */
 export const maskStaffCode = (staffCode: string): string =>
   staffCode.replace(/\d/g, '•');
+
+/** « 0612345678 » → « ••••••••78 ». */
+export const maskPhoneNumber = (phoneNumber: string): string =>
+  phoneNumber.replace(/\d(?=\d{2})/g, '•');

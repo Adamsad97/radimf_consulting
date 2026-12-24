@@ -7,6 +7,7 @@ import { createSignInCodeEmail } from '../mail/account-emails.js';
 import { maskEmail } from '../user-accounts/account-identifiers.js';
 import {
   getFullName,
+  requireEmail,
   UserAccountStatus,
   type UserAccount,
 } from '../user-accounts/user-account.entity.js';
@@ -59,14 +60,15 @@ export class AuthenticationService {
     const { token, code } = await this.signInChallengesService.createChallenge(
       account.id,
     );
+    const email = requireEmail(account);
     await this.mailer.send({
-      to: account.email,
+      to: email,
       ...createSignInCodeEmail(account, code, CODE_LIFETIME_IN_MINUTES),
     });
     return {
       status: 'code-required',
       challengeToken: token,
-      maskedEmail: maskEmail(account.email),
+      maskedEmail: maskEmail(email),
     };
   }
 
