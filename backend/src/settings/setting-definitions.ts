@@ -65,6 +65,8 @@ type SettingDefinition<Value> = {
 const DOCUMENT_FORMATS = ['pdf', 'jpg', 'png', 'heic', 'word'] as const;
 export type DocumentFormat = (typeof DOCUMENT_FORMATS)[number];
 
+/** Au plus haut : la limite réelle se règle dans « Documents acceptés ». */
+export const MAXIMUM_DOCUMENT_SIZE_IN_MEGABYTES = 50;
 const MAXIMUM_RETENTION_IN_MONTHS = 240;
 const TIME_LIMIT_LABELS: Record<
   keyof TimeLimits,
@@ -123,7 +125,7 @@ function readAcceptedDocuments(fields: InputFields): AcceptedDocuments {
       fields,
       'maximumSizeInMegabytes',
       1,
-      50,
+      MAXIMUM_DOCUMENT_SIZE_IN_MEGABYTES,
     ),
     formats,
   };

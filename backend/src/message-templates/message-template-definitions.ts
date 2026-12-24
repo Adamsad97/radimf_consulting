@@ -13,6 +13,7 @@ export type MessageTemplateKey =
   | 'appointment-reminder'
   | 'appointment-change'
   | 'appointment-cancellation'
+  | 'document-request'
   | 'document-reminder'
   | 'document-refusal'
   | 'invitation'
@@ -67,6 +68,14 @@ export const MESSAGE_TEMPLATE_DEFINITIONS: Record<
     requiredVariables: ['date', 'heure'],
     subject: 'Votre rendez-vous du {date} est annulé',
     body: "Bonjour {prénom},\n\nVotre rendez-vous « {prestation} » du {date} à {heure} est annulé.\n\nPour en prendre un autre ou pour toute question : {téléphone}.\n\nL'équipe {agence}",
+  },
+  'document-request': {
+    name: 'Pièce demandée',
+    trigger: 'Quand un agent demande une ou plusieurs pièces.',
+    variables: ['prénom', 'pièce', 'lien', 'agence', 'téléphone'],
+    requiredVariables: ['pièce'],
+    subject: 'Document à nous transmettre',
+    body: "Bonjour {prénom},\n\nPour avancer dans votre dossier, nous avons besoin de : {pièce}.\n\nVous pouvez l'envoyer en ligne : {lien}\nou l'apporter directement à l'agence.\n\nL'équipe {agence} · {téléphone}",
   },
   'document-reminder': {
     name: "Relance d'une pièce demandée",

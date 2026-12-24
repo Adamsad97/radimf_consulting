@@ -41,6 +41,7 @@ describe('validateEnvironment', () => {
         ...validVariables,
         NODE_ENV: 'production',
         FRONTEND_URL: 'https://example.org',
+        DOCUMENTS_DIRECTORY: '/srv/documents',
       }),
     ).toThrow('MAIL_TRANSPORT must be "smtp"');
   });

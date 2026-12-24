@@ -19,6 +19,23 @@ Si vous n'avez pas essayé de vous connecter, changez votre mot de passe.
 L'équipe RADIMF`,
 });
 
+export const createUploadCodeEmail = (
+  { firstName }: UserAccount,
+  code: string,
+  lifetimeInMinutes: number,
+): EmailContent => ({
+  subject: 'Votre code pour envoyer vos documents à RADIMF',
+  text: `Bonjour ${firstName},
+
+Votre code est : ${code}
+
+Il est valable ${lifetimeInMinutes} minutes et ne sert qu'une fois. Ne le communiquez à personne, même à l'équipe RADIMF.
+
+Si vous n'avez rien demandé, vous pouvez ignorer ce message.
+
+L'équipe RADIMF`,
+});
+
 /** L'invitation du personnel contient son identifiant : elle n'utilise pas le message réglable, destiné aux bénéficiaires. */
 export const createStaffInvitationEmail = (
   { firstName, staffCode }: UserAccount,

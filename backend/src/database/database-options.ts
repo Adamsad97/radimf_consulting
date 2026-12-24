@@ -8,6 +8,18 @@ import { AccountLink } from '../authentication/account-link.entity.js';
 import { SessionEntity } from '../authentication/session.entity.js';
 import { SignInChallenge } from '../authentication/sign-in-challenge.entity.js';
 import { CaseFileType } from '../case-file-types/case-file-type.entity.js';
+import {
+  CaseFileEntry,
+  CaseFileStep,
+  CaseFileTransfer,
+  FollowUpAction,
+} from '../case-files/case-file-contents.entity.js';
+import {
+  CaseFileDocument,
+  RequestedDocument,
+} from '../case-files/case-file-document.entity.js';
+import { CaseFile, CaseFileCounter } from '../case-files/case-file.entity.js';
+import { UploadLink } from '../case-files/upload-link.entity.js';
 import { Closure } from '../closures/closure.entity.js';
 import type { Environment } from '../config/environment.js';
 import { MessageTemplate } from '../message-templates/message-template.entity.js';
@@ -31,7 +43,16 @@ export const createDatabaseOptions = (
     Appointment,
     BlockedSlot,
     WorkWeek,
+    CaseFile,
+    CaseFileCounter,
+    CaseFileDocument,
+    CaseFileEntry,
+    CaseFileStep,
+    CaseFileTransfer,
     CaseFileType,
+    FollowUpAction,
+    RequestedDocument,
+    UploadLink,
     Closure,
     MessageTemplate,
     ServiceOffering,

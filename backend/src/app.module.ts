@@ -16,6 +16,7 @@ import { AppointmentsModule } from './appointments/appointments.module.js';
 import { AvailabilityModule } from './availability/availability.module.js';
 import { BeneficiariesModule } from './beneficiaries/beneficiaries.module.js';
 import { CaseFileTypesModule } from './case-file-types/case-file-types.module.js';
+import { CaseFilesModule } from './case-files/case-files.module.js';
 import { ClosuresModule } from './closures/closures.module.js';
 import { validateEnvironment } from './config/environment.js';
 import { createDatabaseOptions } from './database/database-options.js';
@@ -72,6 +73,7 @@ import { StaffAccountsModule } from './staff-accounts/staff-accounts.module.js';
     ClosuresModule,
     ServiceOfferingsModule,
     CaseFileTypesModule,
+    CaseFilesModule,
     MessageTemplatesModule,
     HealthModule,
   ],

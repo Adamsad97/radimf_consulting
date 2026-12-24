@@ -14,6 +14,8 @@ export type Environment = {
   DATABASE_NAME: string;
   DATABASE_USER: string;
   DATABASE_PASSWORD: string;
+  /** Dossier des pièces reçues, jamais accessible par le site. */
+  DOCUMENTS_DIRECTORY: string;
   MAIL_FROM: string;
   /** Absent : les e-mails sont écrits dans des fichiers au lieu d'être envoyés (développement). */
   SMTP?: SmtpSettings;
@@ -81,6 +83,11 @@ export const validateEnvironment = (
   DATABASE_PASSWORD: requireText(
     'DATABASE_PASSWORD',
     variables.DATABASE_PASSWORD,
+  ),
+  DOCUMENTS_DIRECTORY: requireText(
+    'DOCUMENTS_DIRECTORY',
+    variables.DOCUMENTS_DIRECTORY ??
+      (variables.NODE_ENV === 'production' ? undefined : 'var/documents'),
   ),
   MAIL_FROM: requireText('MAIL_FROM', variables.MAIL_FROM),
   SMTP: readSmtpSettings(variables),
