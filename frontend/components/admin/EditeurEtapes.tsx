@@ -7,6 +7,7 @@ import { nouvelIdEtape } from "@/lib/types-dossier-memoire";
 import type { EtapeModele } from "@/lib/types-dossier";
 
 import { deplacerElement } from "@/lib/texte";
+import IconeChevron from "@/components/icones/IconeChevron";
 type Props = {
   etapes: EtapeModele[];
   onChange: (etapes: EtapeModele[]) => void;
@@ -37,11 +38,11 @@ export default function EditeurEtapes({ etapes, onChange }: Props) {
               onChange={(evenement) => onChange(etapes.map((etapeDeLaListe) => (etapeDeLaListe.id === etape.id ? { ...etapeDeLaListe, titre: evenement.target.value } : etapeDeLaListe)))} />
             <button type="button" className="file-action" disabled={index === 0} aria-label={`Monter l'étape ${index + 1}`}
               onClick={() => deplacer(index, -1)}>
-              ↑
+              <IconeChevron sens="haut" className="icon" />
             </button>
             <button type="button" className="file-action" disabled={index === etapes.length - 1}
               aria-label={`Descendre l'étape ${index + 1}`} onClick={() => deplacer(index, 1)}>
-              ↓
+              <IconeChevron sens="bas" className="icon" />
             </button>
             <BoutonRetirer description={`l'étape « ${etape.titre} »`}
               onClick={() => onChange(etapes.filter((etapeDeLaListe) => etapeDeLaListe.id !== etape.id))} />

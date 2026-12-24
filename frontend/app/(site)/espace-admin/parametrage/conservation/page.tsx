@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import ConservationDonnees from "@/components/admin/ConservationDonnees";
+import LienRetour from "@/components/ui/LienRetour";
 
 export const metadata: Metadata = {
   title: "Conservation des données",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function ConservationPage() {
   return (
     <>
-      <Link href="/espace-admin/parametrage" className="retour">← Paramétrage</Link>
+      <LienRetour href="/espace-admin/parametrage">Paramétrage</LienRetour>
       <h2>Conservation des données</h2>
       <ConservationDonnees />
     </>

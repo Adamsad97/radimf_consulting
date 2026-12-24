@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import HorairesOuverture from "@/components/admin/HorairesOuverture";
+import LienRetour from "@/components/ui/LienRetour";
 
 export const metadata: Metadata = {
   title: "Horaires d'ouverture",
@@ -9,9 +9,7 @@ export const metadata: Metadata = {
 export default function HorairesOuverturePage() {
   return (
     <>
-      <Link href="/espace-admin/parametrage" className="retour">
-        ← Paramétrage
-      </Link>
+      <LienRetour href="/espace-admin/parametrage">Paramétrage</LienRetour>
       <h2>Horaires d&apos;ouverture</h2>
       <HorairesOuverture />
     </>

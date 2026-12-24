@@ -16,7 +16,7 @@
   }
 
   .sidebar-link {
-    @apply block border-b border-solid border-separateur p-3 text-white no-underline;
+    @apply flex items-center gap-2.5 border-b border-solid border-separateur p-3 text-white no-underline;
   }
 
   .sidebar-link:hover {

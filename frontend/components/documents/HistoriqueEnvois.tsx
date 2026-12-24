@@ -5,6 +5,7 @@ import Pagination from "@/components/ui/Pagination";
 import Vide from "@/components/ui/Vide";
 import { libellesEtatEnvoi, type Envoi } from "@/lib/mes-documents";
 import { useListe } from "@/components/ui/useListe";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 /**
  * Trace des documents envoyés : nom, date, heure et confirmation de réception.
@@ -19,8 +20,8 @@ export default function HistoriqueEnvois({ envois }: { envois: Envoi[] }) {
     <ul key={liste.cle} className="files liste-paginee" aria-label="Historique de mes envois">
       {liste.visibles.map((envoi) => (
         <li key={envoi.id} className="file">
-          <span className="file-thumb" aria-hidden="true">
-            ✓
+          <span className="file-thumb">
+            <Pictogramme nom="coche" className="file-thumb-icone" />
           </span>
           <span className="file-infos">
             <span className="file-name">{envoi.nom}</span>

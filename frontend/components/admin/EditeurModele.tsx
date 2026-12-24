@@ -9,6 +9,7 @@ import { useConfirmation } from "@/components/ui/useConfirmation";
 import { formatDateLongue } from "@/lib/dates";
 import { erreursTexte, modelesInitiaux } from "@/lib/modeles-messages";
 import { enregistrerModele, useModelesMessages } from "@/lib/modeles-messages-memoire";
+import LienRetour from "@/components/ui/LienRetour";
 
 const RETOUR = "/espace-admin/parametrage/messages";
 
@@ -62,9 +63,7 @@ export default function EditeurModele({ modeleId }: { modeleId: string }) {
 
   return (
     <>
-      <Link href={RETOUR} className="retour">
-        ← Messages automatiques
-      </Link>
+      <LienRetour href={RETOUR}>Messages automatiques</LienRetour>
       <h2>{modele.nom}</h2>
       <p>
         <strong>Envoi :</strong> {modele.declencheur}

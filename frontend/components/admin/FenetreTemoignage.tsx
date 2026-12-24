@@ -4,7 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import Champ from "@/components/ui/Champ";
 import Fenetre from "@/components/ui/Fenetre";
 import Message from "@/components/ui/Message";
-import IconeTableau from "@/components/icones/IconeTableau";
+import Pictogramme from "@/components/icones/Pictogramme";
 import PhotoTemoin from "@/components/temoignages/PhotoTemoin";
 import { useConfirmation } from "@/components/ui/useConfirmation";
 import { erreurPhoto, PHOTO_ACCEPT, type Temoignage } from "@/lib/temoignages";
@@ -74,7 +74,7 @@ function Formulaire({ temoignage, titreId, onFermer, onEnregistrer }: Omit<Props
             {/* Le cercle ouvre le choix du fichier (champ masqué mais accessible au clavier) */}
             <label htmlFor={ids.photo} className="photo-cercle" title={photo ? "Changer la photo" : "Choisir une photo"}>
               <PhotoTemoin temoignage={{ photo, signature }} />
-              <span className="photo-cercle-badge" aria-hidden="true"><IconeTableau nom="appareil-photo" /></span>
+              <span className="photo-cercle-badge" aria-hidden="true"><Pictogramme nom="appareil-photo" /></span>
               <span className="texte-masque">{photo ? "Changer la photo" : "Choisir une photo"}</span>
             </label>
             <input key={photo ?? "sans-photo"} id={ids.photo} type="file" accept={PHOTO_ACCEPT} className="texte-masque" onChange={(evenement) => {

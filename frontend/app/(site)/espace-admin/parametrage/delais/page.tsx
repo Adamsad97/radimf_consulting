@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import DelaisPlateforme from "@/components/admin/DelaisPlateforme";
+import LienRetour from "@/components/ui/LienRetour";
 
 export const metadata: Metadata = {
   title: "Délais",
@@ -9,9 +9,7 @@ export const metadata: Metadata = {
 export default function DelaisPage() {
   return (
     <>
-      <Link href="/espace-admin/parametrage" className="retour">
-        ← Paramétrage
-      </Link>
+      <LienRetour href="/espace-admin/parametrage">Paramétrage</LienRetour>
       <h2>Délais</h2>
       <DelaisPlateforme />
     </>

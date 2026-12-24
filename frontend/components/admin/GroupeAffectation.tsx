@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import BarreReaffectation from "@/components/admin/BarreReaffectation";
@@ -17,6 +16,7 @@ import { creneauLibre } from "@/lib/creneaux-agent";
 import { consultationDuRdv, type Periode, periodeReservable } from "@/lib/rendez-vous";
 
 import { etatCompte } from "@/lib/comptes";
+import LienRetour from "@/components/ui/LienRetour";
 /**
  * Bénéficiaires d'un agent (ou non affectés) et réaffectation, avec transfert
  * des rendez-vous à venir selon les créneaux libres du nouvel agent.
@@ -96,9 +96,7 @@ export default function GroupeAffectation({ groupe }: { groupe: string }) {
 
   return (
     <>
-      <Link href="/espace-admin/affectations" className="retour">
-        ← Affectations
-      </Link>
+      <LienRetour href="/espace-admin/affectations">Affectations</LienRetour>
       <h2>{agentGroupe ? `Bénéficiaires suivis par ${nomAgentAffecte(agentGroupe)}` : "Bénéficiaires non affectés"}</h2>
       <p>Cochez les bénéficiaires à confier à un autre agent, puis choisissez cet agent.</p>
       {transfertObligatoire && beneficiaires.length > 0 && (

@@ -17,6 +17,7 @@ import { inscrireJournal } from "@/lib/journal";
 import { changerEnvoi, libellesObjet, type Objet, type Question, type Reponse } from "@/lib/satisfaction";
 import { useQuestions, useReglagesEnvoi, useReponses } from "@/lib/satisfaction-memoire";
 import { nombre } from "@/lib/texte";
+import IconeEtoile from "@/components/icones/IconeEtoile";
 
 type Filtre = "tous" | Objet;
 const libellesFiltre: Record<Filtre, string> = { tous: "Tous les avis", "rendez-vous": "Rendez-vous", atelier: "Ateliers" };
@@ -25,7 +26,6 @@ const libellesFiltreNote: Record<FiltreNote, string> = { toutes: "Toutes les not
 const garderNote: Record<FiltreNote, (note: number | undefined) => boolean> = {
   toutes: () => true, basses: (note) => note !== undefined && note <= 2, bonnes: (note) => note !== undefined && note >= 4,
 };
-const etoiles = (note: number) => "★".repeat(note) + "☆".repeat(5 - note);
 const formatMoyenne = (valeur: number) => `${valeur.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} / 5`;
 const moyenne = (notes: number[]) => (notes.length ? formatMoyenne(notes.reduce((total, note) => total + note, 0) / notes.length) : "—");
 
@@ -37,7 +37,7 @@ function ResultatQuestion({ question, reponses }: { question: Question; reponses
     return (
       <BlocTableau titre={question.intitule} ton="creme" avecMarge precision={`${nombre(notes.length, "réponse")} · moyenne ${moyenne(notes)}`}>
         <BarresHorizontales description={`Réponses par note : ${question.intitule}`}
-          lignes={[5, 4, 3, 2, 1].map((note) => ({ libelle: `${note} ★`, valeur: notes.filter((valeur) => valeur === note).length }))} />
+          lignes={[5, 4, 3, 2, 1].map((note) => ({ libelle: nombre(note, "étoile"), valeur: notes.filter((valeur) => valeur === note).length }))} />
       </BlocTableau>
     );
   }
@@ -136,7 +136,7 @@ export default function Satisfaction() {
                 return (
                   <li key={`${reponse.id}-${question.id}`} className={note !== undefined && note <= 2 ? "demande avis avis-negatif" : "demande avis"}>
                     <span className="file-infos">
-                      {note !== undefined && <span className="avis-etoiles" role="img" aria-label={`${note} sur 5`}>{etoiles(note)}</span>}
+                      {note !== undefined && <span className="avis-etoiles" role="img" aria-label={`${note} sur 5`}>{[1, 2, 3, 4, 5].map((rang) => <IconeEtoile key={rang} pleine={rang <= note} />)}</span>}
                       {questionsEcrites.length > 1 && <span className="file-meta">{question.intitule}</span>}
                       <span className="avis-commentaire">« {texte} »</span>
                       <span className="file-meta">

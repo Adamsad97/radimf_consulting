@@ -64,7 +64,7 @@ test("l'administrateur ajoute une question : elle est posée aux bénéficiaires
   await page.keyboard.press("Escape");
 
   // Résultats (navigation dans le site, sans rechargement) : un bloc par question.
-  await page.getByRole("link", { name: "← Satisfaction" }).click();
+  await page.locator(".retour", { hasText: "Satisfaction" }).click();
   await expect(page.getByRole("link", { name: "Modifier le questionnaire (5 questions)" })).toBeVisible();
   await expect(page.locator(".chiffres")).toContainText("3,8 / 5");
   await expect(page.locator("section", { hasText: "Le délai pour obtenir un rendez-vous" })).toContainText("0 réponse");

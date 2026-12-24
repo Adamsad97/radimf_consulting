@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import ProgrammerRdv from "@/components/agenda/ProgrammerRdv";
+import LienRetour from "@/components/ui/LienRetour";
 
 export const metadata: Metadata = {
   title: "Programmer un rendez-vous",
@@ -9,9 +9,7 @@ export const metadata: Metadata = {
 export default function ProgrammerRdvPage() {
   return (
     <>
-      <Link href="/espace-pro/agendas" className="retour">
-        ← Agenda
-      </Link>
+      <LienRetour href="/espace-pro/agendas">Agenda</LienRetour>
       <h2>Programmer un rendez-vous</h2>
       <ProgrammerRdv />
     </>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import IconeTableau from "@/components/icones/IconeTableau";
+import Pictogramme from "@/components/icones/Pictogramme";
 import BlocTableau from "@/components/ui/BlocTableau";
 import Pagination from "@/components/ui/Pagination";
 import type { Alerte } from "@/lib/tableau-de-bord";
@@ -22,7 +22,7 @@ export default function PointsAttention({ alertes }: { alertes: Alerte[] }) {
       {alertes.length === 0 ? (
         <p className="alertes-ok">
           <span className="alerte-icone">
-            <IconeTableau nom="coche" className="alerte-icone-trace" />
+            <Pictogramme nom="coche" className="alerte-icone-trace" />
           </span>
           Tout est en ordre : aucun point d&apos;attention.
         </p>
@@ -31,7 +31,7 @@ export default function PointsAttention({ alertes }: { alertes: Alerte[] }) {
           {liste.visibles.map((alerte) => (
             <li key={alerte.id} className={`alerte alerte-${alerte.niveau}`}>
               <span className="alerte-icone">
-                <IconeTableau nom={niveaux[alerte.niveau].icone} className="alerte-icone-trace" />
+                <Pictogramme nom={niveaux[alerte.niveau].icone} className="alerte-icone-trace" />
               </span>
               <span className="alerte-texte">
                 <span className="alerte-niveau">{niveaux[alerte.niveau].libelle}</span>

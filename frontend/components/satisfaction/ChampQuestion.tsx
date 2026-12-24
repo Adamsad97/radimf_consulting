@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import type { Question } from "@/lib/satisfaction";
+import IconeEtoile from "@/components/icones/IconeEtoile";
 
 type Props = { question: Question; valeur: number | string | undefined; onChange: (valeur: number | string) => void };
 
@@ -27,9 +28,9 @@ export default function ChampQuestion({ question, valeur, onChange }: Props) {
       <legend className="recherche-label">{question.intitule}{!question.obligatoire && " (facultatif)"}{obligatoire}</legend>
       {question.type === "note"
         ? NOTES.map((note) => (
-            <label key={note} className={typeof valeur === "number" && note <= valeur ? "etoile etoile-pleine" : "etoile"}>
+            <label key={note} className="etoile">
               <input type="radio" name={nom} checked={valeur === note} className="texte-masque" onChange={() => onChange(note)} />
-              <span aria-hidden="true">★</span>
+              <IconeEtoile pleine={typeof valeur === "number" && note <= valeur} />
               <span className="texte-masque">{note} sur 5</span>
             </label>
           ))

@@ -16,7 +16,7 @@
   }
 
   .dropzone-icon {
-    @apply text-symbole text-titre;
+    @apply size-8 text-titre;
   }
 
   .dropzone-title {
@@ -66,6 +66,10 @@
     @apply relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-fond text-intro;
   }
 
+  .file-thumb-icone {
+    @apply size-5;
+  }
+
   .file-thumb-image {
     @apply object-cover;
   }
@@ -89,6 +93,11 @@
   /* Icône dans une ligne de texte (nom d'une pièce jointe) */
   .icon-en-ligne {
     @apply mr-1 inline-block align-text-bottom;
+  }
+
+  /* Icône après le texte d'un lien (chevron « aller vers ») */
+  .icon-apres {
+    @apply ml-1 inline-block align-text-bottom;
   }
   .file-action:hover {
     @apply border-titre;

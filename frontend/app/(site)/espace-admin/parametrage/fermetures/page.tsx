@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
-import Link from "next/link";
 import { Suspense } from "react";
 import Fermetures from "@/components/admin/Fermetures";
 import Message from "@/components/ui/Message";
+import LienRetour from "@/components/ui/LienRetour";
 
 export const metadata: Metadata = {
   title: "Fermetures exceptionnelles",
@@ -12,9 +12,7 @@ export const metadata: Metadata = {
 export default function FermeturesPage() {
   return (
     <>
-      <Link href="/espace-admin/parametrage" className="retour">
-        ← Paramétrage
-      </Link>
+      <LienRetour href="/espace-admin/parametrage">Paramétrage</LienRetour>
       <h2>Fermetures exceptionnelles</h2>
       <Suspense fallback={<Message type="info">Chargement…</Message>}>
         <FermeturesDeLAnnee />

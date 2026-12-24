@@ -11,9 +11,14 @@
     @apply max-mobile:gap-2 max-mobile:px-4;
   }
 
-  /* Logo texte */
+  /* Logo : emblème + nom */
   .brand {
-    @apply cursor-pointer text-logo leading-none font-extrabold text-titre no-underline;
+    @apply flex cursor-pointer items-center gap-3 text-logo leading-none font-extrabold text-titre no-underline;
+  }
+
+  .brand-embleme {
+    @apply size-11.5 shrink-0;
+    @apply max-mobile:size-10;
   }
 
   .brand small {

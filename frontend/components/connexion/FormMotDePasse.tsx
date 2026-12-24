@@ -6,6 +6,7 @@ import ChampMotDePasse from "@/components/connexion/ChampMotDePasse";
 import Message from "@/components/ui/Message";
 import type { TypeJeton } from "@/lib/jetons-demo";
 import { reglesMotDePasse } from "@/lib/mot-de-passe";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 type Props = {
   type: TypeJeton;
@@ -35,7 +36,7 @@ export default function FormMotDePasse({ type, jeton, libelleBouton }: Props) {
           const regleRespectee = regle.test(saisie);
           return (
             <li key={regle.id} className={regleRespectee ? "regle regle-ok" : "regle"}>
-              <span aria-hidden="true">{regleRespectee ? "✓" : "○"}</span> {regle.libelle}
+              <Pictogramme nom={regleRespectee ? "coche" : "cercle"} className="icon icon-en-ligne" />{regle.libelle}
               <span className="texte-masque">{regleRespectee ? " : respecté" : " : manquant"}</span>
             </li>
           );

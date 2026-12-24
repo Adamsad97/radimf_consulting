@@ -2,6 +2,7 @@
 
 import { useId, useState, type ChangeEvent, type DragEvent } from "react";
 import { ACCEPT_FICHIERS, RAPPEL_FICHIERS } from "@/lib/fichiers";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 /** Zone de dépôt : glisser-déposer ou sélection de fichiers. */
 export default function ZoneDepot({ onFichiers }: { onFichiers: (liste: FileList) => void }) {
@@ -39,9 +40,7 @@ export default function ZoneDepot({ onFichiers }: { onFichiers: (liste: FileList
       onDragLeave={surQuitter}
       onDrop={surDeposer}
     >
-      <span className="dropzone-icon" aria-hidden="true">
-        ⬆
-      </span>
+      <Pictogramme nom="envoi" className="dropzone-icon" />
       <span className="dropzone-title">Glissez-déposez vos documents ici</span>
       <span className="dropzone-text">
         ou <span className="dropzone-link">parcourez vos fichiers</span>

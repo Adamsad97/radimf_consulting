@@ -10,6 +10,7 @@ import Message from "@/components/ui/Message";
 import { libellesEtatPiece, type DossierAgent, type EtatPiece } from "@/lib/dossiers-agent";
 import { documentEnLigne } from "@/lib/fichiers";
 import IconeTrombone from "@/components/icones/IconeTrombone";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 type Piece = DossierAgent["pieces"][number];
 
@@ -68,7 +69,8 @@ export default function PieceDossier({
       {modifiable && piece.etat === "a-envoyer" && !reception && (
         <span className="piece-actions">
           <button type="button" className="file-action" onClick={() => setReception(true)}>
-            📥 Reçue à l&apos;agence
+            <Pictogramme nom="reception" className="icon" />
+            Reçue à l&apos;agence
           </button>
         </span>
       )}
@@ -100,7 +102,8 @@ export default function PieceDossier({
           {verifiable && (
             <>
               <button type="button" className="file-action" onClick={onValider}>
-                ✓ Valider
+                <Pictogramme nom="coche" className="icon" />
+                Valider
               </button>
               <button type="button" className="file-action file-action-danger" onClick={() => setRefus(true)}>
                 Refuser
@@ -122,7 +125,7 @@ export default function PieceDossier({
       <ApercuDocument document={apercu && piece.fichier ? documentEnLigne(piece.nom, piece.fichier) : null} onFermer={() => setApercu(false)}
         actions={verifiable && (
           <>
-            <button type="button" className="file-action" onClick={() => { setApercu(false); onValider(); }}>✓ Valider</button>
+            <button type="button" className="file-action" onClick={() => { setApercu(false); onValider(); }}><Pictogramme nom="coche" className="icon" />Valider</button>
             <button type="button" className="file-action file-action-danger" onClick={() => { setApercu(false); setRefus(true); }}>Refuser</button>
           </>
         )} />

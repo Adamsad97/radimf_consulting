@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import BulleMessage from "@/components/messagerie/BulleMessage";
 import Redaction from "@/components/messagerie/Redaction";
 import type { Conversation } from "@/lib/messagerie";
+import IconeChevron from "@/components/icones/IconeChevron";
 
 type Props = {
   conversation: Conversation;
@@ -27,7 +28,8 @@ export default function FilConversation({ conversation, onRetour, onEnvoyer, pie
     <section className="fil" aria-label={`Conversation : ${conversation.sujet}`}>
       <div className="fil-entete">
         <button type="button" className="retour fil-retour" onClick={onRetour}>
-          ← Conversations
+          <IconeChevron sens="gauche" className="icon icon-en-ligne" />
+          Conversations
         </button>
         <h3 className="fil-sujet">{conversation.sujet}</h3>
         {(conversation.interlocuteur || conversation.dossier) && (

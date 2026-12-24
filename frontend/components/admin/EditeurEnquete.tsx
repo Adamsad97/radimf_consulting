@@ -12,6 +12,7 @@ import { inscrireJournal } from "@/lib/journal";
 import { enregistrerQuestions, erreursQuestion, libellesType, nouvelIdQuestion, type Question, type TypeQuestion, type Valeurs } from "@/lib/satisfaction";
 import { useQuestions } from "@/lib/satisfaction-memoire";
 import { deplacerElement, nombre } from "@/lib/texte";
+import IconeChevron from "@/components/icones/IconeChevron";
 
 /**
  * Questionnaire de l'enquête (administrateur) : ajouter, modifier, ordonner, retirer des questions ; aperçu tel que le voit
@@ -53,9 +54,9 @@ export default function EditeurEnquete() {
               </span>
               <span className="piece-actions">
                 <button type="button" className="file-action" disabled={index === 0} aria-label={`Monter la question ${index + 1}`}
-                  onClick={() => changer(deplacerElement(questions, index, -1), "Question de l'enquête déplacée", "L'ordre des questions a été modifié.")}>↑</button>
+                  onClick={() => changer(deplacerElement(questions, index, -1), "Question de l'enquête déplacée", "L'ordre des questions a été modifié.")}><IconeChevron sens="haut" className="icon" /></button>
                 <button type="button" className="file-action" disabled={index === questions.length - 1} aria-label={`Descendre la question ${index + 1}`}
-                  onClick={() => changer(deplacerElement(questions, index, 1), "Question de l'enquête déplacée", "L'ordre des questions a été modifié.")}>↓</button>
+                  onClick={() => changer(deplacerElement(questions, index, 1), "Question de l'enquête déplacée", "L'ordre des questions a été modifié.")}><IconeChevron sens="bas" className="icon" /></button>
                 <button type="button" className="file-action" onClick={() => { setEdition(question); setRetour(null); }}>Modifier</button>
                 <BoutonRetirer description={`la question « ${question.intitule} »`} consequence="Elle ne sera plus posée. Les réponses déjà reçues sont gardées."
                   onClick={() => changer(questions.filter((existante) => existante.id !== question.id), "Question de l'enquête retirée", "La question a été retirée.")} />

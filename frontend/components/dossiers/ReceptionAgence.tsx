@@ -5,6 +5,7 @@ import BoutonFichier from "@/components/ui/BoutonFichier";
 import Message from "@/components/ui/Message";
 import { formatTaille } from "@/lib/fichiers";
 import IconeTrombone from "@/components/icones/IconeTrombone";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 type Props = {
   nom: string;
@@ -47,7 +48,8 @@ export default function ReceptionAgence({ nom, onAnnuler, onEnregistrer }: Props
       </button>
       <button type="button" className="file-action" disabled={!copie} onClick={() => copie && onEnregistrer(copie)}
         title={copie ? undefined : "Joignez d'abord la copie numérisée"}>
-        ✓ Enregistrer la réception
+        <Pictogramme nom="coche" className="icon" />
+        Enregistrer la réception
       </button>
       {erreur && <Message type="erreur">{erreur}</Message>}
     </div>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import IconeCroix from "@/components/icones/IconeCroix";
-import IconeTableau from "@/components/icones/IconeTableau";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 /**
  * Petite fenêtre d'avertissement ancrée sous l'élément concerné (flèche vers lui) : icône d'alerte rouge, titre, explication,
@@ -9,7 +9,7 @@ import IconeTableau from "@/components/icones/IconeTableau";
 export default function Avertissement({ titre, children, onFermer }: { titre: string; children: ReactNode; onFermer: () => void }) {
   return (
     <div className="avertissement" role="alert">
-      <IconeTableau nom="alerte" className="avertissement-icone" />
+      <Pictogramme nom="alerte" className="avertissement-icone" />
       <div className="avertissement-contenu">
         <strong className="avertissement-titre">{titre}</strong>
         <p className="avertissement-texte">{children}</p>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import ComptesRendus from "@/components/demarches/ComptesRendus";
 import DocumentsComplementaires from "@/components/demarches/DocumentsComplementaires";
 import DocumentsDemandes from "@/components/demarches/DocumentsDemandes";
@@ -7,15 +6,14 @@ import ObservationsDossier from "@/components/demarches/ObservationsDossier";
 import LigneInfo from "@/components/ui/LigneInfo";
 import Message from "@/components/ui/Message";
 import type { Dossier } from "@/lib/mes-dossiers";
+import LienRetour from "@/components/ui/LienRetour";
 
 /** Détail d'un dossier : étapes, documents demandés, observations, comptes rendus. */
 export default function DetailDossier({ dossier }: { dossier: Dossier }) {
   const enCours = dossier.statut === "en-cours";
   return (
     <>
-      <Link href="/espace-beneficiaire/mes-demarches" className="retour">
-        ← Mes démarches
-      </Link>
+      <LienRetour href="/espace-beneficiaire/mes-demarches">Mes démarches</LienRetour>
       <h2>{dossier.titre}</h2>
       {enCours && dossier.changementReferent && (
         <Message type="info">

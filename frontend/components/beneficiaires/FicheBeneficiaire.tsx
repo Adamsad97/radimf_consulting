@@ -9,6 +9,7 @@ import LigneInfo from "@/components/ui/LigneInfo";
 import Message from "@/components/ui/Message";
 import { nomComplet, type Beneficiaire } from "@/lib/beneficiaires";
 import type { DossierResume, EvenementHistorique } from "@/lib/fiche-beneficiaire";
+import LienRetour from "@/components/ui/LienRetour";
 
 type Props = {
   beneficiaire: Beneficiaire;
@@ -29,9 +30,7 @@ export default function FicheBeneficiaire({ beneficiaire: initial, dossiers: dos
 
   return (
     <>
-      <Link href="/espace-pro/beneficiaires" className="retour">
-        ← Bénéficiaires
-      </Link>
+      <LienRetour href="/espace-pro/beneficiaires">Bénéficiaires</LienRetour>
       <h2>{nomComplet(beneficiaire)}</h2>
       {retour && <Message type="succes">{retour}</Message>}
 

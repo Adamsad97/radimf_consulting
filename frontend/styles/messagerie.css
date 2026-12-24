@@ -168,4 +168,8 @@
   .notification-icone {
     @apply flex size-10 shrink-0 items-center justify-center rounded-full bg-fond text-intro;
   }
+
+  .notification-icone .icon {
+    @apply size-5;
+  }
 }

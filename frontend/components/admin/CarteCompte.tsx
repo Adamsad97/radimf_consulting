@@ -6,9 +6,10 @@ import { nomAgentAffecte } from "@/lib/affectations";
 import DonneeMasquee from "@/components/ui/DonneeMasquee";
 import { emailMasque, etatCompte, identifiantMasque, libellesRole, nomCompte, type Compte } from "@/lib/comptes";
 import { inscrireJournal } from "@/lib/journal";
-import IconeTableau from "@/components/icones/IconeTableau";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 import { majuscule } from "@/lib/texte";
+import IconeChevron from "@/components/icones/IconeChevron";
 type Props = {
   compte: Compte;
   onModifier: () => void;
@@ -61,7 +62,7 @@ export default function CarteCompte({ compte, onModifier, onActiver, onRenvoyerI
             onAfficher={consulter("Identifiant de connexion consulté")} />
           <button type="button" className={`bouton-renvoi bouton-renvoi-${renvoi}`} onClick={renvoyer} disabled={renvoi !== "repos"}
             aria-label={`Renvoyer l'identifiant de ${nomCompte(compte)}`}>
-            <IconeTableau nom={renvoi === "envoye" ? "coche" : "envoi"} />
+            <Pictogramme nom={renvoi === "envoye" ? "coche" : "envoi"} />
             {renvoi === "envoi" ? "Envoi…" : renvoi === "envoye" ? "Envoyé" : "Renvoyer l'identifiant"}
           </button>
         </span>
@@ -71,7 +72,7 @@ export default function CarteCompte({ compte, onModifier, onActiver, onRenvoyerI
           </span>
         )}
         {etatCompte(compte) === "desactive" && compte.role === "agent" && compte.beneficiaires > 0 && (
-          <Link href={`/espace-admin/affectations/${compte.id}`} className="file-meta lien-fort">Réaffecter ses bénéficiaires →</Link>
+          <Link href={`/espace-admin/affectations/${compte.id}`} className="file-meta lien-fort">Réaffecter ses bénéficiaires<IconeChevron sens="droite" className="icon icon-apres" /></Link>
         )}
       </span>
       <span className={compte.role === "admin" ? "pill" : "pill pill-neutre"}>{libellesRole[compte.role]}</span>

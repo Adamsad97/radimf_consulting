@@ -133,8 +133,13 @@
     @apply rounded-xl border border-solid border-bordure bg-surface p-6.25 shadow-carte;
   }
 
+  /* Pictogramme en pastille en tête de carte */
   .symbol {
-    @apply mb-3.5 text-symbole;
+    @apply mb-3.5 flex size-12 items-center justify-center rounded-xl bg-pastille text-titre;
+  }
+
+  .symbol-trace {
+    @apply size-6;
   }
 
   /* Pastille (numéro, statut) */

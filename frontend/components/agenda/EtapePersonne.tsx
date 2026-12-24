@@ -9,6 +9,7 @@ import Message from "@/components/ui/Message";
 import { aDesErreurs, erreursFormat } from "@/lib/validation";
 import { agents, nomAgent } from "@/lib/agenda";
 import type { Invitation } from "@/lib/invitation";
+import IconeChevron from "@/components/icones/IconeChevron";
 
 export type Personne = {
   /** « suivi » : déjà une fiche ou un dossier ; « nouveau » : première prise de contact. */
@@ -86,7 +87,8 @@ export default function EtapePersonne({ personne, onChange, onContinuer }: Props
                 setErreur(null);
               }}
             >
-              ← Rechercher un bénéficiaire déjà suivi
+              <IconeChevron sens="gauche" className="icon icon-en-ligne" />
+              Rechercher un bénéficiaire déjà suivi
             </button>
           </div>
           <ChampsCoordonnees

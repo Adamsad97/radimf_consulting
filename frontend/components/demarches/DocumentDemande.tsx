@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ApercuDocument from "@/components/depot/ApercuDocument";
-import IconeTableau, { type NomIcone } from "@/components/icones/IconeTableau";
+import Pictogramme, { type NomPictogramme } from "@/components/icones/Pictogramme";
 import BoutonFichier from "@/components/ui/BoutonFichier";
 import Message from "@/components/ui/Message";
 import { formatTaille, versDocumentLocal, type DocumentLocal } from "@/lib/fichiers";
@@ -10,7 +10,7 @@ import { libellesEtatDocument, marquerEnvoye, type Dossier, type EtatDocument } 
 import IconeTrombone from "@/components/icones/IconeTrombone";
 
 /** Icône d'état : vérifié, reçu (en cours de vérification), à envoyer. */
-const icones: Record<EtatDocument, NomIcone> = { verifie: "document-controle", recu: "horloge", "a-envoyer": "envoi" };
+const icones: Record<EtatDocument, NomPictogramme> = { verifie: "document-controle", recu: "horloge", "a-envoyer": "envoi" };
 
 const classes: Record<EtatDocument, string> = {
   "a-envoyer": "pill pill-a-faire",
@@ -50,7 +50,7 @@ export default function DocumentDemande({ dossierId, document, dossierTitre }: P
   return (
     <li className="demande">
       <span className={`document-icone document-icone-${etat}`} aria-hidden="true">
-        <IconeTableau nom={icones[etat]} className="document-icone-trace" />
+        <Pictogramme nom={icones[etat]} className="document-icone-trace" />
       </span>
       <span className="file-infos">
         <span className="file-name">{document.nom}</span>
@@ -75,7 +75,8 @@ export default function DocumentDemande({ dossierId, document, dossierTitre }: P
           </BoutonFichier>
           {choisi && (
             <button type="button" className="file-action" onClick={envoyer}>
-              ✓ Envoyer
+              <Pictogramme nom="coche" className="icon" />
+              Envoyer
             </button>
           )}
         </span>

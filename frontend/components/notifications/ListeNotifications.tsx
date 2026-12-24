@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import Pictogramme from "@/components/icones/Pictogramme";
 import BoutonTri from "@/components/ui/BoutonTri";
 import Pagination from "@/components/ui/Pagination";
 import Vide from "@/components/ui/Vide";
@@ -52,8 +53,8 @@ export default function ListeNotifications() {
               className={notification.lue ? "notification" : "notification notification-non-lue"}
               onClick={() => marquerLue(notification.id)}
             >
-              <span className="notification-icone" aria-hidden="true">
-                {notification.icone}
+              <span className="notification-icone">
+                <Pictogramme nom={notification.icone} className="icon" />
               </span>
               <span className="file-infos">
                 <span className="notification-texte">

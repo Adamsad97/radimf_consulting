@@ -10,6 +10,7 @@ import { motifsBlocage } from "@/lib/motifs-blocage";
 import { motifsRefus } from "@/lib/motifs-refus";
 
 import { deplacerElement } from "@/lib/texte";
+import IconeChevron from "@/components/icones/IconeChevron";
 /** Les listes réglables, et ce qui change de l'une à l'autre. */
 const listes = {
   refus: {
@@ -78,11 +79,11 @@ export default function EditeurMotifs({ liste }: { liste: keyof typeof listes })
             <label htmlFor={`${ajoutId}-${index}`} className="texte-masque">Motif {index + 1}</label>
             <input id={`${ajoutId}-${index}`} value={motif} onChange={(evenement) => changer(motifs.map((motifExistant, positionMotif) => (positionMotif === index ? evenement.target.value : motifExistant)))} />
             <button type="button" className="file-action" disabled={index === 0} aria-label={`Monter le motif ${index + 1}`} onClick={() => deplacer(index, -1)}>
-              ↑
+              <IconeChevron sens="haut" className="icon" />
             </button>
             <button type="button" className="file-action" disabled={index === motifs.length - 1} aria-label={`Descendre le motif ${index + 1}`}
               onClick={() => deplacer(index, 1)}>
-              ↓
+              <IconeChevron sens="bas" className="icon" />
             </button>
             <BoutonRetirer description={`le motif « ${motif} »`} onClick={() => changer(motifs.toSpliced(index, 1))} />
           </li>

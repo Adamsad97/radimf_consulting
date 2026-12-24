@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import EditeurEnquete from "@/components/admin/EditeurEnquete";
+import LienRetour from "@/components/ui/LienRetour";
 
 export const metadata: Metadata = {
   title: "Questionnaire de satisfaction",
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function QuestionnaireSatisfactionPage() {
   return (
     <>
-      <Link href="/espace-admin/satisfaction" className="retour">← Satisfaction</Link>
+      <LienRetour href="/espace-admin/satisfaction">Satisfaction</LienRetour>
       <h2>Questionnaire de satisfaction</h2>
       <EditeurEnquete />
     </>

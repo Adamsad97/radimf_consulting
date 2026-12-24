@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Absences from "@/components/disponibilites/Absences";
 import CreneauxBloques from "@/components/disponibilites/CreneauxBloques";
 import SemaineType from "@/components/disponibilites/SemaineType";
+import LienRetour from "@/components/ui/LienRetour";
 
 export const metadata: Metadata = {
   title: "Mes disponibilités",
@@ -11,9 +11,7 @@ export const metadata: Metadata = {
 export default function DisponibilitesPage() {
   return (
     <>
-      <Link href="/espace-pro/agendas" className="retour">
-        ← Agenda
-      </Link>
+      <LienRetour href="/espace-pro/agendas">Agenda</LienRetour>
       <h2>Mes disponibilités</h2>
 
       <h3 className="section-titre">Semaine type</h3>

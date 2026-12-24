@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ApercuDocument from "@/components/depot/ApercuDocument";
-import IconeTableau from "@/components/icones/IconeTableau";
+import Pictogramme from "@/components/icones/Pictogramme";
 import BoutonFichier from "@/components/ui/BoutonFichier";
 import Message from "@/components/ui/Message";
 import { formatTaille, versDocumentLocal, type DocumentLocal } from "@/lib/fichiers";
@@ -39,7 +39,7 @@ export default function DocumentsComplementaires({ dossierId, envoyes: initiaux 
       {envoyes.map((documentEnvoye, index) => (
         <li key={`${documentEnvoye.nom}-${index}`} className="demande">
           <span className="document-icone document-icone-recu" aria-hidden="true">
-            <IconeTableau nom="horloge" className="document-icone-trace" />
+            <Pictogramme nom="horloge" className="document-icone-trace" />
           </span>
           <span className="file-infos">
             <span className="file-name">{documentEnvoye.nom}</span>
@@ -72,7 +72,8 @@ export default function DocumentsComplementaires({ dossierId, envoyes: initiaux 
                 Annuler
               </button>
               <button type="button" className="file-action" onClick={envoyer}>
-                ✓ Envoyer
+                <Pictogramme nom="coche" className="icon" />
+                Envoyer
               </button>
             </>
           )}

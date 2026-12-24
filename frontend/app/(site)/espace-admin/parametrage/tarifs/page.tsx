@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import PrestationsTarifs from "@/components/admin/PrestationsTarifs";
+import LienRetour from "@/components/ui/LienRetour";
 
 export const metadata: Metadata = {
   title: "Prestations et tarifs",
@@ -9,9 +9,7 @@ export const metadata: Metadata = {
 export default function PrestationsTarifsPage() {
   return (
     <>
-      <Link href="/espace-admin/parametrage" className="retour">
-        ← Paramétrage
-      </Link>
+      <LienRetour href="/espace-admin/parametrage">Paramétrage</LienRetour>
       <h2>Prestations et tarifs</h2>
       <PrestationsTarifs />
     </>

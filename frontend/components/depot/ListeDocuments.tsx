@@ -2,6 +2,7 @@ import Image from "next/image";
 import IconeOeil from "@/components/icones/IconeOeil";
 import BoutonRetirer from "@/components/ui/BoutonRetirer";
 import { formatTaille, type DocumentLocal } from "@/lib/fichiers";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 type Props = {
   documents: DocumentLocal[];
@@ -19,7 +20,7 @@ export default function ListeDocuments({ documents, onVoir, onRetirer }: Props) 
             {document.estImage ? (
               <Image src={document.url} alt="" fill sizes="48px" className="file-thumb-image" />
             ) : (
-              <span aria-hidden="true">📄</span>
+              <Pictogramme nom="document" className="file-thumb-icone" />
             )}
           </span>
           <span className="file-name">{document.fichier.name}</span>

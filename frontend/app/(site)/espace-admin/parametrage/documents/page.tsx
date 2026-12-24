@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import DocumentsAcceptes from "@/components/admin/DocumentsAcceptes";
+import LienRetour from "@/components/ui/LienRetour";
 
 export const metadata: Metadata = {
   title: "Documents acceptés",
@@ -9,9 +9,7 @@ export const metadata: Metadata = {
 export default function DocumentsAcceptesPage() {
   return (
     <>
-      <Link href="/espace-admin/parametrage" className="retour">
-        ← Paramétrage
-      </Link>
+      <LienRetour href="/espace-admin/parametrage">Paramétrage</LienRetour>
       <h2>Documents acceptés</h2>
       <DocumentsAcceptes />
     </>

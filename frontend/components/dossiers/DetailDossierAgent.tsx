@@ -19,6 +19,8 @@ import { nomCompte } from "@/lib/comptes";
 import { inscrireJournal } from "@/lib/journal";
 
 import SectionComplementaires from "@/components/dossiers/SectionComplementaires";
+import LienRetour from "@/components/ui/LienRetour";
+import IconeChevron from "@/components/icones/IconeChevron";
 /**
  * Dossier vu par l'agent : étapes, pièces, suivi, observations, comptes rendus, clôture.
  * En « lecture » (dossier d'un collègue partagé pour avis) : consultation seule, plus son avis.
@@ -110,9 +112,7 @@ export default function DetailDossierAgent({ dossier: initial, lecture = false }
 
   return (
     <>
-      <Link href="/espace-pro/dossiers" className="retour">
-        ← Dossiers
-      </Link>
+      <LienRetour href="/espace-pro/dossiers">Dossiers</LienRetour>
       <h2>{dossier.titre}</h2>
       {suppleance && (
         <Message type="info">
@@ -138,7 +138,8 @@ export default function DetailDossierAgent({ dossier: initial, lecture = false }
           <strong>{dossier.beneficiaireNom}</strong>
         ) : (
           <Link href={`/espace-pro/beneficiaires/${dossier.beneficiaireId}`} className="lien-fort">
-            {dossier.beneficiaireNom} →
+            {dossier.beneficiaireNom}
+            <IconeChevron sens="droite" className="icon icon-apres" />
           </Link>
         )}
       </LigneInfo>

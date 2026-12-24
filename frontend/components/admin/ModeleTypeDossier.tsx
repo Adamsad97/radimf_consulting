@@ -8,6 +8,7 @@ import Champ from "@/components/ui/Champ";
 import FenetreConfirmation from "@/components/ui/FenetreConfirmation";
 import { erreursType, type TypeDossier } from "@/lib/types-dossier";
 import { enregistrerType, nouvelIdType, retirerType, useTypesDossier } from "@/lib/types-dossier-memoire";
+import LienRetour from "@/components/ui/LienRetour";
 
 const RETOUR = "/espace-admin/parametrage/etapes";
 
@@ -53,9 +54,7 @@ export default function ModeleTypeDossier({ typeId }: { typeId?: string }) {
 
   return (
     <>
-      <Link href={RETOUR} className="retour">
-        ← Étapes des dossiers
-      </Link>
+      <LienRetour href={RETOUR}>Étapes des dossiers</LienRetour>
       <h2>{existant ? existant.nom : "Nouveau type de dossier"}</h2>
       <p>
         Les étapes s&apos;appliquent aux <strong>nouveaux dossiers</strong> de ce type : les dossiers déjà ouverts

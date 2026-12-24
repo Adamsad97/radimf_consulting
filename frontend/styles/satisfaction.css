@@ -11,11 +11,19 @@
   }
 
   .etoile {
-    @apply cursor-pointer rounded-md px-0.5 text-symbole leading-none text-bordure-champ transition-colors hover:text-sable;
+    @apply cursor-pointer rounded-md px-0.5 text-bordure-champ transition-colors hover:text-sable;
   }
 
-  .etoile-pleine {
+  .etoile:has(.etoile-trace-pleine) {
     @apply text-sable;
+  }
+
+  .etoile .etoile-trace {
+    @apply block size-7;
+  }
+
+  .etoile-trace-pleine {
+    @apply fill-current;
   }
 
   .etoile:has(:focus-visible) {
@@ -29,7 +37,11 @@
 
   /* Commentaires : étoiles, texte, contexte ; un avis négatif est signalé par un liseré rouge */
   .avis-etoiles {
-    @apply tracking-wider text-brun;
+    @apply inline-flex gap-0.5 align-text-bottom text-brun;
+  }
+
+  .avis-etoiles .etoile-trace {
+    @apply size-4;
   }
 
   .avis-commentaire {

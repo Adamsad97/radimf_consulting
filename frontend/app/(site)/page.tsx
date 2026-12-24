@@ -2,29 +2,30 @@ import Link from "next/link";
 import CheminRadimf from "@/components/accueil/CheminRadimf";
 import FicheEntreprise from "@/components/accueil/FicheEntreprise";
 import Temoignages from "@/components/accueil/Temoignages";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 const engagements = [
   {
-    symbol: "📄",
+    icone: "document",
     title: "Accompagnement",
     text: "Comprendre les démarches et organiser les dossiers.",
   },
   {
-    symbol: "🤝",
+    icone: "boussole",
     title: "Orientation sociale",
     text: "Identifier les ressources et les bons interlocuteurs.",
   },
   {
-    symbol: "🌍",
+    icone: "globe",
     title: "Médiation",
     text: "Faciliter le dialogue interculturel.",
   },
   {
-    symbol: "💼",
+    icone: "mallette",
     title: "Consulting",
     text: "Structurer les projets des organisations.",
   },
-];
+] as const;
 
 export default function HomePage() {
   return (
@@ -65,7 +66,7 @@ export default function HomePage() {
           <div className="cards">
             {engagements.map((item) => (
               <div key={item.title} className="card">
-                <div className="symbol">{item.symbol}</div>
+                <span className="symbol"><Pictogramme nom={item.icone} className="symbol-trace" /></span>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
               </div>

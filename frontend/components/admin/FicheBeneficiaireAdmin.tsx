@@ -22,6 +22,7 @@ import type { EvenementHistorique } from "@/lib/fiche-beneficiaire";
 import { inscrireJournal } from "@/lib/journal";
 import { telechargerJson } from "@/lib/telechargement";
 import { telephoneMasque } from "@/lib/texte";
+import LienRetour from "@/components/ui/LienRetour";
 
 /**
  * Fiche d'un bénéficiaire vue par l'administrateur : coordonnées (masquées, modifiables), agent référent (réaffectation),
@@ -63,7 +64,7 @@ export default function FicheBeneficiaireAdmin({ beneficiaire: initial, historiq
 
   return (
     <>
-      <Link href="/espace-admin/beneficiaires" className="retour">← Bénéficiaires</Link>
+      <LienRetour href="/espace-admin/beneficiaires">Bénéficiaires</LienRetour>
       <h2>{nomComplet(beneficiaire)}</h2>
       {retour && <Message type="succes">{retour}</Message>}
 

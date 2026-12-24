@@ -1,16 +1,14 @@
 import Link from "next/link";
-import IconeTableau, { type NomIcone } from "@/components/icones/IconeTableau";
+import Pictogramme, { type NomPictogramme } from "@/components/icones/Pictogramme";
 
 type Chiffre = {
   valeur: string | number;
   libelle: string;
   href: string;
-  icone: NomIcone;
+  icone: NomPictogramme;
   /** Ligne sous le libellé : évolution (avec flèche) ou simple précision. */
   evolution?: { texte: string; sens?: "hausse" | "baisse" | "stable" };
 };
-
-const fleches = { hausse: "↑", baisse: "↓", stable: "=" };
 
 /** Indicateurs clés côte à côte : icône, valeur, libellé et évolution. */
 export default function BandeauChiffres({ chiffres }: { chiffres: Chiffre[] }) {
@@ -20,13 +18,13 @@ export default function BandeauChiffres({ chiffres }: { chiffres: Chiffre[] }) {
         <li key={chiffre.libelle}>
           <Link href={chiffre.href} className="chiffre">
             <span className="chiffre-icone">
-              <IconeTableau nom={chiffre.icone} className="chiffre-icone-trace" />
+              <Pictogramme nom={chiffre.icone} className="chiffre-icone-trace" />
             </span>
             <span className="chiffre-valeur">{chiffre.valeur}</span>
             <span className="chiffre-libelle">{chiffre.libelle}</span>
             {chiffre.evolution && (
               <span className="chiffre-evolution">
-                {chiffre.evolution.sens && <span aria-hidden="true">{fleches[chiffre.evolution.sens]} </span>}
+                {chiffre.evolution.sens && <Pictogramme nom={chiffre.evolution.sens} className="icon icon-en-ligne" />}
                 {chiffre.evolution.texte}
               </span>
             )}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Bandeau from "@/components/ui/Bandeau";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 export const metadata: Metadata = {
   title: "Nos services",
@@ -8,26 +9,26 @@ export const metadata: Metadata = {
 
 const services = [
   {
-    symbol: "📋",
+    icone: "liste",
     title: "Accompagnement administratif",
     text: "Compréhension des courriers, aide à l'organisation des pièces, démarches numériques et préparation de rendez-vous.",
   },
   {
-    symbol: "🧭",
+    icone: "boussole",
     title: "Information et orientation sociale",
     text: "Écoute, clarification du besoin, information générale et orientation vers les organismes compétents.",
   },
   {
-    symbol: "🌐",
+    icone: "globe",
     title: "Médiation interculturelle",
     text: "Facilitation des échanges, prévention des incompréhensions et sensibilisation des équipes.",
   },
   {
-    symbol: "📈",
+    icone: "hausse",
     title: "Conseil et consulting",
     text: "Appui à la structuration de projets, à l'organisation et à la préparation d'actions collectives.",
   },
-];
+] as const;
 
 export default function ServicesPage() {
   return (
@@ -43,7 +44,7 @@ export default function ServicesPage() {
           <div className="cards cards-2">
             {services.map((item) => (
               <div key={item.title} className="card">
-                <div className="symbol">{item.symbol}</div>
+                <span className="symbol"><Pictogramme nom={item.icone} className="symbol-trace" /></span>
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
               </div>

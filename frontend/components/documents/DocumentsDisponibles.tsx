@@ -3,6 +3,7 @@ import BoutonApercu from "@/components/ui/BoutonApercu";
 import Vide from "@/components/ui/Vide";
 import { trierParDate } from "@/lib/dates";
 import type { DocumentRadimf } from "@/lib/mes-documents";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 /** Documents mis à disposition par RADIMF : à voir dans le site ou à télécharger. */
 export default function DocumentsDisponibles({ documents }: { documents: DocumentRadimf[] }) {
@@ -13,8 +14,8 @@ export default function DocumentsDisponibles({ documents }: { documents: Documen
     <ul className="files" aria-label="Documents mis à disposition par RADIMF">
       {trierParDate(documents, (document) => document.date).map((document) => (
         <li key={document.id} className="file">
-          <span className="file-thumb" aria-hidden="true">
-            📄
+          <span className="file-thumb">
+            <Pictogramme nom="document" className="file-thumb-icone" />
           </span>
           <span className="file-infos">
             <span className="file-name">{document.titre}</span>

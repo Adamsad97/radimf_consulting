@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { listeBeneficiaires, nomComplet } from "@/lib/beneficiaires";
 import { normaliser } from "@/lib/texte";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 /** Nombre minimal de caractères avant d'afficher des résultats. */
 const MIN_CARACTERES = 2;
@@ -73,7 +74,7 @@ export default function RechercheBeneficiaire({ selectionId, onChoisir, lienResu
             const contenu = (
               <>
                 <span className="recherche-nom">
-                  {choisi && <span aria-hidden="true">✓ </span>}
+                  {choisi && <Pictogramme nom="coche" className="icon icon-en-ligne" />}
                   {nomComplet(beneficiaire)}
                 </span>
                 <span className="file-meta">

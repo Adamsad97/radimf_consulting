@@ -2,6 +2,7 @@
 
 import Section from "@/components/ui/Section";
 import { aujourdhuiFormate, piecesBloquantes, type DossierAgent } from "@/lib/dossiers-agent";
+import Pictogramme from "@/components/icones/Pictogramme";
 
 type Etapes = DossierAgent["etapes"];
 const libelles = { faite: "Terminée", "en-cours": "En cours", "a-venir": "À venir" } as const;
@@ -70,7 +71,8 @@ function BoutonOuBlocage({ nombre, onValider }: { nombre: number; onValider: () 
   }
   return (
     <button type="button" className="file-action frise-action" onClick={onValider}>
-      ✓ Valider cette étape
+      <Pictogramme nom="coche" className="icon" />
+      Valider cette étape
     </button>
   );
 }

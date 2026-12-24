@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import EditeurMotifs from "@/components/admin/EditeurMotifs";
+import LienRetour from "@/components/ui/LienRetour";
 
 export const metadata: Metadata = {
   title: "Motifs d'annulation d'un rendez-vous",
@@ -9,9 +9,7 @@ export const metadata: Metadata = {
 export default function MotifsAnnulationPage() {
   return (
     <>
-      <Link href="/espace-admin/parametrage" className="retour">
-        ← Paramétrage
-      </Link>
+      <LienRetour href="/espace-admin/parametrage">Paramétrage</LienRetour>
       <h2>Motifs d&apos;annulation d&apos;un rendez-vous</h2>
       <EditeurMotifs liste="annulation" />
     </>

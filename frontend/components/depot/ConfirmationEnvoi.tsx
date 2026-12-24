@@ -1,3 +1,4 @@
+import Pictogramme from "@/components/icones/Pictogramme";
 /** Confirmation après un envoi par lien sécurisé (sans accès aux fichiers). */
 export default function ConfirmationEnvoi({ noms, date }: { noms: string[]; date: string }) {
   return (
@@ -7,7 +8,7 @@ export default function ConfirmationEnvoi({ noms, date }: { noms: string[]; date
       <ul className="files" aria-label="Documents envoyés">
         {noms.map((nom) => (
           <li key={nom} className="file">
-            <span aria-hidden="true">✓</span>
+            <span className="file-thumb"><Pictogramme nom="coche" className="file-thumb-icone" /></span>
             <span className="file-name">{nom}</span>
           </li>
         ))}
