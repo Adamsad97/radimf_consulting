@@ -21,6 +21,11 @@ import {
 import { CaseFile, CaseFileCounter } from '../case-files/case-file.entity.js';
 import { UploadLink } from '../case-files/upload-link.entity.js';
 import { Closure } from '../closures/closure.entity.js';
+import {
+  Conversation,
+  ConversationMessage,
+} from '../conversations/conversation.entity.js';
+import { Notification } from '../notifications/notification.entity.js';
 import type { Environment } from '../config/environment.js';
 import { MessageTemplate } from '../message-templates/message-template.entity.js';
 import { ServiceOffering } from '../service-offerings/service-offering.entity.js';
@@ -54,6 +59,9 @@ export const createDatabaseOptions = (
     RequestedDocument,
     UploadLink,
     Closure,
+    Conversation,
+    ConversationMessage,
+    Notification,
     MessageTemplate,
     ServiceOffering,
     Setting,

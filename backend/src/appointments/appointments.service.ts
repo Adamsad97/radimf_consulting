@@ -199,26 +199,34 @@ export class AppointmentsService {
       )
     )
       throw new ForbiddenException();
-    await this.schedulingService.changeAgenda(async (manager) => {
-      const agent = await this.userAccountsService.lockActiveAgent(
-        agentId,
-        manager,
-      );
-      const appointment = await this.findUpcoming(id, manager);
-      if (appointment.agentId === agentId)
-        throw new ConflictException('This agent already has the appointment');
-      await this.schedulingService.move(
-        appointment,
-        { agentId, slot },
-        manager,
-      );
-      await this.schedulingService.record(
-        `Rendez-vous du ${describeSlot(slot ?? appointment)} réaffecté à ${getFullName(agent)} (auparavant : ${getFullName(appointment.agent)})`,
-        appointment.beneficiary,
-        manager,
-      );
-    });
+    const { beneficiary, ...appointment } =
+      await this.schedulingService.changeAgenda(async (manager) => {
+        const agent = await this.userAccountsService.lockActiveAgent(
+          agentId,
+          manager,
+        );
+        const appointment = await this.findUpcoming(id, manager);
+        if (appointment.agentId === agentId)
+          throw new ConflictException('This agent already has the appointment');
+        await this.schedulingService.move(
+          appointment,
+          { agentId, slot },
+          manager,
+        );
+        await this.schedulingService.record(
+          `Rendez-vous du ${describeSlot(slot ?? appointment)} réaffecté à ${getFullName(agent)} (auparavant : ${getFullName(appointment.agent)})`,
+          appointment.beneficiary,
+          manager,
+        );
+        return appointment;
+      });
     if (slot) await this.schedulingService.notify(id, 'appointment-change');
+    else
+      await this.schedulingService.informAgent(
+        id,
+        agentId,
+        `Rendez-vous qui vous est confié : ${getFullName(beneficiary)}, ${describeSlot(appointment)}.`,
+      );
   }
 
   async cancel(id: string, reason: string): Promise<void> {

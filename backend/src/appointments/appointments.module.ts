@@ -3,9 +3,11 @@ import { ActivityLogModule } from '../activity-log/activity-log.module.js';
 import { AvailabilityModule } from '../availability/availability.module.js';
 import { BeneficiariesModule } from '../beneficiaries/beneficiaries.module.js';
 import { MessageTemplatesModule } from '../message-templates/message-templates.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 import { SettingsModule } from '../settings/settings.module.js';
 import { UserAccountsModule } from '../user-accounts/user-accounts.module.js';
 import { AppointmentSchedulingService } from './appointment-scheduling.service.js';
+import { AppointmentRemindersService } from './appointment-reminders.service.js';
 import { AppointmentTransfersService } from './appointment-transfers.service.js';
 import {
   AppointmentsController,
@@ -24,6 +26,7 @@ import { OnlineBookingService } from './online-booking.service.js';
     AvailabilityModule,
     BeneficiariesModule,
     MessageTemplatesModule,
+    NotificationsModule,
     SettingsModule,
     UserAccountsModule,
   ],
@@ -34,11 +37,12 @@ import { OnlineBookingService } from './online-booking.service.js';
     MyAppointmentsController,
   ],
   providers: [
+    AppointmentRemindersService,
     AppointmentsService,
     AppointmentSchedulingService,
     AppointmentTransfersService,
     OnlineBookingService,
   ],
-  exports: [AppointmentTransfersService],
+  exports: [AppointmentRemindersService, AppointmentTransfersService],
 })
 export class AppointmentsModule {}

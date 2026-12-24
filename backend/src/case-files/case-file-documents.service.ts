@@ -13,8 +13,13 @@ import {
   DocumentStorageService,
   type StoredDocument,
 } from '../documents/document-storage.service.js';
+import { NotificationKind } from '../notifications/notification.entity.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { SettingsService } from '../settings/settings.service.js';
-import type { UserAccount } from '../user-accounts/user-account.entity.js';
+import {
+  getFullName,
+  type UserAccount,
+} from '../user-accounts/user-account.entity.js';
 import { CaseFileAccessService } from './case-file-access.service.js';
 import { CaseFileStep } from './case-file-contents.entity.js';
 import {
@@ -29,6 +34,12 @@ import { DocumentEmailsService } from './document-emails.service.js';
 import type { UploadLink } from './upload-link.entity.js';
 import { UploadLinksService } from './upload-links.service.js';
 
+/** Enregistré avec le document, dans la même transaction. */
+type DocumentCompletion = (
+  document: CaseFileDocument,
+  manager: EntityManager,
+) => Promise<void>;
+
 /** Pièces d'un dossier : demande, réception (en ligne, par lien ou à l'agence), vérification et consultation. */
 @Injectable()
 export class CaseFileDocumentsService {
@@ -37,6 +48,7 @@ export class CaseFileDocumentsService {
     private readonly accessService: CaseFileAccessService,
     private readonly documentEmailsService: DocumentEmailsService,
     private readonly documentStorage: DocumentStorageService,
+    private readonly notificationsService: NotificationsService,
     private readonly settingsService: SettingsService,
     private readonly uploadLinksService: UploadLinksService,
   ) {}
@@ -107,12 +119,12 @@ export class CaseFileDocumentsService {
   }
 
   /** Original apporté en main propre : l'agent en joint la copie numérisée. */
-  receiveAtAgency(
+  async receiveAtAgency(
     caseFileId: string,
     requestId: string,
     file?: UploadedDocument,
   ): Promise<void> {
-    return this.storeWith(file, async (document, manager) =>
+    await this.storeWith(file, async (document, manager) =>
       this.addDocument(
         await this.accessService.lockOpen(caseFileId, manager),
         { document, requestId, channel: DocumentChannel.Agency },
@@ -122,12 +134,12 @@ export class CaseFileDocumentsService {
   }
 
   /** Mauvais fichier joint par l'agent : possible tant que la pièce n'est pas vérifiée. L'ancien fichier est supprimé. */
-  replaceAgencyCopy(
+  async replaceAgencyCopy(
     caseFileId: string,
     requestId: string,
     file?: UploadedDocument,
   ): Promise<void> {
-    return this.storeWith(file, async (document, manager) => {
+    await this.storeWith(file, async (document, manager) => {
       const caseFile = await this.accessService.lockOpen(caseFileId, manager);
       const request = await this.findRequest(caseFileId, requestId, manager);
       const receivedDocument = await this.findDocumentToVerify(
@@ -148,17 +160,29 @@ export class CaseFileDocumentsService {
     });
   }
 
-  verify(caseFileId: string, requestId: string): Promise<void> {
-    return this.dataSource.transaction(async (manager) => {
-      const caseFile = await this.accessService.lockOpen(caseFileId, manager);
-      const request = await this.findRequest(caseFileId, requestId, manager);
-      const { id } = await this.findDocumentToVerify(requestId, manager);
-      await manager.update(
-        CaseFileDocument,
-        { id },
-        { status: DocumentStatus.Verified },
-      );
-      await this.record(caseFile, `Pièce vérifiée : ${request.name}`, manager);
+  async verify(caseFileId: string, requestId: string): Promise<void> {
+    const { beneficiary, name } = await this.dataSource.transaction(
+      async (manager) => {
+        const caseFile = await this.accessService.lockOpen(caseFileId, manager);
+        const request = await this.findRequest(caseFileId, requestId, manager);
+        const { id } = await this.findDocumentToVerify(requestId, manager);
+        await manager.update(
+          CaseFileDocument,
+          { id },
+          { status: DocumentStatus.Verified },
+        );
+        await this.record(
+          caseFile,
+          `Pièce vérifiée : ${request.name}`,
+          manager,
+        );
+        return { beneficiary: caseFile.beneficiary, name: request.name };
+      },
+    );
+    await this.notificationsService.informBeneficiary(beneficiary, {
+      kind: NotificationKind.Document,
+      text: `Votre document « ${name} » a été vérifié.`,
+      path: '/espace-beneficiaire/documents',
     });
   }
 
@@ -202,14 +226,21 @@ export class CaseFileDocumentsService {
   }
 
   /** Document que le bénéficiaire pourra télécharger dans son espace. */
-  provide(caseFileId: string, file?: UploadedDocument): Promise<void> {
-    return this.storeWith(file, async (document, manager) =>
+  async provide(caseFileId: string, file?: UploadedDocument): Promise<void> {
+    const { name } = await this.storeWith(file, async (document, manager) =>
       this.addDocument(
         await this.accessService.lockOpen(caseFileId, manager),
         { document, channel: DocumentChannel.ProvidedByAgency },
         manager,
       ),
     );
+    const { beneficiary } = await this.findCaseFile(caseFileId);
+    await this.notificationsService.informBeneficiary(beneficiary, {
+      kind: NotificationKind.Document,
+      text: `Nouveau document disponible : ${name}.`,
+      path: '/espace-beneficiaire/documents',
+      isEmailed: true,
+    });
   }
 
   /** Remis par erreur : le document disparaît aussi de l'espace du bénéficiaire. */
@@ -262,13 +293,10 @@ export class CaseFileDocumentsService {
     requestId: string | undefined,
     file?: UploadedDocument,
   ): Promise<void> {
-    return this.storeWith(file, async (document, manager) =>
-      this.addDocument(
-        await this.lockOpenFor(beneficiary, caseFileId, manager),
-        { document, requestId, channel: DocumentChannel.Online },
-        manager,
-      ),
-    );
+    return this.receive(beneficiary, caseFileId, file, {
+      requestId,
+      channel: DocumentChannel.Online,
+    });
   }
 
   receiveFromLink(
@@ -276,24 +304,67 @@ export class CaseFileDocumentsService {
     requestId: string | undefined,
     file?: UploadedDocument,
   ): Promise<void> {
-    const { beneficiary } = link.caseFile;
-    return this.storeWith(file, async (document, manager) => {
-      const caseFile = await this.lockOpenFor(
-        beneficiary,
-        link.caseFileId,
+    return this.receive(link.caseFile.beneficiary, link.caseFileId, file, {
+      requestId,
+      channel: DocumentChannel.UploadLink,
+      complete: (_document, manager) =>
+        this.uploadLinksService.countDocument(link, manager),
+    });
+  }
+
+  /** Document joint à un message : tous deux sont enregistrés ensemble, ou aucun. */
+  receiveFromMessage(
+    beneficiary: UserAccount,
+    caseFileId: string,
+    file: UploadedDocument,
+    saveMessage: DocumentCompletion,
+  ): Promise<void> {
+    return this.receive(beneficiary, caseFileId, file, {
+      channel: DocumentChannel.Online,
+      complete: saveMessage,
+    });
+  }
+
+  private async receive(
+    beneficiary: UserAccount,
+    caseFileId: string,
+    file: UploadedDocument | undefined,
+    {
+      requestId,
+      channel,
+      complete,
+    }: {
+      requestId?: string;
+      channel: DocumentChannel;
+      complete?: DocumentCompletion;
+    },
+  ): Promise<void> {
+    const { name } = await this.storeWith(file, async (document, manager) => {
+      const obsoleteStorageKeys = await this.addDocument(
+        await this.lockOpenFor(beneficiary, caseFileId, manager),
+        { document, requestId, channel, author: beneficiary },
         manager,
       );
-      await this.uploadLinksService.countDocument(link, manager);
-      return this.addDocument(
-        caseFile,
-        {
-          document,
-          requestId,
-          channel: DocumentChannel.UploadLink,
-          author: beneficiary,
-        },
+      await complete?.(
+        await manager.findOneByOrFail(CaseFileDocument, {
+          storageKey: document.storageKey,
+        }),
         manager,
       );
+      return obsoleteStorageKeys;
+    });
+    const { agentId, reference } = await this.findCaseFile(caseFileId);
+    await this.notificationsService.informAgent(agentId, {
+      kind: NotificationKind.Document,
+      text: `Document reçu de ${getFullName(beneficiary)} : ${name} (${reference}).`,
+      path: `/espace-pro/dossiers/${caseFileId}`,
+    });
+  }
+
+  private findCaseFile(id: string): Promise<CaseFile> {
+    return this.dataSource.getRepository(CaseFile).findOneOrFail({
+      where: { id },
+      relations: { beneficiary: true },
     });
   }
 
@@ -307,7 +378,7 @@ export class CaseFileDocumentsService {
       document: StoredDocument,
       manager: EntityManager,
     ) => Promise<string[]>,
-  ): Promise<void> {
+  ): Promise<StoredDocument> {
     const document = await this.documentStorage.store(file);
     let obsoleteStorageKeys: string[];
     try {
@@ -319,6 +390,7 @@ export class CaseFileDocumentsService {
       throw error;
     }
     await this.documentStorage.delete(obsoleteStorageKeys);
+    return document;
   }
 
   private async addDocument(

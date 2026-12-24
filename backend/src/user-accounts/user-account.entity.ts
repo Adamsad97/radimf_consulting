@@ -171,6 +171,13 @@ export const getFullName = ({
 }: Pick<UserAccount, 'firstName' | 'lastName'>): string =>
   `${firstName} ${lastName}`;
 
+/** « Aïcha D. », point compris : un bénéficiaire ne voit pas le nom complet du personnel. */
+export const getShortName = ({
+  firstName,
+  lastName,
+}: Pick<UserAccount, 'firstName' | 'lastName'>): string =>
+  `${firstName} ${lastName.charAt(0)}.`;
+
 export const isStaff = (account: Pick<UserAccount, 'role'>): boolean =>
   account.role !== UserRole.Beneficiary;
 

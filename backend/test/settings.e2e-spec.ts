@@ -524,7 +524,7 @@ describe('Settings', () => {
       '/message-templates',
       administratorCookie,
     ).expect(200);
-    expect(body).toHaveLength(10);
+    expect(body).toHaveLength(11);
     const invitation = body.find(
       ({ key }: MessageTemplate) => key === 'invitation',
     );

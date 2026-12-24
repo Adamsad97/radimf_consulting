@@ -8,6 +8,7 @@ import { AppModule } from '../src/app.module.js';
 import { Appointment } from '../src/appointments/appointment.entity.js';
 import { CaseFile } from '../src/case-files/case-file.entity.js';
 import { SessionEntity } from '../src/authentication/session.entity.js';
+import { Conversation } from '../src/conversations/conversation.entity.js';
 import { configureApplication } from '../src/configure-application.js';
 import {
   getFullName,
@@ -46,6 +47,9 @@ export async function deleteTestAccounts(
       occurredAt: MoreThanOrEqual(testStart),
     },
   ]);
+  await dataSource
+    .getRepository(Conversation)
+    .delete({ beneficiaryId: In(accountIds) });
   await dataSource
     .getRepository(CaseFile)
     .delete([{ agentId: In(accountIds) }, { beneficiaryId: In(accountIds) }]);

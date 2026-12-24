@@ -1,9 +1,15 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { MoreThanOrEqual, type DataSource } from 'typeorm';
+import { Between, MoreThanOrEqual, type DataSource } from 'typeorm';
 import { ActivityType } from '../activity-log/activity-log-entry.entity.js';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
+import {
+  Appointment,
+  AppointmentStatus,
+} from '../appointments/appointment.entity.js';
 import { getParisToday } from '../date-time/paris-time.js';
+import { NotificationKind } from '../notifications/notification.entity.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { Closure } from './closure.entity.js';
 import { listFrenchPublicHolidays } from './french-public-holidays.js';
 
@@ -17,6 +23,7 @@ export class ClosuresService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly activityLogService: ActivityLogService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   findAll(): Promise<Closure[]> {
@@ -34,8 +41,8 @@ export class ClosuresService {
     });
   }
 
-  add(newClosure: NewClosure): Promise<Closure> {
-    return this.dataSource.transaction(async (manager) => {
+  async add(newClosure: NewClosure): Promise<Closure> {
+    const addedClosure = await this.dataSource.transaction(async (manager) => {
       const closure = await manager.save(manager.create(Closure, newClosure));
       await this.activityLogService.record(
         {
@@ -47,11 +54,13 @@ export class ClosuresService {
       );
       return closure;
     });
+    await this.informAgents([addedClosure]);
+    return addedClosure;
   }
 
   /** Les jours déjà fermés ne sont pas ajoutés deux fois. */
-  addPublicHolidays(year: number): Promise<Closure[]> {
-    return this.dataSource.transaction(async (manager) => {
+  async addPublicHolidays(year: number): Promise<Closure[]> {
+    const addedClosures = await this.dataSource.transaction(async (manager) => {
       // Un double clic ne doit pas ajouter deux fois les mêmes jours.
       await manager.query('LOCK TABLE closures IN SHARE ROW EXCLUSIVE MODE');
       const closures = await manager.find(Closure);
@@ -80,6 +89,8 @@ export class ClosuresService {
       );
       return newClosures;
     });
+    await this.informAgents(addedClosures);
+    return addedClosures;
   }
 
   async remove(id: string): Promise<void> {
@@ -96,5 +107,25 @@ export class ClosuresService {
         manager,
       );
     });
+  }
+
+  /** Seuls les agents qui ont des rendez-vous à déplacer sont prévenus. */
+  private async informAgents(closures: Closure[]): Promise<void> {
+    for (const closure of closures) {
+      const appointments = await this.dataSource
+        .getRepository(Appointment)
+        .findBy({
+          day: Between(closure.firstDay, closure.lastDay),
+          status: AppointmentStatus.Confirmed,
+        });
+      for (const agentId of new Set(
+        appointments.map((appointment) => appointment.agentId),
+      ))
+        await this.notificationsService.informAgent(agentId, {
+          kind: NotificationKind.Appointment,
+          text: `Fermeture de l'agence (${describePeriod(closure)}) : ${appointments.filter((appointment) => appointment.agentId === agentId).length} rendez-vous à déplacer.`,
+          path: '/espace-pro/agendas',
+        });
+    }
   }
 }

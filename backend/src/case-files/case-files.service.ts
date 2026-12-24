@@ -16,9 +16,12 @@ import { BeneficiariesService } from '../beneficiaries/beneficiaries.service.js'
 import { CaseFileType } from '../case-file-types/case-file-type.entity.js';
 import { createSearchPattern } from '../database/create-search-pattern.js';
 import { getParisToday } from '../date-time/paris-time.js';
+import { NotificationKind } from '../notifications/notification.entity.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import {
   AgentPermission,
   getFullName,
+  getShortName,
   UserAccount,
   UserAccountStatus,
   UserRole,
@@ -84,6 +87,7 @@ export class CaseFilesService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly accessService: CaseFileAccessService,
     private readonly beneficiariesService: BeneficiariesService,
+    private readonly notificationsService: NotificationsService,
     private readonly userAccountsService: UserAccountsService,
   ) {}
 
@@ -344,12 +348,14 @@ export class CaseFilesService {
     );
   }
 
-  publishReport(id: string, report: NewReport): Promise<{ id: string }> {
-    return this.addEntry(
+  async publishReport(id: string, report: NewReport): Promise<{ id: string }> {
+    const entry = await this.addEntry(
       id,
       { kind: CaseFileEntryKind.Report, ...report },
       `Compte rendu publié : ${report.title}`,
     );
+    await this.informBeneficiary(id, `Nouveau compte rendu : ${report.title}.`);
+    return entry;
   }
 
   addFollowUpAction(
@@ -429,109 +435,160 @@ export class CaseFilesService {
   }
 
   /** Partage pour avis, ou arrêt du partage (« private ») : les avis reçus restent. */
-  share(
+  async share(
     id: string,
     { mode, invitedAgentIds, question }: Sharing,
   ): Promise<void> {
-    return this.dataSource.transaction(async (manager) => {
-      const caseFile = await this.accessService.lockOpen(id, manager);
-      const agents = await manager.findBy(UserAccount, {
-        id: In(invitedAgentIds),
-        role: UserRole.Agent,
-        status: UserAccountStatus.Active,
-      });
-      if (
-        agents.length !== invitedAgentIds.length ||
-        invitedAgentIds.includes(caseFile.agentId)
-      )
-        throw new ConflictException('Only active colleagues can be invited');
-      await this.replaceInvitedAgents(id, invitedAgentIds, manager);
-      await manager.update(
-        CaseFile,
-        { id },
-        mode === SharingMode.Private
-          ? NO_SHARING
-          : {
-              sharingMode: mode,
-              sharingQuestion: question,
-              sharedAt: caseFile.sharedAt ?? new Date(),
-            },
+    const { caseFile, agentsToInform } = await this.dataSource.transaction(
+      async (manager) => {
+        const caseFile = await this.accessService.lockOpen(id, manager);
+        const agents = await manager.findBy(UserAccount, {
+          id: In(invitedAgentIds),
+          role: UserRole.Agent,
+          status: UserAccountStatus.Active,
+        });
+        if (
+          agents.length !== invitedAgentIds.length ||
+          invitedAgentIds.includes(caseFile.agentId)
+        )
+          throw new ConflictException('Only active colleagues can be invited');
+        const alreadyInvitedAgentIds = (
+          await manager.findOneOrFail(CaseFile, {
+            where: { id },
+            relations: { invitedAgents: true },
+          })
+        ).invitedAgents.map((agent) => agent.id);
+        await this.replaceInvitedAgents(id, invitedAgentIds, manager);
+        await manager.update(
+          CaseFile,
+          { id },
+          mode === SharingMode.Private
+            ? NO_SHARING
+            : {
+                sharingMode: mode,
+                sharingQuestion: question,
+                sharedAt: caseFile.sharedAt ?? new Date(),
+              },
+        );
+        const actions: Record<SharingMode, string> = {
+          [SharingMode.Private]: 'Partage pour avis arrêté',
+          [SharingMode.AllAgents]:
+            'Dossier partagé pour avis avec tous les agents',
+          [SharingMode.SelectedAgents]: `Dossier partagé pour avis avec ${agents.map(getFullName).join(', ')}`,
+        };
+        await this.accessService.record(caseFile, actions[mode], manager);
+        const invitedAgents =
+          mode === SharingMode.AllAgents &&
+          caseFile.sharingMode !== SharingMode.AllAgents
+            ? await this.userAccountsService.findActiveAgents(manager)
+            : agents;
+        return {
+          caseFile,
+          agentsToInform: invitedAgents.filter(
+            (agent) =>
+              agent.id !== caseFile.agentId &&
+              !alreadyInvitedAgentIds.includes(agent.id),
+          ),
+        };
+      },
+    );
+    for (const agent of agentsToInform)
+      await this.informAgent(
+        agent.id,
+        caseFile,
+        'Votre avis est demandé sur le dossier',
       );
-      const actions: Record<SharingMode, string> = {
-        [SharingMode.Private]: 'Partage pour avis arrêté',
-        [SharingMode.AllAgents]:
-          'Dossier partagé pour avis avec tous les agents',
-        [SharingMode.SelectedAgents]: `Dossier partagé pour avis avec ${agents.map(getFullName).join(', ')}`,
-      };
-      await this.accessService.record(caseFile, actions[mode], manager);
-    });
   }
 
   /** Avis d'un collègue invité, ou réponse du responsable. */
-  giveOpinion(id: string, text: string): Promise<{ id: string }> {
-    return this.dataSource.transaction(async (manager) => {
-      const caseFile = await this.accessService.lockOpen(id, manager, [
-        'responsible',
-        'substitute',
-        'invited',
-      ]);
-      if (caseFile.sharingMode === SharingMode.Private)
-        throw new ConflictException('This case file is not shared');
-      const isInvited = this.accessService.getAccess(caseFile) === 'invited';
-      return this.saveEntry(
-        caseFile,
-        { kind: CaseFileEntryKind.Opinion, text },
-        isInvited
-          ? 'Avis donné sur un dossier partagé'
-          : 'Réponse aux avis des collègues',
-        manager,
-      );
-    });
+  async giveOpinion(id: string, text: string): Promise<{ id: string }> {
+    const { entry, caseFile } = await this.dataSource.transaction(
+      async (manager) => {
+        const caseFile = await this.accessService.lockOpen(id, manager, [
+          'responsible',
+          'substitute',
+          'invited',
+        ]);
+        if (caseFile.sharingMode === SharingMode.Private)
+          throw new ConflictException('This case file is not shared');
+        const isInvited = this.accessService.getAccess(caseFile) === 'invited';
+        const entry = await this.saveEntry(
+          caseFile,
+          { kind: CaseFileEntryKind.Opinion, text },
+          isInvited
+            ? 'Avis donné sur un dossier partagé'
+            : 'Réponse aux avis des collègues',
+          manager,
+        );
+        return { entry, caseFile };
+      },
+    );
+    await this.informAgent(
+      caseFile.agentId,
+      caseFile,
+      'Nouvel avis sur le dossier',
+    );
+    return entry;
   }
 
   /** L'agent précédent perd aussitôt l'accès. Le partage s'arrête : le nouvel agent choisit s'il le reprend. */
-  transfer(
+  async transfer(
     id: string,
     { agentId, note, isBeneficiaryInformed }: Transfer,
   ): Promise<void> {
-    return this.dataSource.transaction(async (manager) => {
-      const newAgent = await this.userAccountsService.lockActiveAgent(
-        agentId,
-        manager,
+    const { caseFile, newAgent } = await this.dataSource.transaction(
+      async (manager) => {
+        const newAgent = await this.userAccountsService.lockActiveAgent(
+          agentId,
+          manager,
+        );
+        const caseFile = await this.accessService.lockOpen(id, manager, [
+          'responsible',
+          'supervision',
+        ]);
+        if (caseFile.agentId === agentId)
+          throw new ConflictException('This agent already has the case file');
+        await this.replaceInvitedAgents(id, [], manager);
+        await manager.update(CaseFile, { id }, { agentId, ...NO_SHARING });
+        await manager.insert(CaseFileTransfer, {
+          caseFileId: id,
+          authorId: this.accessService.viewer.id,
+          previousAgentId: caseFile.agentId,
+          newAgentId: agentId,
+          note,
+          isBeneficiaryInformed,
+        });
+        await this.accessService.record(
+          caseFile,
+          `Dossier transféré de ${getFullName(caseFile.agent)} à ${getFullName(newAgent)}`,
+          manager,
+        );
+        return { caseFile, newAgent };
+      },
+    );
+    await this.informAgent(agentId, caseFile, 'Un dossier vous est confié :');
+    await this.informAgent(
+      caseFile.agentId,
+      caseFile,
+      `${getFullName(newAgent)} suit désormais le dossier`,
+      '/espace-pro/dossiers',
+    );
+    if (isBeneficiaryInformed)
+      await this.informBeneficiary(
+        id,
+        `Votre démarche est désormais suivie par ${getShortName(newAgent)}`,
       );
-      const caseFile = await this.accessService.lockOpen(id, manager, [
-        'responsible',
-        'supervision',
-      ]);
-      if (caseFile.agentId === agentId)
-        throw new ConflictException('This agent already has the case file');
-      await this.replaceInvitedAgents(id, [], manager);
-      await manager.update(CaseFile, { id }, { agentId, ...NO_SHARING });
-      await manager.insert(CaseFileTransfer, {
-        caseFileId: id,
-        authorId: this.accessService.viewer.id,
-        previousAgentId: caseFile.agentId,
-        newAgentId: agentId,
-        note,
-        isBeneficiaryInformed,
-      });
-      await this.accessService.record(
-        caseFile,
-        `Dossier transféré de ${getFullName(caseFile.agent)} à ${getFullName(newAgent)}`,
-        manager,
-      );
-    });
   }
 
   /** Le résumé devient le dernier compte rendu, visible par le bénéficiaire. */
-  close(id: string, summary: string): Promise<void> {
+  async close(id: string, summary: string): Promise<void> {
     if (
       !this.accessService.viewer.agentPermissions.includes(
         AgentPermission.CloseCaseFiles,
       )
     )
       throw new ForbiddenException();
-    return this.dataSource.transaction(async (manager) => {
+    await this.dataSource.transaction(async (manager) => {
       const caseFile = await this.accessService.lockOpen(id, manager, [
         'responsible',
       ]);
@@ -554,6 +611,41 @@ export class CaseFilesService {
         manager,
       );
       await manager.update(CaseFile, { id }, { closedAt, ...NO_SHARING });
+    });
+    await this.informBeneficiary(
+      id,
+      'Votre démarche est terminée. Le bilan est disponible.',
+    );
+  }
+
+  private async informBeneficiary(
+    caseFileId: string,
+    text: string,
+  ): Promise<void> {
+    const { beneficiary } = await this.dataSource
+      .getRepository(CaseFile)
+      .findOneOrFail({
+        where: { id: caseFileId },
+        relations: { beneficiary: true },
+      });
+    await this.notificationsService.informBeneficiary(beneficiary, {
+      kind: NotificationKind.CaseFile,
+      text,
+      path: `/espace-beneficiaire/mes-demarches/${caseFileId}`,
+      isEmailed: true,
+    });
+  }
+
+  private informAgent(
+    agentId: string,
+    { id, reference, title }: CaseFile,
+    text: string,
+    path = `/espace-pro/dossiers/${id}`,
+  ): Promise<void> {
+    return this.notificationsService.informAgent(agentId, {
+      kind: NotificationKind.CaseFile,
+      text: `${text} ${reference} (${title}).`,
+      path,
     });
   }
 

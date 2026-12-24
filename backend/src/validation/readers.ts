@@ -65,6 +65,12 @@ export function readUuid(fields: InputFields, fieldName: string): string {
   return value;
 }
 
+export const readOptionalUuid = (
+  fields: InputFields,
+  fieldName: string,
+): string | undefined =>
+  fields[fieldName] ? readUuid(fields, fieldName) : undefined;
+
 export type Pagination = { page: number; pageSize: number };
 
 /** Paramètres d'adresse : les nombres arrivent sous forme de texte. */

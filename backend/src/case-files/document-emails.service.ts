@@ -5,15 +5,33 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 import type { Environment } from '../config/environment.js';
 import { MessageTemplatesService } from '../message-templates/message-templates.service.js';
+import { NotificationKind } from '../notifications/notification.entity.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { UserAccountStatus } from '../user-accounts/user-account.entity.js';
 import type { CaseFile } from './case-file.entity.js';
 import { UploadLinksService } from './upload-links.service.js';
 
+const UPLOAD_PATH = '/espace-beneficiaire/deposer-une-piece';
+
 type DocumentMessage =
-  | { template: 'document-request'; documentNames: string }
+  | {
+      template: 'document-request' | 'document-reminder';
+      documentNames: string;
+    }
   | { template: 'document-refusal'; documentNames: string; reason: string };
 
-/** E-mails sur les pièces. Le lien mène à l'espace de la personne ou, sans compte, à un envoi sécurisé. */
+function describeMessage(message: DocumentMessage): string {
+  switch (message.template) {
+    case 'document-request':
+      return `Document à envoyer : ${message.documentNames}.`;
+    case 'document-reminder':
+      return `Rappel, document toujours attendu : ${message.documentNames}.`;
+    case 'document-refusal':
+      return `Document à renvoyer : ${message.documentNames} (${message.reason}).`;
+  }
+}
+
+/** Messages sur les pièces, dans l'espace et par e-mail. Le lien mène à l'espace de la personne ou, sans compte, à un envoi sécurisé. */
 @Injectable()
 export class DocumentEmailsService {
   private readonly logger = new Logger(DocumentEmailsService.name);
@@ -23,6 +41,7 @@ export class DocumentEmailsService {
     private readonly configService: ConfigService<Environment, true>,
     private readonly mailer: Mailer,
     private readonly messageTemplatesService: MessageTemplatesService,
+    private readonly notificationsService: NotificationsService,
     private readonly uploadLinksService: UploadLinksService,
   ) {}
 
@@ -31,12 +50,17 @@ export class DocumentEmailsService {
     { id, reference, beneficiary }: CaseFile,
     message: DocumentMessage,
   ): Promise<void> {
+    await this.notificationsService.informBeneficiary(beneficiary, {
+      kind: NotificationKind.Document,
+      text: describeMessage(message),
+      path: UPLOAD_PATH,
+    });
     if (!beneficiary.email) return;
     try {
       const link =
         beneficiary.status === UserAccountStatus.Active
           ? new URL(
-              '/espace-beneficiaire/deposer-une-piece',
+              UPLOAD_PATH,
               this.configService.get('FRONTEND_URL', { infer: true }),
             ).href
           : (await this.uploadLinksService.create(id, this.dataSource.manager))

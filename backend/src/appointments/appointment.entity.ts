@@ -99,6 +99,10 @@ export class Appointment {
   })
   cancellationReason: string | null;
 
+  /** Faux une fois le rappel parti, ou si le rendez-vous a été pris après l'heure du rappel. */
+  @Column({ name: 'is_reminder_pending', type: 'boolean', default: true })
+  isReminderPending: boolean;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 }

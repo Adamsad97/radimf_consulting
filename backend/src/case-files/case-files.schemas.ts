@@ -8,10 +8,10 @@ import {
   readDistinctLabels,
   readList,
   readOptionalText,
+  readOptionalUuid,
   readPagination,
   readTrimmedText,
   readUuid,
-  type InputFields,
   type Pagination,
 } from '../validation/readers.js';
 import { SharingMode } from './case-file.entity.js';
@@ -43,12 +43,6 @@ export type Sharing = {
 };
 export type NewReport = { title: string; text: string };
 export type NewFollowUpAction = { day: string; action: string };
-
-const readOptionalUuid = (
-  fields: InputFields,
-  fieldName: string,
-): string | undefined =>
-  fields[fieldName] ? readUuid(fields, fieldName) : undefined;
 
 export const caseFileSearchSchema = createInputSchema<CaseFileSearch>(
   (fields) => {

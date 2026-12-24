@@ -7,8 +7,12 @@ import {
 } from 'typeorm';
 import { AvailabilityService } from '../availability/availability.service.js';
 import { BeneficiariesService } from '../beneficiaries/beneficiaries.service.js';
+import { NotificationKind } from '../notifications/notification.entity.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import {
   getFullName,
+  getShortName,
+  UserAccount,
   UserAccountStatus,
 } from '../user-accounts/user-account.entity.js';
 import { UserAccountsService } from '../user-accounts/user-accounts.service.js';
@@ -35,6 +39,7 @@ export class AppointmentTransfersService {
     private readonly availabilityService: AvailabilityService,
     private readonly appointmentsService: AppointmentsService,
     private readonly beneficiariesService: BeneficiariesService,
+    private readonly notificationsService: NotificationsService,
     private readonly schedulingService: AppointmentSchedulingService,
     private readonly userAccountsService: UserAccountsService,
   ) {}
@@ -65,49 +70,95 @@ export class AppointmentTransfersService {
     agentId,
     transfers,
   }: Reassignment): Promise<void> {
-    await this.schedulingService.changeAgenda(async (manager) => {
-      const agent = await this.userAccountsService.lockActiveAgent(
-        agentId,
-        manager,
-      );
-      const appointments = await this.createReferentAppointmentsQuery(
-        beneficiaryIds,
-        manager,
-      )
-        .setLock('pessimistic_write', undefined, ['appointment'])
-        .getMany();
-      await this.beneficiariesService.reassign(beneficiaryIds, agent, manager);
-      for (const { appointmentId, slot } of transfers) {
-        const appointment = appointments.find(({ id }) => id === appointmentId);
-        if (!appointment || appointment.agentId === agentId)
-          throw new ConflictException('Unknown appointment to transfer');
-        await this.schedulingService.move(
-          appointment,
-          { agentId, slot },
+    const { newAgent, reassignedBeneficiaries } =
+      await this.schedulingService.changeAgenda(async (manager) => {
+        const agent = await this.userAccountsService.lockActiveAgent(
+          agentId,
           manager,
         );
-        await this.schedulingService.record(
-          `Rendez-vous du ${describeSlot(slot ?? appointment)} réaffecté à ${getFullName(agent)} (auparavant : ${getFullName(appointment.agent)})`,
-          appointment.beneficiary,
+        const appointments = await this.createReferentAppointmentsQuery(
+          beneficiaryIds,
+          manager,
+        )
+          .setLock('pessimistic_write', undefined, ['appointment'])
+          .getMany();
+        const changedBeneficiaries = await this.beneficiariesService.reassign(
+          beneficiaryIds,
+          agent,
           manager,
         );
-      }
-      const isAppointmentForgotten = appointments.some(
-        ({ id, agent: currentAgent }) =>
-          currentAgent.status === UserAccountStatus.Deactivated &&
-          !transfers.some(({ appointmentId }) => appointmentId === id),
-      );
-      if (isAppointmentForgotten)
-        throw new ConflictException(
-          'The appointments of an agent who left must be transferred too',
+        for (const { appointmentId, slot } of transfers) {
+          const appointment = appointments.find(
+            ({ id }) => id === appointmentId,
+          );
+          if (!appointment || appointment.agentId === agentId)
+            throw new ConflictException('Unknown appointment to transfer');
+          await this.schedulingService.move(
+            appointment,
+            { agentId, slot },
+            manager,
+          );
+          await this.schedulingService.record(
+            `Rendez-vous du ${describeSlot(slot ?? appointment)} réaffecté à ${getFullName(agent)} (auparavant : ${getFullName(appointment.agent)})`,
+            appointment.beneficiary,
+            manager,
+          );
+        }
+        const isAppointmentForgotten = appointments.some(
+          ({ id, agent: currentAgent }) =>
+            currentAgent.status === UserAccountStatus.Deactivated &&
+            !transfers.some(({ appointmentId }) => appointmentId === id),
         );
-    });
+        if (isAppointmentForgotten)
+          throw new ConflictException(
+            'The appointments of an agent who left must be transferred too',
+          );
+        return {
+          newAgent: agent,
+          reassignedBeneficiaries: changedBeneficiaries,
+        };
+      });
+    await this.informOfReassignment(newAgent, reassignedBeneficiaries);
     for (const { appointmentId, slot } of transfers)
       if (slot)
         await this.schedulingService.notify(
           appointmentId,
           'appointment-change',
         );
+  }
+
+  private async informOfReassignment(
+    newAgent: UserAccount,
+    beneficiaries: UserAccount[],
+  ): Promise<void> {
+    if (beneficiaries.length === 0) return;
+    for (const beneficiary of beneficiaries)
+      await this.notificationsService.informBeneficiary(beneficiary, {
+        kind: NotificationKind.Assignment,
+        text: `Votre accompagnement est désormais suivi par ${getShortName(newAgent)}`,
+        path: '/espace-beneficiaire',
+        isEmailed: true,
+      });
+    const describePeople = (people: UserAccount[]) =>
+      people.length === 1
+        ? getFullName(people[0])
+        : `${people.length} bénéficiaires`;
+    const assignment = {
+      kind: NotificationKind.Assignment,
+      path: '/espace-pro/beneficiaires',
+    };
+    await this.notificationsService.informAgent(newAgent.id, {
+      ...assignment,
+      text: `Vous suivez désormais ${describePeople(beneficiaries)}.`,
+    });
+    for (const previousAgentId of new Set(
+      beneficiaries.map(({ referentAgentId }) => referentAgentId),
+    ))
+      if (previousAgentId)
+        await this.notificationsService.informAgent(previousAgentId, {
+          ...assignment,
+          text: `${getFullName(newAgent)} suit désormais ${describePeople(beneficiaries.filter(({ referentAgentId }) => referentAgentId === previousAgentId))}.`,
+        });
   }
 
   /** Suspension : les rendez-vous à venir passent au suppléant, au même créneau quand il est libre. */

@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { In, Not, type DataSource } from 'typeorm';
-import type { UserAccount } from '../user-accounts/user-account.entity.js';
+import { getShortName } from '../user-accounts/user-account.entity.js';
 import {
   CaseFileEntry,
   CaseFileEntryKind,
@@ -18,10 +18,6 @@ import {
   describeRequest,
   describeSteps,
 } from './describe-case-file-contents.js';
-
-/** « Aïcha D. » : le bénéficiaire ne voit pas le nom complet. */
-const getShortName = ({ firstName, lastName }: UserAccount): string =>
-  `${firstName} ${lastName.charAt(0)}.`;
 
 /** Dossiers du bénéficiaire connecté. Observations internes, avis, partage et notes de transmission n'y figurent jamais. */
 @Injectable()

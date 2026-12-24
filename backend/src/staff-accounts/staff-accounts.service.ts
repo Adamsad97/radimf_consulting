@@ -15,6 +15,8 @@ import {
 } from '../appointments/appointment-transfers.service.js';
 import { AccountLinksService } from '../authentication/account-links.service.js';
 import { createStaffCodeReminderEmail } from '../mail/account-emails.js';
+import { NotificationKind } from '../notifications/notification.entity.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import {
   maskEmail,
   maskStaffCode,
@@ -81,6 +83,7 @@ export class StaffAccountsService {
     private readonly authenticationContext: AuthenticationContext,
     private readonly sessionService: SessionService,
     private readonly mailer: Mailer,
+    private readonly notificationsService: NotificationsService,
     private readonly appointmentTransfersService: AppointmentTransfersService,
   ) {}
 
@@ -171,6 +174,7 @@ export class StaffAccountsService {
     accountId: string,
     { substituteAccountId, reason }: Suspension,
   ): Promise<SuspensionTransfer> {
+    let suspendedAgentName = '';
     let transfer: SuspensionTransfer = {
       transferredAppointmentCount: 0,
       remainingAppointmentCount: 0,
@@ -199,6 +203,7 @@ export class StaffAccountsService {
         { substituteAccountId: accountId },
         { substituteAccountId },
       );
+      suspendedAgentName = getFullName(account);
       transfer = await this.appointmentTransfersService.transferToSubstitute(
         accountId,
         substituteAccountId,
@@ -213,6 +218,11 @@ export class StaffAccountsService {
         },
         action: `Compte suspendu (${reason}), suppléance : ${getFullName(substitute)}`,
       };
+    });
+    await this.notificationsService.informAgent(substituteAccountId, {
+      kind: NotificationKind.Assignment,
+      text: `Vous remplacez ${suspendedAgentName} pendant son absence. Rendez-vous repris : ${transfer.transferredAppointmentCount}.`,
+      path: '/espace-pro/beneficiaires',
     });
     return transfer;
   }

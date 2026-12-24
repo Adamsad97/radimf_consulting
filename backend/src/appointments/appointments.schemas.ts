@@ -12,6 +12,7 @@ import {
   readDayRange,
   readList,
   readOptionalText,
+  readOptionalUuid,
   readTime,
   readTrimmedText,
   readUuid,
@@ -65,11 +66,6 @@ const readSlotChoice = (fields: InputFields): SlotChoice => ({
 });
 const readOptionalSlotChoice = (fields: InputFields): SlotChoice | undefined =>
   fields.day || fields.startTime ? readSlotChoice(fields) : undefined;
-const readOptionalUuid = (
-  fields: InputFields,
-  fieldName: string,
-): string | undefined =>
-  fields[fieldName] ? readUuid(fields, fieldName) : undefined;
 const readOnlineBooking = (fields: InputFields): OnlineBooking => ({
   ...readSlotChoice(fields),
   serviceOfferingId: readUuid(fields, 'serviceOfferingId'),

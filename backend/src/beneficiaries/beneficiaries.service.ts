@@ -256,12 +256,12 @@ export class BeneficiariesService {
     return { value: beneficiary[field] };
   }
 
-  /** Confie des bénéficiaires à un agent actif, déjà verrouillé : tous, ou aucun si l'un d'eux n'existe pas. */
+  /** Confie des bénéficiaires à un agent actif, déjà verrouillé : tous, ou aucun si l'un d'eux n'existe pas. Renvoie ceux qui changent d'agent. */
   async reassign(
     beneficiaryIds: string[],
     agent: UserAccount,
     manager: EntityManager,
-  ): Promise<void> {
+  ): Promise<UserAccount[]> {
     const beneficiaries = await this.createAccessibleQuery(manager)
       .andWhere('beneficiary.id IN (:...beneficiaryIds)', { beneficiaryIds })
       .orderBy('beneficiary.id')
@@ -274,9 +274,10 @@ export class BeneficiariesService {
       { id: In(beneficiaryIds) },
       { referentAgentId: agent.id },
     );
-    for (const beneficiary of beneficiaries.filter(
+    const reassignedBeneficiaries = beneficiaries.filter(
       ({ referentAgentId }) => referentAgentId !== agent.id,
-    )) {
+    );
+    for (const beneficiary of reassignedBeneficiaries) {
       const { referentAgent } = beneficiary;
       await this.activityLogService.record(
         {
@@ -287,6 +288,7 @@ export class BeneficiariesService {
         manager,
       );
     }
+    return reassignedBeneficiaries;
   }
 
   private async trySendInvitation(beneficiary: UserAccount): Promise<boolean> {

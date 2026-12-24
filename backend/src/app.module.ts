@@ -20,6 +20,9 @@ import { CaseFilesModule } from './case-files/case-files.module.js';
 import { ClosuresModule } from './closures/closures.module.js';
 import { validateEnvironment } from './config/environment.js';
 import { createDatabaseOptions } from './database/database-options.js';
+import { ConversationsModule } from './conversations/conversations.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
+import { ScheduledTasksModule } from './scheduled-tasks/scheduled-tasks.module.js';
 import { HealthModule } from './health/health.module.js';
 import { ActivityLogModule } from './activity-log/activity-log.module.js';
 import { InvitationsModule } from './invitations/invitations.module.js';
@@ -74,6 +77,9 @@ import { StaffAccountsModule } from './staff-accounts/staff-accounts.module.js';
     ServiceOfferingsModule,
     CaseFileTypesModule,
     CaseFilesModule,
+    ConversationsModule,
+    NotificationsModule,
+    ScheduledTasksModule,
     MessageTemplatesModule,
     HealthModule,
   ],

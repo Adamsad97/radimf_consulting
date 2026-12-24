@@ -17,7 +17,7 @@ export const AcceptDocument = () =>
         fileSize: MAXIMUM_DOCUMENT_SIZE_IN_MEGABYTES * 1024 * 1024,
         files: 1,
         fields: 5,
-        fieldSize: 2000,
+        fieldSize: 20_000,
       },
       defParamCharset: 'utf8',
     }),

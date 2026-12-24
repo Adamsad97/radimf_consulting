@@ -1,5 +1,6 @@
 export type MessageVariable =
   | 'prénom'
+  | 'information'
   | 'date'
   | 'heure'
   | 'prestation'
@@ -16,6 +17,7 @@ export type MessageTemplateKey =
   | 'document-request'
   | 'document-reminder'
   | 'document-refusal'
+  | 'information'
   | 'invitation'
   | 'satisfaction-survey'
   | 'password-reset';
@@ -92,6 +94,15 @@ export const MESSAGE_TEMPLATE_DEFINITIONS: Record<
     requiredVariables: ['pièce', 'motif'],
     subject: 'Document à renvoyer : {pièce}',
     body: "Bonjour {prénom},\n\nLe document « {pièce} » n'a pas pu être accepté : {motif}.\n\nMerci de nous le renvoyer en ligne ({lien}) ou à l'agence.\n\nL'équipe {agence} · {téléphone}",
+  },
+  information: {
+    name: 'Nouvelle information',
+    trigger:
+      "Nouveau message, document remis, compte rendu, changement d'agent, clôture d'un dossier, ou notification envoyée par un agent avec l'option e-mail.",
+    variables: ['prénom', 'information', 'lien', 'agence', 'téléphone'],
+    requiredVariables: ['information'],
+    subject: 'Une information de {agence}',
+    body: "Bonjour {prénom},\n\n{information}\n\nPour en savoir plus : {lien}\nou appelez-nous au {téléphone}.\n\nL'équipe {agence}",
   },
   invitation: {
     name: 'Invitation à créer son compte',

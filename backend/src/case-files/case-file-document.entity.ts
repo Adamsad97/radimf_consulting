@@ -35,9 +35,9 @@ export class RequestedDocument {
   @Column({ type: 'varchar', length: 200 })
   name: string;
 
-  /** Jour de la relance automatique, si la pièce n'est toujours pas reçue. */
-  @Column({ name: 'reminder_day', type: 'date' })
-  reminderDay: string;
+  /** Jour de la relance automatique, si la pièce n'est toujours pas reçue ; absent : relance déjà faite. */
+  @Column({ name: 'reminder_day', type: 'date', nullable: true })
+  reminderDay: string | null;
 
   @CreateDateColumn({ name: 'requested_at', type: 'timestamptz' })
   requestedAt: Date;
