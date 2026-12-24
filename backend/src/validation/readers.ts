@@ -181,3 +181,28 @@ export function readDistinctLabels(
   requireDistinct(labels, fieldName);
   return labels;
 }
+
+export function readChoice<Choice extends string>(
+  fields: InputFields,
+  fieldName: string,
+  choices: readonly Choice[],
+): Choice {
+  const choice = choices.find(
+    (knownChoice) => knownChoice === fields[fieldName],
+  );
+  if (!choice)
+    throw new InvalidInputError(
+      `${fieldName} must be one of: ${choices.join(', ')}`,
+    );
+  return choice;
+}
+
+export type SortedPagination = Pagination & { order: 'ASC' | 'DESC' };
+
+/** Du plus récent au plus ancien, sauf si `order` vaut « oldest ». */
+export const readSortedPagination = (
+  fields: InputFields,
+): SortedPagination => ({
+  ...readPagination(fields),
+  order: fields.order === 'oldest' ? 'ASC' : 'DESC',
+});

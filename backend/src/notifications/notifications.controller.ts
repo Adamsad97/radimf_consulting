@@ -16,23 +16,18 @@ import {
 } from '../user-accounts/user-account.entity.js';
 import { createInputSchema } from '../validation/create-input-schema.js';
 import {
-  readPagination,
+  readSortedPagination,
   readTrimmedText,
   readUuid,
-  type Pagination,
+  type SortedPagination,
 } from '../validation/readers.js';
 import {
   NotificationsService,
   type WrittenNotification,
 } from './notifications.service.js';
 
-type NotificationPage = Pagination & { order: 'ASC' | 'DESC' };
-const notificationPageSchema = createInputSchema<NotificationPage>(
-  (fields) => ({
-    ...readPagination(fields),
-    order: fields.order === 'oldest' ? 'ASC' : 'DESC',
-  }),
-);
+const notificationPageSchema =
+  createInputSchema<SortedPagination>(readSortedPagination);
 
 const writtenNotificationSchema = createInputSchema<WrittenNotification>(
   (fields) => ({
@@ -60,7 +55,7 @@ export class NotificationsController {
   @Get('my-notifications')
   findPage(
     @CurrentUser() user: UserAccount,
-    @Query({ schema: notificationPageSchema }) page: NotificationPage,
+    @Query({ schema: notificationPageSchema }) page: SortedPagination,
   ) {
     return this.notificationsService.findPage(user.id, page);
   }

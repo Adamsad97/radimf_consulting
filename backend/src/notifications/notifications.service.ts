@@ -19,7 +19,7 @@ import {
   UserAccount,
   UserAccountStatus,
 } from '../user-accounts/user-account.entity.js';
-import type { Pagination } from '../validation/readers.js';
+import type { SortedPagination } from '../validation/readers.js';
 import { Notification, NotificationKind } from './notification.entity.js';
 
 export type WrittenNotification = {
@@ -27,6 +27,7 @@ export type WrittenNotification = {
   text: string;
   isEmailed: boolean;
 };
+export type EmailRecipient = { firstName: string; email: string };
 type Information = { kind: NotificationKind; text: string; path: string };
 
 /** Notifications des espaces en ligne. À envoyer une fois l'action enregistrée : un échec est signalé, sans l'annuler. */
@@ -46,7 +47,7 @@ export class NotificationsService {
 
   async findPage(
     recipientId: string,
-    { page, pageSize, order }: Pagination & { order: 'ASC' | 'DESC' },
+    { page, pageSize, order }: SortedPagination,
   ) {
     const notificationRepository = this.dataSource.getRepository(Notification);
     const [notifications, totalCount] =
@@ -125,16 +126,21 @@ export class NotificationsService {
       const hasAccount = beneficiary.status === UserAccountStatus.Active;
       if (hasAccount) await this.save(beneficiary.id, information);
       if (!isEmailed || !beneficiary.email) return;
-      const email = await this.messageTemplatesService.render('information', {
-        prénom: beneficiary.firstName,
-        information: information.text,
-        lien: new URL(
-          hasAccount ? information.path : '/',
-          this.configService.get('FRONTEND_URL', { infer: true }),
-        ).href,
-      });
-      await this.mailer.send({ to: beneficiary.email, ...email });
+      await this.sendEmail(
+        { firstName: beneficiary.firstName, email: beneficiary.email },
+        information.text,
+        hasAccount ? information.path : '/',
+      );
     });
+  }
+
+  /** Personne sans fiche à l'agence, comme un visiteur inscrit à un atelier. */
+  emailInformation(
+    recipient: EmailRecipient,
+    text: string,
+    path: string,
+  ): Promise<void> {
+    return this.reportFailure(() => this.sendEmail(recipient, text, path));
   }
 
   /** Pendant une suspension, le suppléant est prévenu à la place de l'agent. Personne n'est prévenu de sa propre action. */
@@ -147,6 +153,22 @@ export class NotificationsService {
       if (recipientId !== this.authenticationContext.user?.id)
         await this.save(recipientId, information);
     });
+  }
+
+  private async sendEmail(
+    { firstName, email }: EmailRecipient,
+    text: string,
+    path: string,
+  ): Promise<void> {
+    const message = await this.messageTemplatesService.render('information', {
+      prénom: firstName,
+      information: text,
+      lien: new URL(
+        path,
+        this.configService.get('FRONTEND_URL', { infer: true }),
+      ).href,
+    });
+    await this.mailer.send({ to: email, ...message });
   }
 
   private async save(

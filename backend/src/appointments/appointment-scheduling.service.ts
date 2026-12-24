@@ -20,7 +20,6 @@ import {
 } from '../availability/time-periods.js';
 import { findViolatedConstraint } from '../database/find-violated-constraint.js';
 import {
-  addDays,
   formatLongDay,
   formatTime,
   toParisDateTime,
@@ -28,6 +27,7 @@ import {
 import { MessageTemplatesService } from '../message-templates/message-templates.service.js';
 import { NotificationKind } from '../notifications/notification.entity.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { isReminderAhead } from '../scheduled-tasks/reminder-time.js';
 import { ServiceOffering } from '../service-offerings/service-offering.entity.js';
 import {
   getFullName,
@@ -45,8 +45,6 @@ type NewAppointment = Pick<
   'agentId' | 'serviceOfferingId' | 'day' | 'startTime' | 'endTime' | 'notes'
 > & { beneficiary: UserAccount };
 
-/** L'heure s'accorde avec celle des tâches automatiques (scheduled-tasks). */
-const REMINDER_TIME = '10:00';
 const NOTIFICATIONS = {
   'appointment-confirmation': {
     beneficiary: 'Rendez-vous confirmé',
@@ -74,10 +72,6 @@ export const hasStarted = ({ day, startTime }: SlotChoice): boolean =>
   `${day} ${startTime}` <= toParisDateTime(new Date());
 export const describeSlot = ({ day, startTime }: SlotChoice): string =>
   `${formatLongDay(day)} à ${formatTime(startTime)}`;
-
-/** Pris ou déplacé après l'heure du rappel : le message de confirmation suffit. */
-const isReminderAhead = (day: string): boolean =>
-  toParisDateTime(new Date()) < `${addDays(day, -1)} ${REMINDER_TIME}`;
 
 export function requireUpcoming({ status, ...appointment }: Appointment): void {
   if (status !== AppointmentStatus.Confirmed || hasStarted(appointment))

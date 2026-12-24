@@ -9,6 +9,7 @@ import { Appointment } from '../src/appointments/appointment.entity.js';
 import { CaseFile } from '../src/case-files/case-file.entity.js';
 import { SessionEntity } from '../src/authentication/session.entity.js';
 import { Conversation } from '../src/conversations/conversation.entity.js';
+import { WorkshopSession } from '../src/workshops/workshop.entity.js';
 import { configureApplication } from '../src/configure-application.js';
 import {
   getFullName,
@@ -50,6 +51,9 @@ export async function deleteTestAccounts(
   await dataSource
     .getRepository(Conversation)
     .delete({ beneficiaryId: In(accountIds) });
+  await dataSource
+    .getRepository(WorkshopSession)
+    .delete({ facilitatorId: In(accountIds) });
   await dataSource
     .getRepository(CaseFile)
     .delete([{ agentId: In(accountIds) }, { beneficiaryId: In(accountIds) }]);

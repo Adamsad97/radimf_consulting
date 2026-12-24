@@ -8,10 +8,10 @@ import {
 } from '../validation/create-input-schema.js';
 import {
   readBoolean,
+  readChoice,
   readOptionalText,
   readPagination,
   readUuid,
-  type InputFields,
   type Pagination,
 } from '../validation/readers.js';
 
@@ -38,21 +38,6 @@ export type NewBeneficiary = {
 };
 
 export const UNASSIGNED = 'unassigned';
-
-function readChoice<Choice extends string>(
-  fields: InputFields,
-  fieldName: string,
-  choices: readonly Choice[],
-): Choice {
-  const choice = choices.find(
-    (knownChoice) => knownChoice === fields[fieldName],
-  );
-  if (!choice)
-    throw new InvalidInputError(
-      `${fieldName} must be one of: ${choices.join(', ')}`,
-    );
-  return choice;
-}
 
 export const beneficiarySearchSchema = createInputSchema<BeneficiarySearch>(
   (fields) => {

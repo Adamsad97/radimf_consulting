@@ -14,7 +14,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import type { Environment } from '../config/environment.js';
 import { SettingsService } from '../settings/settings.service.js';
-import { detectDocumentType } from './detect-document-type.js';
+import { detectDocumentType, detectPhotoType } from './detect-document-type.js';
 import type { UploadedDocument } from './accept-document.decorator.js';
 
 export type StoredDocument = {
@@ -26,7 +26,13 @@ export type StoredDocument = {
 
 const MAXIMUM_NAME_LENGTH = 200;
 /** Affichés dans le navigateur ; les autres formats sont téléchargés. */
-const PREVIEWABLE_MEDIA_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+const PREVIEWABLE_MEDIA_TYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+];
+const MAXIMUM_PHOTO_SIZE_IN_MEGABYTES = 5;
 
 /** « ../dossier/passeport.pdf » → « passeport.pdf » ; l'extension vient du contenu, pas du nom reçu. */
 function cleanName(fileName: string, extension: string): string {
@@ -36,6 +42,16 @@ function cleanName(fileName: string, extension: string): string {
     .replace(/\.[a-z]{1,5}$/i, '')
     .trim();
   return `${baseName.slice(0, MAXIMUM_NAME_LENGTH - extension.length) || 'document'}${extension}`;
+}
+
+function requireMaximumSize(
+  { size }: UploadedDocument,
+  maximumSizeInMegabytes: number,
+): void {
+  if (size > maximumSizeInMegabytes * 1024 * 1024)
+    throw new PayloadTooLargeException(
+      `The file must not exceed ${maximumSizeInMegabytes} MB`,
+    );
 }
 
 /** Fichiers gardés hors du site, sous un nom au hasard : on ne les atteint que par une route qui vérifie les droits. */
@@ -58,15 +74,33 @@ export class DocumentStorageService {
     if (!file) throw new BadRequestException('A file is required');
     const { maximumSizeInMegabytes, formats } =
       await this.settingsService.getValue('accepted-documents');
-    if (file.size > maximumSizeInMegabytes * 1024 * 1024)
-      throw new PayloadTooLargeException(
-        `The file must not exceed ${maximumSizeInMegabytes} MB`,
-      );
+    requireMaximumSize(file, maximumSizeInMegabytes);
     const documentType = detectDocumentType(file.buffer, file.originalname);
     if (!documentType || !formats.includes(documentType.format))
       throw new UnsupportedMediaTypeException(
         `Accepted formats: ${formats.join(', ')}`,
       );
+    return this.save(file, documentType);
+  }
+
+  /** Photo destinée au site public : ses règles ne dépendent pas des réglages des documents. */
+  async storePhoto(
+    file: UploadedDocument | undefined,
+  ): Promise<StoredDocument> {
+    if (!file) throw new BadRequestException('A file is required');
+    requireMaximumSize(file, MAXIMUM_PHOTO_SIZE_IN_MEGABYTES);
+    const photoType = detectPhotoType(file.buffer);
+    if (!photoType)
+      throw new UnsupportedMediaTypeException(
+        'Accepted formats: jpg, png, webp',
+      );
+    return this.save(file, photoType);
+  }
+
+  private async save(
+    file: UploadedDocument,
+    { mediaType, extension }: { mediaType: string; extension: string },
+  ): Promise<StoredDocument> {
     const storageKey = randomUUID();
     await mkdir(this.directory, { recursive: true });
     await writeFile(join(this.directory, storageKey), file.buffer, {
@@ -74,8 +108,8 @@ export class DocumentStorageService {
       mode: 0o600,
     });
     return {
-      name: cleanName(file.originalname, documentType.extension),
-      mediaType: documentType.mediaType,
+      name: cleanName(file.originalname, extension),
+      mediaType,
       sizeInBytes: file.size,
       storageKey,
     };

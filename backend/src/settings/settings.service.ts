@@ -14,10 +14,20 @@ import { Setting } from './setting.entity.js';
 
 @Injectable()
 export class SettingsService {
+  private readonly updateListeners: {
+    key: SettingKey;
+    react: () => Promise<void>;
+  }[] = [];
+
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly activityLogService: ActivityLogService,
   ) {}
+
+  /** Pour les modules qui dépendent d'un réglage, sans que les réglages dépendent d'eux. */
+  onUpdate(key: SettingKey, react: () => Promise<void>): void {
+    this.updateListeners.push({ key, react });
+  }
 
   async getValue<Key extends SettingKey>(
     key: Key,
@@ -36,9 +46,9 @@ export class SettingsService {
   ): Promise<SettingValues[Key]> {
     const { read, updateAction, describeChanges } = SETTING_DEFINITIONS[key];
     const newValue = parseInput(read, body);
-    await this.dataSource.transaction(async (manager) => {
+    const isChanged = await this.dataSource.transaction(async (manager) => {
       const previousValue = await this.getValue(key, manager);
-      if (isDeepStrictEqual(previousValue, newValue)) return;
+      if (isDeepStrictEqual(previousValue, newValue)) return false;
       await manager.upsert(Setting, { key, value: newValue }, ['key']);
       const details = describeChanges?.(previousValue, newValue);
       await this.activityLogService.record(
@@ -48,7 +58,11 @@ export class SettingsService {
         },
         manager,
       );
+      return true;
     });
+    if (isChanged)
+      for (const listener of this.updateListeners)
+        if (listener.key === key) await listener.react();
     return newValue;
   }
 }

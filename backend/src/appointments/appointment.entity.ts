@@ -103,6 +103,10 @@ export class Appointment {
   @Column({ name: 'is_reminder_pending', type: 'boolean', default: true })
   isReminderPending: boolean;
 
+  /** Faux une fois le questionnaire de satisfaction envoyé. */
+  @Column({ name: 'is_survey_pending', type: 'boolean', default: true })
+  isSurveyPending: boolean;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 }

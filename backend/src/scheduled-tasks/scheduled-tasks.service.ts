@@ -6,12 +6,11 @@ import {
 } from '@nestjs/common';
 import { AppointmentRemindersService } from '../appointments/appointment-reminders.service.js';
 import { DocumentRemindersService } from '../case-files/document-reminders.service.js';
-import { toParisDateTime } from '../date-time/paris-time.js';
+import { SurveyInvitationsService } from '../satisfaction/survey-invitations.service.js';
+import { WorkshopRemindersService } from '../workshops/workshop-reminders.service.js';
+import { isSendingTime } from './reminder-time.js';
 
 const CHECK_INTERVAL_IN_MILLISECONDS = 5 * 60 * 1000;
-/** Pas de message automatique la nuit : si le serveur redémarre tard, on attend le lendemain. */
-const FIRST_HOUR = 10;
-const LAST_HOUR = 20;
 
 /** Envois automatiques de la journée. Ce qui est déjà parti est noté en base : un redémarrage n'envoie rien deux fois. */
 @Injectable()
@@ -25,6 +24,8 @@ export class ScheduledTasksService
   constructor(
     private readonly appointmentRemindersService: AppointmentRemindersService,
     private readonly documentRemindersService: DocumentRemindersService,
+    private readonly surveyInvitationsService: SurveyInvitationsService,
+    private readonly workshopRemindersService: WorkshopRemindersService,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -39,19 +40,19 @@ export class ScheduledTasksService
   }
 
   async runDueTasks(now: Date): Promise<void> {
-    const hour = Number(toParisDateTime(now).slice(11, 13));
-    if (this.isRunning || hour < FIRST_HOUR || hour >= LAST_HOUR) return;
+    if (this.isRunning || !isSendingTime(now)) return;
     this.isRunning = true;
     try {
-      for (const remindersService of [
-        this.appointmentRemindersService,
-        this.documentRemindersService,
-      ])
-        await remindersService
-          .sendDueReminders()
-          .catch((error: unknown) =>
-            this.logger.error('Automatic reminders interrupted', error),
-          );
+      const tasks = [
+        () => this.appointmentRemindersService.sendDueReminders(),
+        () => this.documentRemindersService.sendDueReminders(),
+        () => this.workshopRemindersService.sendDueReminders(),
+        () => this.surveyInvitationsService.sendDueSurveys(),
+      ];
+      for (const run of tasks)
+        await run().catch((error: unknown) =>
+          this.logger.error('Automatic messages interrupted', error),
+        );
     } finally {
       this.isRunning = false;
     }

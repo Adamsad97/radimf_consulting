@@ -1,11 +1,17 @@
 import { readWeekDays } from '../availability/read-week-days.js';
 import type { WeekDay } from '../availability/time-periods.js';
 import {
+  DEFAULT_SURVEY_QUESTIONS,
+  readSurveyQuestions,
+  type SurveyQuestion,
+} from '../satisfaction/survey-questions.js';
+import {
   normalizeEmail,
   normalizePhoneNumber,
 } from '../user-accounts/account-identifiers.js';
 import { InvalidInputError } from '../validation/create-input-schema.js';
 import {
+  readBoolean,
   readDistinctLabels,
   readInteger,
   readList,
@@ -39,6 +45,10 @@ type DataRetention = {
   inactiveAccountsInMonths: number | null;
   activityLogInMonths: number | null;
 };
+type SurveySending = {
+  isSentAfterAppointment: boolean;
+  isSentAfterWorkshop: boolean;
+};
 type Reasons = { reasons: string[] };
 
 export type SettingValues = {
@@ -50,6 +60,8 @@ export type SettingValues = {
   'document-refusal-reasons': Reasons;
   'blocked-slot-reasons': Reasons;
   'appointment-cancellation-reasons': Reasons;
+  'survey-questions': { questions: SurveyQuestion[] };
+  'survey-sending': SurveySending;
 };
 export type SettingKey = keyof SettingValues;
 
@@ -295,6 +307,19 @@ export const SETTING_DEFINITIONS: {
       "Fermeture exceptionnelle de l'agence",
     ],
   ),
+  'survey-questions': {
+    updateAction: 'Questionnaire de satisfaction modifié',
+    defaultValue: { questions: DEFAULT_SURVEY_QUESTIONS },
+    read: (fields) => ({ questions: readSurveyQuestions(fields) }),
+  },
+  'survey-sending': {
+    updateAction: 'Envoi automatique du questionnaire modifié',
+    defaultValue: { isSentAfterAppointment: true, isSentAfterWorkshop: true },
+    read: (fields) => ({
+      isSentAfterAppointment: readBoolean(fields, 'isSentAfterAppointment'),
+      isSentAfterWorkshop: readBoolean(fields, 'isSentAfterWorkshop'),
+    }),
+  },
 };
 
 export const isSettingKey = (key: string): key is SettingKey =>

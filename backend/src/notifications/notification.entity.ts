@@ -17,6 +17,8 @@ export enum NotificationKind {
   Message = 'message',
   /** Changement d'agent, ou personne confiée à un agent. */
   Assignment = 'assignment',
+  Workshop = 'workshop',
+  Survey = 'survey',
   /** Texte écrit par un agent. */
   Information = 'information',
 }

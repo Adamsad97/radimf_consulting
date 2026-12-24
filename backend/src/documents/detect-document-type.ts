@@ -1,10 +1,7 @@
 import type { DocumentFormat } from '../settings/setting-definitions.js';
 
-export type DocumentType = {
-  format: DocumentFormat;
-  mediaType: string;
-  extension: string;
-};
+type FileType = { mediaType: string; extension: string };
+export type DocumentType = FileType & { format: DocumentFormat };
 
 const HEIC_BRANDS = [
   'heic',
@@ -86,4 +83,17 @@ export function detectDocumentType(
   if (!recognizer) return null;
   const { format, mediaType, extension } = recognizer;
   return { format, mediaType, extension };
+}
+
+/** Photo affichable par tous les navigateurs : JPG, PNG ou WebP. */
+export function detectPhotoType(content: Buffer): FileType | null {
+  if (
+    content.toString('latin1', 0, 4) === 'RIFF' &&
+    content.toString('latin1', 8, 12) === 'WEBP'
+  )
+    return { mediaType: 'image/webp', extension: '.webp' };
+  const photoType = detectDocumentType(content, '');
+  return photoType && ['jpg', 'png'].includes(photoType.format)
+    ? photoType
+    : null;
 }

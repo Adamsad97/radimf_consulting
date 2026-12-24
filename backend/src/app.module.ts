@@ -23,6 +23,10 @@ import { createDatabaseOptions } from './database/database-options.js';
 import { ConversationsModule } from './conversations/conversations.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { ScheduledTasksModule } from './scheduled-tasks/scheduled-tasks.module.js';
+import { AnnouncementsModule } from './announcements/announcements.module.js';
+import { SatisfactionModule } from './satisfaction/satisfaction.module.js';
+import { TestimonialsModule } from './testimonials/testimonials.module.js';
+import { WorkshopsModule } from './workshops/workshops.module.js';
 import { HealthModule } from './health/health.module.js';
 import { ActivityLogModule } from './activity-log/activity-log.module.js';
 import { InvitationsModule } from './invitations/invitations.module.js';
@@ -80,6 +84,10 @@ import { StaffAccountsModule } from './staff-accounts/staff-accounts.module.js';
     ConversationsModule,
     NotificationsModule,
     ScheduledTasksModule,
+    WorkshopsModule,
+    SatisfactionModule,
+    TestimonialsModule,
+    AnnouncementsModule,
     MessageTemplatesModule,
     HealthModule,
   ],

@@ -26,6 +26,16 @@ import {
   ConversationMessage,
 } from '../conversations/conversation.entity.js';
 import { Notification } from '../notifications/notification.entity.js';
+import { Announcement } from '../announcements/announcement.entity.js';
+import {
+  SurveyInvitation,
+  SurveyResponse,
+} from '../satisfaction/survey.entity.js';
+import { Testimonial } from '../testimonials/testimonial.entity.js';
+import {
+  WorkshopRegistration,
+  WorkshopSession,
+} from '../workshops/workshop.entity.js';
 import type { Environment } from '../config/environment.js';
 import { MessageTemplate } from '../message-templates/message-template.entity.js';
 import { ServiceOffering } from '../service-offerings/service-offering.entity.js';
@@ -62,6 +72,12 @@ export const createDatabaseOptions = (
     Conversation,
     ConversationMessage,
     Notification,
+    WorkshopSession,
+    WorkshopRegistration,
+    SurveyInvitation,
+    SurveyResponse,
+    Testimonial,
+    Announcement,
     MessageTemplate,
     ServiceOffering,
     Setting,
