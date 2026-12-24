@@ -56,6 +56,15 @@ test("un mot de passe faux et un compte inconnu reçoivent la même réponse", a
   await expect(page.getByText("Identifiant ou mot de passe incorrect.")).toBeVisible();
 });
 
+test("la connexion du personnel demande le code, pas l'e-mail", async ({ page }) => {
+  await page.goto("/connexion-pro");
+  await page.waitForLoadState("networkidle");
+  const identifierField = page.getByPlaceholder("12345678D");
+  await identifierField.fill("aicha@radimf.fr");
+  await identifierField.blur();
+  await expect(page.getByText("Saisissez votre identifiant : 8 chiffres suivis de la première lettre de votre nom (ex. : 12345678D).")).toBeVisible();
+});
+
 test("le bénéficiaire se connecte, reste dans son espace, puis se déconnecte", async ({ page }) => {
   await signIn(page, beneficiary);
   // Ni l'espace du personnel, ni la page de connexion : retour dans le sien.

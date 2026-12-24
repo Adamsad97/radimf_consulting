@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { PasswordHasher } from '@nestjs/authentication';
 import { Client } from 'pg';
-import { DataSource, In } from 'typeorm';
+import { DataSource, In, Like } from 'typeorm';
 import {
   AccountLink,
   AccountLinkPurpose,
@@ -24,6 +24,10 @@ import {
  */
 const TEST_PASSWORD = 'Radimf2026!';
 const INVITED_ACCOUNT_ID = '00000000-0000-4000-8000-000000000004';
+/** Suit un bénéficiaire : son départ laisse quelqu'un à confier à un autre agent. */
+const DEPARTING_AGENT_ID = '00000000-0000-4000-8000-000000000007';
+/** Adresses des comptes créés pendant les tests, effacés au lancement suivant. */
+const CREATED_ACCOUNT_EMAILS = '%@cree-par-les-tests.exemple';
 const TEST_ACCOUNTS: Partial<UserAccount>[] = [
   {
     id: '00000000-0000-4000-8000-000000000001',
@@ -51,6 +55,39 @@ const TEST_ACCOUNTS: Partial<UserAccount>[] = [
     email: 'admin@radimf.exemple',
     staffCode: '60418257V',
     twoFactorEnabled: true,
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000005',
+    role: UserRole.Administrator,
+    firstName: 'Lucie',
+    lastName: 'Vasseur',
+    email: 'lucie.v@radimf.exemple',
+    staffCode: '29470631V',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000006',
+    role: UserRole.Agent,
+    firstName: 'Karim',
+    lastName: 'Mendy',
+    email: 'karim.m@radimf.exemple',
+    staffCode: '15836024M',
+  },
+  {
+    id: DEPARTING_AGENT_ID,
+    role: UserRole.Agent,
+    firstName: 'Fatou',
+    lastName: 'Sow',
+    email: 'fatou.s@radimf.exemple',
+    staffCode: '72950318S',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000008',
+    role: UserRole.Beneficiary,
+    status: UserAccountStatus.Invited,
+    firstName: 'Moussa',
+    lastName: 'Traoré',
+    phoneNumber: '0600000022',
+    referentAgentId: DEPARTING_AGENT_ID,
   },
   {
     id: INVITED_ACCOUNT_ID,
@@ -106,11 +143,16 @@ async function resetTestAccounts(dataSource: DataSource): Promise<void> {
 
   const passwordHash = await new PasswordHasher().hash(TEST_PASSWORD);
   const accountRepository = dataSource.getRepository(UserAccount);
+  await accountRepository.delete({ email: Like(CREATED_ACCOUNT_EMAILS) });
   await accountRepository.save(
     TEST_ACCOUNTS.map((account) =>
       accountRepository.create({
         status: UserAccountStatus.Active,
         twoFactorEnabled: false,
+        agentPermissions: [],
+        substituteAccountId: null,
+        suspensionReason: null,
+        suspendedAt: null,
         passwordHash:
           account.status === UserAccountStatus.Invited ? null : passwordHash,
         ...account,

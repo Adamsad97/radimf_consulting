@@ -1,38 +1,38 @@
 "use client";
 
 import { useId } from "react";
-import { descriptionsRole, libellesRole, type Role } from "@/lib/comptes";
+import { staffRoles, type StaffRole } from "@/lib/staff-accounts";
 
 type Props = {
-  valeur: Role;
+  value: StaffRole;
   /** Le rôle se choisit à la création ; il n'est plus modifiable ensuite. */
-  modifiable: boolean;
-  onChange: (role: Role) => void;
+  isEditable: boolean;
+  onChange: (role: StaffRole) => void;
 };
 
 /** Choix du rôle d'un compte : Agent OU Administrateur, jamais les deux. */
-export default function ChoixRole({ valeur, modifiable, onChange }: Props) {
-  const nom = useId();
+export default function RoleField({ value, isEditable, onChange }: Props) {
+  const groupName = useId();
 
   return (
     <fieldset className="permissions">
       <legend className="recherche-label">
         Rôle <span className="required">*</span>
       </legend>
-      {!modifiable && (
+      {!isEditable && (
         <p className="hint">
           Le rôle ne peut pas être modifié. Pour changer de rôle, désactivez ce compte et créez-en un nouveau.
         </p>
       )}
-      {(Object.keys(libellesRole) as Role[]).map((role) => {
-        const id = `${nom}-${role}`;
+      {(Object.keys(staffRoles) as StaffRole[]).map((role) => {
+        const inputId = `${groupName}-${role}`;
         return (
           <div key={role} className="field-check permission">
-            <input id={id} type="radio" name={nom} checked={valeur === role} disabled={!modifiable}
+            <input id={inputId} type="radio" name={groupName} checked={value === role} disabled={!isEditable}
               onChange={() => onChange(role)} />
-            <label htmlFor={id}>
-              <strong>{libellesRole[role]}</strong>
-              <span className="file-meta"> · {descriptionsRole[role]}</span>
+            <label htmlFor={inputId}>
+              <strong>{staffRoles[role].label}</strong>
+              <span className="file-meta"> · {staffRoles[role].description}</span>
             </label>
           </div>
         );

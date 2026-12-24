@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
-import ComptesAgents from "@/components/admin/ComptesAgents";
+import { Suspense } from "react";
+import StaffAccounts from "@/components/staff-accounts/StaffAccounts";
+import Message from "@/components/ui/Message";
 
 export const metadata: Metadata = {
   title: "Comptes et droits",
 };
 
-export default function ComptesEtDroitsPage() {
+export default function StaffAccountsPage() {
   return (
     <>
       <h2>Comptes et droits</h2>
-      <ComptesAgents />
+      <Suspense fallback={<Message type="info">Chargement…</Message>}>
+        <StaffAccounts />
+      </Suspense>
     </>
   );
 }

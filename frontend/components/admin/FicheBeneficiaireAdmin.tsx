@@ -71,7 +71,7 @@ export default function FicheBeneficiaireAdmin({ beneficiaire: initial, historiq
       <h3>Coordonnées</h3>
       <LigneInfo label="Téléphone">
         {beneficiaire.anonymiseLe ? <strong>Effacé</strong> : (
-          <span className="compte-donnee">
+          <span className="private-data">
             <DonneeMasquee valeur={beneficiaire.telephone} masque={telephoneMasque(beneficiaire.telephone)}
               description={`le téléphone de ${nomComplet(beneficiaire)}`} onAfficher={() => journal("Téléphone d'un bénéficiaire affiché")} />
           </span>
@@ -79,7 +79,7 @@ export default function FicheBeneficiaireAdmin({ beneficiaire: initial, historiq
       </LigneInfo>
       <LigneInfo label="E-mail">
         {beneficiaire.anonymiseLe ? <strong>Effacé</strong> : beneficiaire.email ? (
-          <span className="compte-donnee">
+          <span className="private-data">
             <DonneeMasquee valeur={beneficiaire.email} masque={emailMasque(beneficiaire.email)}
               description={`l'e-mail de ${nomComplet(beneficiaire)}`} onAfficher={() => journal("E-mail d'un bénéficiaire affiché")} />
           </span>

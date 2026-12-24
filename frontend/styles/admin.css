@@ -2,7 +2,7 @@
 
 @layer components {
   /* Donnée d'un compte (e-mail, identifiant), masquée par défaut */
-  .compte-donnee {
+  .private-data {
     @apply flex flex-wrap items-center gap-x-2 gap-y-1;
   }
 
@@ -12,28 +12,28 @@
   }
 
   /* Renvoyer l'identifiant : survol en douceur, icône qui s'envole à l'envoi, coche une fois envoyé */
-  .bouton-renvoi {
+  .resend-button {
     @apply inline-flex cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-2 py-1 text-petit text-titre transition-colors duration-200 hover:bg-pastille;
     @apply disabled:cursor-default;
   }
 
-  .bouton-renvoi .icon {
+  .resend-button .icon {
     @apply transition-transform duration-200;
   }
 
-  .bouton-renvoi:hover .icon {
+  .resend-button:hover .icon {
     @apply -translate-y-0.5;
   }
 
-  .bouton-renvoi-envoi .icon {
+  .resend-button-sending .icon {
     @apply animate-envol motion-reduce:animate-none;
   }
 
-  .bouton-renvoi-envoye {
+  .resend-button-sent {
     @apply bg-pastille font-bold;
   }
 
-  .bouton-renvoi-envoye .icon {
+  .resend-button-sent .icon {
     @apply animate-apparition-coche motion-reduce:animate-none;
   }
 

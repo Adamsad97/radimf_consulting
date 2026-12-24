@@ -3,13 +3,19 @@
 import { useState } from "react";
 import Message from "@/components/ui/Message";
 
-/** Lance une action de la page Sécurité (message d'erreur, ou null) et affiche son résultat : `{feedback.message}`. */
+/** Résultat de la dernière action, affiché avec `{feedback.message}`. */
 export function useActionFeedback() {
   const [feedback, setFeedback] = useState<{ isError: boolean; text: string } | null>(null);
+  const showSuccess = (text: string) => setFeedback({ isError: false, text });
+  const showError = (text: string) => setFeedback({ isError: true, text });
   return {
+    showSuccess,
+    showError,
+    /** Lance une action qui renvoie un message d'erreur, ou null. Vrai si elle a réussi. */
     run: async (action: () => Promise<string | null>, successText: string) => {
       const error = await action();
-      setFeedback({ isError: error !== null, text: error ?? successText });
+      if (error === null) showSuccess(successText);
+      else showError(error);
       return error === null;
     },
     message: feedback && <Message type={feedback.isError ? "alerte" : "succes"}>{feedback.text}</Message>,

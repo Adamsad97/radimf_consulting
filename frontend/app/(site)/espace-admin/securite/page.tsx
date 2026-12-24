@@ -12,7 +12,7 @@ export default function AdministratorSecurityPage() {
     <>
       <h2>Sécurité</h2>
       <Suspense fallback={<Message type="info">Chargement…</Message>}>
-        <SecuritySettings />
+        <SecuritySettings signInPath="/connexion-pro" />
       </Suspense>
     </>
   );

@@ -2,7 +2,7 @@
 
 import { closeOtherSessions, closeOwnSession } from "@/app/actions/security";
 import SessionRow from "@/components/security/SessionRow";
-import { useActionFeedback } from "@/components/security/useActionFeedback";
+import { useActionFeedback } from "@/components/ui/useActionFeedback";
 import BoutonTri from "@/components/ui/BoutonTri";
 import { useConfirmation } from "@/components/ui/useConfirmation";
 import { useListe } from "@/components/ui/useListe";

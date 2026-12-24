@@ -6,7 +6,7 @@ import Fenetre from "@/components/ui/Fenetre";
 import Message from "@/components/ui/Message";
 import { erreursSession, type SessionAtelier } from "@/lib/ateliers";
 import { nomCompte } from "@/lib/comptes";
-import { useComptes } from "@/lib/comptes-memoire";
+import { listeComptes } from "@/lib/comptes";
 
 type ValeursSession = Omit<SessionAtelier, "id" | "participants">;
 type Props = {
@@ -29,7 +29,7 @@ export default function FenetreSession({ session, ...autres }: Props) {
 
 function Formulaire({ titreId, session, aujourdhui, onFermer, onEnregistrer }: Omit<Props, "session"> & { titreId: string; session: SessionAtelier | null }) {
   const ids = { titre: useId(), description: useId(), date: useId(), debut: useId(), fin: useId(), lieu: useId(), animateur: useId(), places: useId() };
-  const animateurs = useComptes().filter((compte) => compte.role === "agent" && compte.actif).map(nomCompte);
+  const animateurs = listeComptes().filter((compte) => compte.role === "agent" && compte.actif).map(nomCompte);
   const [valeurs, setValeurs] = useState<ValeursSession>({
     titre: session?.titre ?? "", description: session?.description ?? "", date: session?.date ?? aujourdhui,
     debut: session?.debut ?? "14:00", fin: session?.fin ?? "16:00", lieu: session?.lieu ?? "Agence RADIMF, Poitiers",

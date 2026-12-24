@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { setTwoFactorEnabled } from "@/app/actions/security";
-import { useActionFeedback } from "@/components/security/useActionFeedback";
+import { useActionFeedback } from "@/components/ui/useActionFeedback";
 import Avertissement from "@/components/ui/Avertissement";
 import Interrupteur from "@/components/ui/Interrupteur";
 import { useConfirmation } from "@/components/ui/useConfirmation";
