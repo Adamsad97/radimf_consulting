@@ -15,32 +15,6 @@ const REGEX_TELEPHONE = /^(?:(?:\+|00)33[\s.-]?[1-9]|0[1-9])(?:[\s.-]?\d{2}){4}$
 export const estEmail = (valeur: string) => REGEX_EMAIL.test(valeur.trim());
 export const estTelephone = (valeur: string) => REGEX_TELEPHONE.test(valeur.trim());
 
-/** Téléphone sans séparateurs, au format national (« 0612345678 »). */
-export function telephoneNormalise(valeur: string): string {
-  const chiffres = valeur.replace(/[\s.-]/g, "");
-  return chiffres.replace(/^(?:\+|00)33/, "0");
-}
-
-/** Message d'erreur de l'identifiant de connexion, ou null s'il est au bon format. */
-/**
- * Identifiant du personnel (agents, administrateurs) : code généré à la création du compte,
- * 8 chiffres suivis de la première lettre du nom de famille (ex. 48271936D). Minuscules et espaces acceptés à la saisie.
- */
-const REGEX_CODE_PERSONNEL = /^\d{8}[A-Z]$/;
-export const codePersonnelNormalise = (valeur: string) => valeur.replace(/\s/g, "").toUpperCase();
-export const estCodePersonnel = (valeur: string) => REGEX_CODE_PERSONNEL.test(codePersonnelNormalise(valeur));
-
-/** Bénéficiaire : e-mail ou téléphone. Personnel : code personnel uniquement. */
-export function erreurIdentifiant(valeur: string, beneficiaire: boolean): string | null {
-  const valeurNettoyee = valeur.trim();
-  if (!valeurNettoyee) return null;
-  if (!beneficiaire) {
-    return estCodePersonnel(valeurNettoyee) ? null : "Saisissez votre identifiant : 8 chiffres suivis de la première lettre de votre nom (ex. : 12345678D).";
-  }
-  if (estEmail(valeurNettoyee) || estTelephone(valeurNettoyee)) return null;
-  return "Saisissez une adresse e-mail (nom@exemple.fr) ou un numéro de téléphone (06 12 34 56 78).";
-}
-
 /** Nom ou prénom : lettres (accents compris), espaces, tirets, apostrophes, points (« Jean-Pierre », « N'Diaye », « B. »). */
 const REGEX_NOM = /^\p{L}[\p{L}\p{M}' .’-]*$/u;
 

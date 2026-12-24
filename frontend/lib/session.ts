@@ -1,92 +1,42 @@
 import "server-only";
 
-import { INACTIVITE_MAX_MS } from "@/lib/inactivite";
+import { cookies } from "next/headers";
+import { callApi, SESSION_COOKIE_NAME, type ApiResult } from "@/lib/api-client";
 
-/**
- * Session de connexion : cookie httpOnly signé (HMAC SHA-256), lu par proxy.ts
- * et par les actions serveur. Il porte le rôle et une date d'expiration ; il ne
- * peut pas être modifié par le navigateur sans invalider la signature.
- *
- * TODO : avec le back-end, c'est l'API NestJS qui délivre et vérifie la session ;
- * ce fichier ne servira plus qu'à la lire.
- */
-
-export type Role = "beneficiaire" | "agent" | "admin";
-
-type Session = {
-  id: string;
-  role: Role;
-  nom: string;
-  /** Expiration, en millisecondes depuis 1970. */
-  expiration: number;
-  /** Dernière activité (millisecondes) : au-delà de INACTIVITE_MAX_MS, la session du personnel est refusée. */
-  activite: number;
-};
-
-export const NOM_COOKIE = "radimf_session";
-
-/** Durée d'une session : 8 heures (une journée de travail). */
-export const DUREE_SESSION_MS = 8 * 60 * 60 * 1000;
+/** Session de connexion : délivrée et vérifiée par l'API ; le site ne fait que garder son cookie. */
+export type Role = "beneficiary" | "agent" | "administrator";
+/** Porte d'entrée : les bénéficiaires d'un côté, le personnel (agents et administrateurs) de l'autre. */
+export type Audience = "beneficiary" | "staff";
+export type Account = { id: string; role: Role; firstName: string; lastName: string };
+type CurrentAccount = Account & { twoFactorEnabled: boolean };
 
 /** Espace de chaque rôle (un compte n'a accès qu'au sien). */
-export const espaceDuRole: Record<Role, string> = {
-  beneficiaire: "/espace-beneficiaire",
+export const spacePaths: Record<Role, string> = {
+  beneficiary: "/espace-beneficiaire",
   agent: "/espace-pro",
-  admin: "/espace-admin",
+  administrator: "/espace-admin",
 };
 
-function secret(): string {
-  const valeur = process.env.SESSION_SECRET;
-  if (valeur) return valeur;
-  if (process.env.NODE_ENV === "production") throw new Error("SESSION_SECRET doit être défini en production.");
-  return "radimf-secret-de-developpement-uniquement";
+/** Compte connecté, relu à chaque fois : une suspension ou une déconnexion à distance prend effet aussitôt. */
+export async function fetchCurrentAccount(visitorRequest?: Parameters<typeof callApi>[3]): Promise<ApiResult<CurrentAccount>> {
+  const visitorCookies = visitorRequest?.cookies ?? (await cookies());
+  if (!visitorCookies.get(SESSION_COOKIE_NAME)) return { isSuccess: false, status: 401 };
+  return callApi("GET", "/authentication/me", undefined, visitorRequest);
 }
 
-const encodeur = new TextEncoder();
+/** Recommandations de Next.js ; « secure » est exigé par le préfixe « __Host- » (localhost est accepté en HTTP). */
+const cookieOptions = { httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;
 
-function base64url(octets: Uint8Array): string {
-  return Buffer.from(octets).toString("base64url");
+/** Garde dans le navigateur la session que l'API vient d'ouvrir (action serveur uniquement). */
+export async function storeSessionCookie(setCookies: string[]): Promise<void> {
+  const sessionCookie = setCookies.find((setCookie) => setCookie.startsWith(`${SESSION_COOKIE_NAME}=`));
+  const [, token, maxAge] = sessionCookie?.match(/^[^=]+=([^;]+);.*Max-Age=(\d+)/) ?? [];
+  if (!token) throw new Error("L'API n'a pas renvoyé de cookie de session.");
+  (await cookies()).set(SESSION_COOKIE_NAME, decodeURIComponent(token), { ...cookieOptions, maxAge: Number(maxAge) });
 }
 
-async function signature(donnees: string): Promise<string> {
-  const cle = await crypto.subtle.importKey("raw", encodeur.encode(secret()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return base64url(new Uint8Array(await crypto.subtle.sign("HMAC", cle, encodeur.encode(donnees))));
-}
-
-/** Comparaison à temps constant (évite de deviner la signature caractère par caractère). */
-function egales(premiereChaine: string, secondeChaine: string): boolean {
-  if (premiereChaine.length !== secondeChaine.length) return false;
-  let difference = 0;
-  for (let position = 0; position < premiereChaine.length; position++) difference |= premiereChaine.charCodeAt(position) ^ secondeChaine.charCodeAt(position);
-  return difference === 0;
-}
-
-export async function signerSession(session: Session): Promise<string> {
-  const donnees = base64url(encodeur.encode(JSON.stringify(session)));
-  return `${donnees}.${await signature(donnees)}`;
-}
-
-/** Session valide (signature correcte et non expirée), sinon null. */
-export async function lireSession(valeur: string | undefined): Promise<Session | null> {
-  if (!valeur) return null;
-  const [donnees, signe] = valeur.split(".");
-  if (!donnees || !signe || !egales(signe, await signature(donnees))) return null;
-  try {
-    const session = JSON.parse(Buffer.from(donnees, "base64url").toString("utf8")) as Session;
-    const inactive = session.role !== "beneficiaire" && !(Date.now() - session.activite < INACTIVITE_MAX_MS);
-    return session.expiration > Date.now() && !inactive ? session : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Options du cookie de session (recommandations Next.js). */
-export function optionsCookie(expire: Date) {
-  return {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
-    path: "/",
-    expires: expire,
-  };
+/** Ferme la session dans l'API et dans le navigateur (même si l'API ne répond pas). */
+export async function closeCurrentSession(): Promise<void> {
+  await callApi("POST", "/authentication/sign-out");
+  (await cookies()).set(SESSION_COOKIE_NAME, "", { ...cookieOptions, maxAge: 0 });
 }

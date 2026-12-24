@@ -37,6 +37,15 @@ export class SignInChallengesService {
     return { token, code };
   }
 
+  /** Compte d'une connexion en attente de son code, sinon null. */
+  async findAccountId(token: string): Promise<string | null> {
+    const challenge = await this.challengeRepository.findOneBy({
+      tokenHash: hashSecret(token),
+      expiresAt: MoreThan(new Date()),
+    });
+    return challenge?.userAccountId ?? null;
+  }
+
   /** Identifiant du compte si le code est bon, sinon null. Un code ne sert qu'une fois. */
   async verifyCode(token: string, code: string): Promise<string | null> {
     const tokenHash = hashSecret(token);

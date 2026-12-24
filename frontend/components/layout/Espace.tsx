@@ -1,8 +1,8 @@
 import { Suspense, type ReactNode } from "react";
-import BoutonDeconnexion from "@/components/layout/BoutonDeconnexion";
 import EspaceNav from "@/components/layout/EspaceNav";
+import InactivityWatcher from "@/components/layout/InactivityWatcher";
 import MenuEspace from "@/components/layout/MenuEspace";
-import VeilleInactivite from "@/components/layout/VeilleInactivite";
+import SignOutButton from "@/components/layout/SignOutButton";
 import Bandeau from "@/components/ui/Bandeau";
 import type { EspaceMenu } from "@/lib/espaces";
 
@@ -12,12 +12,12 @@ type Props = {
   introduction?: string;
   menu: EspaceMenu;
   /** Espaces du personnel : déconnexion après inactivité. */
-  veilleInactivite?: boolean;
+  watchesInactivity?: boolean;
   children: ReactNode;
 };
 
 /** Structure commune des espaces : bandeau, menu latéral et contenu. */
-export default function Espace({ surtitre, titre, introduction, menu, veilleInactivite, children }: Props) {
+export default function Espace({ surtitre, titre, introduction, menu, watchesInactivity, children }: Props) {
   return (
     <>
       <Bandeau surtitre={surtitre} titre={titre}>
@@ -33,13 +33,13 @@ export default function Espace({ surtitre, titre, introduction, menu, veilleInac
               <Suspense fallback={<MenuEspace menu={menu} />}>
                 <EspaceNav menu={menu} />
               </Suspense>
-              <BoutonDeconnexion />
+              <SignOutButton />
             </div>
             <div className="card">{children}</div>
           </div>
         </div>
       </div>
-      {veilleInactivite && <VeilleInactivite />}
+      {watchesInactivity && <InactivityWatcher />}
     </>
   );
 }

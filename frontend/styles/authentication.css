@@ -2,44 +2,44 @@
 
 @layer components {
   /* Page de connexion : formulaire centré */
-  .connexion {
+  .sign-in-page {
     @apply mx-auto flex max-w-lg flex-col gap-5.5;
   }
 
-  .form-connexion {
+  .sign-in-form {
     @apply mb-4;
   }
 
-  .mot-de-passe {
+  .password-field {
     @apply flex items-center gap-2;
   }
 
-  .mot-de-passe input {
+  .password-field input {
     @apply min-w-0 flex-1;
   }
 
   /* Règles du mot de passe, les unes sous les autres, cochées au fil de la saisie */
-  .regles-mot-de-passe {
+  .password-rules {
     @apply -mt-2 mb-4 flex list-none flex-col gap-0.5 p-0 text-surtitre;
   }
 
-  .regle {
+  .password-rule {
     @apply text-gris;
   }
 
-  .regle-ok {
+  .password-rule-met {
     @apply font-bold text-titre;
   }
 
-  .btn-pleine-largeur {
+  .btn-full-width {
     @apply w-full;
   }
 
-  .btn-pleine-largeur:disabled {
+  .btn-full-width:disabled {
     @apply cursor-wait opacity-70;
   }
 
-  .form-connexion-lien {
+  .sign-in-form-link {
     @apply mt-3 mb-0 text-center;
   }
 
@@ -49,7 +49,7 @@
     @apply print:hidden;
   }
 
-  .deconnexion {
+  .sign-out-button {
     @apply w-full;
   }
 }

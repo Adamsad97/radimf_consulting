@@ -57,20 +57,18 @@ export class AuthenticationService {
         account: await this.openSession(account, 'password'),
       };
 
-    const { token, code } = await this.signInChallengesService.createChallenge(
-      account.id,
-    );
-    await this.emailsService.send({
-      type: 'sign-in-code',
-      recipient: toEmailRecipient(account),
-      ...createSignInCodeEmail(account, code, CODE_LIFETIME_IN_MINUTES),
-      secrets: [code],
-    });
-    return {
-      status: 'code-required',
-      challengeToken: token,
-      maskedEmail: maskEmail(requireEmail(account)),
-    };
+    return this.sendCode(account);
+  }
+
+  /** Nouveau code sans ressaisir le mot de passe : le précédent n'est plus valable. */
+  async resendCode(challengeToken: string): Promise<SignInResult> {
+    const accountId =
+      await this.signInChallengesService.findAccountId(challengeToken);
+    const account =
+      accountId &&
+      (await this.userAccountsService.findActiveAccount(accountId));
+    if (!account) throw new UnauthorizedException('Expired sign-in');
+    return this.sendCode(account);
   }
 
   async verifyCode({
@@ -111,6 +109,23 @@ export class AuthenticationService {
       action: 'Mot de passe oublié : lien de réinitialisation demandé',
       author: account,
     });
+  }
+
+  private async sendCode(account: UserAccount): Promise<SignInResult> {
+    const { token, code } = await this.signInChallengesService.createChallenge(
+      account.id,
+    );
+    await this.emailsService.send({
+      type: 'sign-in-code',
+      recipient: toEmailRecipient(account),
+      ...createSignInCodeEmail(account, code, CODE_LIFETIME_IN_MINUTES),
+      secrets: [code],
+    });
+    return {
+      status: 'code-required',
+      challengeToken: token,
+      maskedEmail: maskEmail(requireEmail(account)),
+    };
   }
 
   private findAccountWithPassword({ audience, identifier }: AccountIdentifier) {

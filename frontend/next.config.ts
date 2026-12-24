@@ -35,6 +35,8 @@ const enTetesSecurite = [
 ];
 
 const nextConfig: NextConfig = {
+  // Dossier à part pour les tests (playwright.config.ts) : ils tournent à côté de `npm run dev`.
+  distDir: process.env.NEXT_DIST_DIR,
   // Jour de référence des données de démonstration (lib/dates-demo.ts), fixé au démarrage ou au build.
   env: { JOUR_DEMO: versDateIso(new Date()) },
   cacheComponents: true,

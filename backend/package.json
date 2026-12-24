@@ -23,7 +23,8 @@
     "migration:generate": "nest build && typeorm migration:generate -d dist/database/migration-data-source.js --esm",
     "migration:run": "nest build && typeorm migration:run -d dist/database/migration-data-source.js",
     "migration:revert": "nest build && typeorm migration:revert -d dist/database/migration-data-source.js",
-    "create-administrator": "nest build && node dist/commands/create-administrator.js"
+    "create-administrator": "nest build && node dist/commands/create-administrator.js",
+    "start:test": "tsc -p tsconfig.build.json --outDir var/test-build && node var/test-build/commands/prepare-test-database.js && node var/test-build/main.js"
   },
   "dependencies": {
     "@nestjs/authentication": "^1.1.0",

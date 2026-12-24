@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { CONNEXION_OBLIGATOIRE } from "@/lib/acces";
 import { PAGES_OUVERTES, PAGE_MAINTENANCE, REESSAYER_DANS, maintenanceActive } from "@/lib/maintenance";
-import { NOM_COOKIE, espaceDuRole, lireSession, type Role } from "@/lib/session";
+import { fetchCurrentAccount, spacePaths, type Role } from "@/lib/session";
+import { SIGN_IN_REQUIRED } from "@/lib/sign-in-requirement";
 
 /**
- * Séparation stricte des espaces (vérification rapide, à partir du cookie de session) :
+ * Séparation stricte des espaces (session relue par l'API) :
  * - sans session, un espace renvoie vers sa page de connexion ;
  * - un compte n'entre que dans l'espace de son rôle (un agent n'entre pas dans
  *   l'espace administrateur, et inversement) ;
@@ -13,17 +13,14 @@ import { NOM_COOKIE, espaceDuRole, lireSession, type Role } from "@/lib/session"
  * L'API revérifie les droits à chaque requête (le proxy ne suffit pas à lui seul).
  */
 
-const espaces: { prefixe: string; role: Role; connexion: string }[] = [
-  { prefixe: "/espace-beneficiaire", role: "beneficiaire", connexion: "/connexion" },
-  { prefixe: "/espace-pro", role: "agent", connexion: "/connexion-pro" },
-  { prefixe: "/espace-admin", role: "admin", connexion: "/connexion-pro" },
-];
+const signInPaths: Record<Role, string> = { beneficiary: "/connexion", agent: "/connexion-pro", administrator: "/connexion-pro" };
+const spaces = Object.entries(spacePaths) as [Role, string][];
 
 /**
  * Page de maintenance avec le code 503 (indisponibilité temporaire) : un simple rewrite
  * garderait le code 200, et les moteurs de recherche prendraient cette page pour le site.
  */
-async function pageMaintenance(request: NextRequest) {
+async function createMaintenanceResponse(request: NextRequest) {
   const url = new URL(PAGE_MAINTENANCE, request.nextUrl.origin);
   try {
     const page = await fetch(url, { cache: "no-store" });
@@ -43,36 +40,33 @@ async function pageMaintenance(request: NextRequest) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const session = await lireSession(request.cookies.get(NOM_COOKIE)?.value);
+  const space = spaces.find(([, spacePath]) => pathname === spacePath || pathname.startsWith(`${spacePath}/`));
+  const isSignInPage = Object.values(signInPaths).includes(pathname);
+  const isMaintenance = maintenanceActive();
+  // Le compte n'est demandé à l'API que s'il change la réponse : les pages publiques ne l'attendent pas.
+  const account = space || isSignInPage || isMaintenance ? await fetchCurrentAccount(request) : null;
+  const role = account?.isSuccess ? account.data.role : null;
 
-  if (maintenanceActive()) {
-    if (session?.role !== "admin" && !PAGES_OUVERTES.includes(pathname)) {
-      return pageMaintenance(request);
-    }
+  if (isMaintenance) {
+    if (role !== "administrator" && !PAGES_OUVERTES.includes(pathname)) return createMaintenanceResponse(request);
   } else if (pathname === PAGE_MAINTENANCE && process.env.NODE_ENV === "production") {
     // Hors maintenance, la page n'a pas lieu d'être (en développement, elle reste visible pour la régler).
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  if (pathname === "/connexion" || pathname === "/connexion-pro") {
-    return session ? NextResponse.redirect(new URL(espaceDuRole[session.role], request.url)) : NextResponse.next();
-  }
+  if (isSignInPage && role) return NextResponse.redirect(new URL(spacePaths[role], request.url));
+  if (!space) return NextResponse.next();
 
-  const espace = espaces.find((espaceDeLaListe) => pathname === espaceDeLaListe.prefixe || pathname.startsWith(`${espaceDeLaListe.prefixe}/`));
-  if (!espace) return NextResponse.next();
-
-  if (!session) {
-    // Développement : connexion facultative (voir lib/acces.ts). Jamais en production.
-    if (!CONNEXION_OBLIGATOIRE) return NextResponse.next();
-    const connexion = new URL(espace.connexion, request.url);
-    connexion.searchParams.set("suite", pathname);
-    return NextResponse.redirect(connexion);
+  const [spaceRole] = space;
+  if (!role) {
+    // Développement : connexion facultative (voir lib/sign-in-requirement.ts). Jamais en production.
+    if (!SIGN_IN_REQUIRED) return NextResponse.next();
+    const signInUrl = new URL(signInPaths[spaceRole], request.url);
+    signInUrl.searchParams.set("suite", pathname);
+    return NextResponse.redirect(signInUrl);
   }
-  if (session.role !== espace.role) {
-    // Mauvais espace : retour dans le sien, sans révéler l'autre.
-    return NextResponse.redirect(new URL(espaceDuRole[session.role], request.url));
-  }
-  return NextResponse.next();
+  // Mauvais espace : retour dans le sien, sans révéler l'autre.
+  return role === spaceRole ? NextResponse.next() : NextResponse.redirect(new URL(spacePaths[role], request.url));
 }
 
 export const config = {

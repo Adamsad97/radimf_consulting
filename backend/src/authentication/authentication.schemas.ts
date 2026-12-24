@@ -15,10 +15,11 @@ export type Audience = 'beneficiary' | 'staff';
 export type AccountIdentifier = { audience: Audience; identifier: string };
 export type SignInBody = AccountIdentifier & { password: string };
 export type VerifyCodeBody = { challengeToken: string; code: string };
+export type ResendCodeBody = Pick<VerifyCodeBody, 'challengeToken'>;
 export type CheckLinkBody = { token: string; purpose: AccountLinkPurpose };
 export type SetPasswordBody = CheckLinkBody & { password: string };
 
-/** Mêmes règles que le front (lib/mot-de-passe.ts). */
+/** Mêmes règles que le front (lib/password-rules.ts). */
 const PASSWORD_RULES = [
   /.{8}/su,
   /\p{Lu}/u,
@@ -101,6 +102,10 @@ export const verifyCodeSchema = createInputSchema<VerifyCodeBody>((fields) => {
     throw new InvalidInputError('code must contain 6 digits');
   return { challengeToken: readText(fields, 'challengeToken'), code };
 });
+
+export const resendCodeSchema = createInputSchema<ResendCodeBody>((fields) => ({
+  challengeToken: readText(fields, 'challengeToken'),
+}));
 
 /** Compte visé par une tentative de connexion (limitation des essais), ou une chaîne vide. Appelé avant la validation. */
 export function readTargetedAccount(request: {

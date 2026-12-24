@@ -11,7 +11,7 @@ export default function EspaceProLayout({ children }: LayoutProps<"/espace-pro">
     <Espace
       surtitre="Espace agent"
       titre="Espace professionnel"
-      veilleInactivite
+      watchesInactivity
       menu={menuPro}
     >
       {children}

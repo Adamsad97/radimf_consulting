@@ -99,7 +99,7 @@
   }
 
   /* Petite fenêtre d'avertissement ancrée sous l'interrupteur (flèche vers lui) ; toute la largeur du bloc sur mobile */
-  .reglage-avec-avertissement {
+  .setting-with-warning {
     @apply relative;
   }
 

@@ -171,6 +171,23 @@ describe('Authentication', () => {
     await post('verify-code', { challengeToken, code }).expect(401);
   });
 
+  it('sends a new code without asking for the password again', async () => {
+    const { agent, code, challengeToken } = await requestCode();
+    mailbox.clear();
+    const { body } = await post('resend-code', { challengeToken }).expect(200);
+    expect(body).toMatchObject({ status: 'code-required' });
+    const newCode = mailbox
+      .assertSent({ to: agent.email! })
+      .text!.match(/\b\d{6}\b/)![0];
+
+    await post('verify-code', { challengeToken, code }).expect(401);
+    await post('resend-code', { challengeToken }).expect(401);
+    await post('verify-code', {
+      challengeToken: body.challengeToken,
+      code: newCode,
+    }).expect(200);
+  });
+
   it('refuses an expired code', async () => {
     const { agent, code, challengeToken } = await requestCode();
     await dataSource

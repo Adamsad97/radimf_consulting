@@ -11,7 +11,7 @@ export default function EspaceAdminLayout({ children }: LayoutProps<"/espace-adm
     <Espace
       surtitre="Administration"
       titre="Espace administrateur"
-      veilleInactivite
+      watchesInactivity
       menu={menuAdmin}
     >
       {children}

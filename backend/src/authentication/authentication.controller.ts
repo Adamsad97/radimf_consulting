@@ -1,17 +1,19 @@
 import { CurrentUser, Public, SignInService } from '@nestjs/authentication';
 import { Body, Controller, Get, HttpCode, Post, Put } from '@nestjs/common';
-import { minutes, Throttle } from '@nestjs/throttler';
+import { minutes, SkipThrottle, Throttle } from '@nestjs/throttler';
 import type { UserAccount } from '../user-accounts/user-account.entity.js';
 import {
   checkLinkSchema,
   forgotPasswordSchema,
   readTargetedAccount,
+  resendCodeSchema,
   setPasswordSchema,
   signInSchema,
   twoFactorSchema,
   verifyCodeSchema,
   type AccountIdentifier,
   type CheckLinkBody,
+  type ResendCodeBody,
   type SetPasswordBody,
   type SignInBody,
   type VerifyCodeBody,
@@ -58,6 +60,16 @@ export class AuthenticationController {
     };
   }
 
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: minutes(15) } })
+  @Post('resend-code')
+  @HttpCode(200)
+  resendCode(
+    @Body({ schema: resendCodeSchema }) { challengeToken }: ResendCodeBody,
+  ) {
+    return this.authenticationService.resendCode(challengeToken);
+  }
+
   /** Même réponse que le compte existe ou non. 3 demandes par compte en 15 minutes, quelle que soit l'adresse IP. */
   @Public()
   @Throttle({
@@ -95,6 +107,8 @@ export class AuthenticationController {
     await this.accountLinksService.setPassword(body);
   }
 
+  /** Lue par le site à chaque page : les personnes d'une même agence partagent une adresse IP. */
+  @SkipThrottle({ default: true })
   @Get('me')
   getCurrentAccount(@CurrentUser() account: UserAccount) {
     const { agentPermissions, twoFactorEnabled } = account;

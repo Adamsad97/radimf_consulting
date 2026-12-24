@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import FormMotDePasseOublie from "@/components/connexion/FormMotDePasseOublie";
+import ForgotPasswordForm from "@/components/authentication/ForgotPasswordForm";
 import Bandeau from "@/components/ui/Bandeau";
 import Message from "@/components/ui/Message";
 
@@ -10,19 +10,19 @@ export const metadata: Metadata = {
 };
 
 /** Demande d'un lien de réinitialisation (« ?pro=1 » : personnel, e-mail uniquement). */
-export default function MotDePasseOubliePage({ searchParams }: PageProps<"/mot-de-passe-oublie">) {
+export default function ForgotPasswordPage({ searchParams }: PageProps<"/mot-de-passe-oublie">) {
   return (
     <>
       <Bandeau surtitre="Votre compte RADIMF" titre="Mot de passe oublié">
         Recevez un lien pour choisir un nouveau mot de passe.
       </Bandeau>
       <div className="section">
-        <div className="wrap connexion">
+        <div className="wrap sign-in-page">
           <div className="card">
             <h2>Recevoir un lien</h2>
             <Suspense fallback={<Message type="info">Chargement…</Message>}>
               {searchParams.then(({ pro }) => (
-                <FormMotDePasseOublie personnel={pro === "1"} />
+                <ForgotPasswordForm audience={pro === "1" ? "staff" : "beneficiary"} />
               ))}
             </Suspense>
           </div>
