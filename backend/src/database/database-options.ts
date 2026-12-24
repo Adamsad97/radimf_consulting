@@ -1,0 +1,42 @@
+import type { DataSourceOptions } from 'typeorm';
+import { ActivityLogEntry } from '../activity-log/activity-log-entry.entity.js';
+import { AccountLink } from '../authentication/account-link.entity.js';
+import { SessionEntity } from '../authentication/session.entity.js';
+import { SignInChallenge } from '../authentication/sign-in-challenge.entity.js';
+import { CaseFileType } from '../case-file-types/case-file-type.entity.js';
+import { Closure } from '../closures/closure.entity.js';
+import type { Environment } from '../config/environment.js';
+import { MessageTemplate } from '../message-templates/message-template.entity.js';
+import { ServiceOffering } from '../service-offerings/service-offering.entity.js';
+import { Setting } from '../settings/setting.entity.js';
+import { UserAccount } from '../user-accounts/user-account.entity.js';
+
+/** Options communes à l'application et aux commandes de migration. */
+export const createDatabaseOptions = (
+  environment: Environment,
+): DataSourceOptions => ({
+  type: 'postgres',
+  host: environment.DATABASE_HOST,
+  port: environment.DATABASE_PORT,
+  database: environment.DATABASE_NAME,
+  username: environment.DATABASE_USER,
+  password: environment.DATABASE_PASSWORD,
+  entities: [
+    ActivityLogEntry,
+    CaseFileType,
+    Closure,
+    MessageTemplate,
+    ServiceOffering,
+    Setting,
+    AccountLink,
+    UserAccount,
+    SessionEntity,
+    SignInChallenge,
+  ],
+  migrations: [`${import.meta.dirname}/migrations/*.js`],
+  // Le schéma ne change que par migration : `synchronize` pourrait supprimer des données.
+  synchronize: false,
+  // UUID générés par PostgreSQL (gen_random_uuid), sans extension à installer.
+  uuidExtension: 'pgcrypto',
+  installExtensions: false,
+});
