@@ -5,6 +5,8 @@
  * TODO : l'API liste les sessions et les invalide (la personne déconnectée doit se reconnecter).
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 export type SessionActive = {
   id: string;
   compteId: string;
@@ -21,7 +23,7 @@ export type SessionActive = {
 const session = (id: string, compteId: string, appareil: string, navigateur: string, lieu: string, ouverteLe: string, derniereActivite: string,
   actuelle = false): SessionActive => ({ id, compteId, appareil, navigateur, lieu, ouverteLe, derniereActivite, actuelle });
 
-const sessionsInitiales: SessionActive[] = [
+const sessionsInitiales: SessionActive[] = enDatesDemo([
   session("s-1", "admin-1", "Ordinateur", "Chrome sur Windows", "Poitiers, France", "2026-12-02T08:05", "2026-12-02T10:40", true),
   session("s-2", "admin-1", "Téléphone", "Safari sur iPhone", "Poitiers, France", "2026-11-30T19:12", "2026-12-01T21:03"),
   session("s-3", "agent-1", "Ordinateur", "Firefox sur Windows", "Poitiers, France", "2026-12-02T08:30", "2026-12-02T10:38", true),
@@ -32,7 +34,7 @@ const sessionsInitiales: SessionActive[] = [
   session("s-8", "admin-2", "Ordinateur", "Firefox sur Ubuntu", "Poitiers, France", "2026-12-01T13:20", "2026-12-01T17:45"),
   session("s-9", "b-1", "Téléphone", "Chrome sur Android", "Poitiers, France", "2026-12-02T07:58", "2026-12-02T08:04", true),
   session("s-10", "b-1", "Ordinateur", "Edge sur Windows (médiathèque)", "Poitiers, France", "2026-11-27T15:30", "2026-11-27T16:10"),
-];
+], "2026-12-02");
 
 let sessions = sessionsInitiales;
 const abonnes = new Set<() => void>();

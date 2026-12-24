@@ -4,8 +4,9 @@
  */
 
 import type { Conversation } from "@/lib/messagerie";
+import { enDatesDemo } from "@/lib/dates-demo";
 
-const conversations: Conversation[] = [
+const conversations: Conversation[] = enDatesDemo([
   {
     id: "ca-1",
     sujet: "Renouvellement de titre de séjour",
@@ -45,7 +46,7 @@ const conversations: Conversation[] = [
         texte: "Bonjour, oui, les ateliers sont ouverts à tous, sur inscription. Nous vous tiendrons informée des prochaines dates." },
     ],
   },
-];
+]);
 
 export function conversationsAgent(): Conversation[] {
   // TODO : récupérer les conversations de l'agent connecté via l'API.

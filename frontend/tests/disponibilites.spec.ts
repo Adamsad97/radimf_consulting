@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { dateDemo } from "@/lib/dates-demo";
 
 /** Disponibilités de l'agent : 7 jours, motifs obligatoires, créneaux bloqués exclus des rendez-vous. */
 
@@ -20,7 +21,7 @@ test("le motif d'un créneau bloqué est obligatoire, « Autre » demande de le 
   await page.waitForLoadState("networkidle");
   const formulaire = page.locator("form", { hasText: "Bloquer ce créneau" });
   // Les libellés portent l'astérisque des champs obligatoires : on cible les champs par leur type.
-  await formulaire.locator('input[type="date"]').fill("2026-12-03");
+  await formulaire.locator('input[type="date"]').fill(dateDemo("2026-12-03"));
   await formulaire.locator('input[type="time"]').nth(0).fill("10:00");
   await formulaire.locator('input[type="time"]').nth(1).fill("11:00");
   await formulaire.getByRole("button", { name: "Bloquer ce créneau" }).click();
@@ -37,15 +38,19 @@ test("déplacer un rendez-vous ne propose ni créneau bloqué ni jour d'absence"
   await page.goto("/espace-pro/agendas?rdv=a8");
   const fenetre = page.getByRole("dialog");
   await fenetre.getByRole("button", { name: "Déplacer" }).click();
-  // Le calendrier s'ouvre sur le premier mois réservable : avancer jusqu'à décembre 2026.
-  const titre = fenetre.locator(".calendar-title");
-  for (let tentative = 0; tentative < 12 && !/décembre 2026/i.test((await titre.textContent()) ?? ""); tentative++) {
-    await fenetre.getByRole("button", { name: "Mois suivant" }).click();
-  }
-  await expect(fenetre.getByRole("button", { name: "mardi 22 décembre 2026" })).toBeDisabled(); // congés
-  await fenetre.getByRole("button", { name: "mardi 8 décembre 2026" }).click();
+  // Le calendrier s'ouvre sur le premier mois réservable : avancer jusqu'au mois du jour cherché.
+  const jourDuCalendrier = async (date: string) => {
+    const [, , mois, annee] = dateDemo(date).split(" ");
+    const titre = fenetre.locator(".calendar-title");
+    for (let tentative = 0; tentative < 12 && !(await titre.textContent())?.toLowerCase().includes(`${mois} ${annee}`); tentative++) {
+      await fenetre.getByRole("button", { name: "Mois suivant" }).click();
+    }
+    return fenetre.getByRole("button", { name: dateDemo(date), exact: true });
+  };
+  await (await jourDuCalendrier("mardi 8 décembre 2026")).click();
   await expect(fenetre.getByRole("button", { name: "14 h 00" })).toBeDisabled(); // réunion d'équipe
   await expect(fenetre.getByRole("button", { name: "9 h 00" })).toBeEnabled();
+  await expect(await jourDuCalendrier("mardi 22 décembre 2026")).toBeDisabled(); // congés
 });
 
 test("retirer un élément demande toujours une confirmation cochée (bouton Retirer commun)", async ({ page }) => {

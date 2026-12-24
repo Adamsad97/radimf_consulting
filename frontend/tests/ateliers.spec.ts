@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { dateDemo } from "@/lib/dates-demo";
 
 /** Ateliers : inscription, liste d'attente qui avance seule, présences, programmation et annulation. */
 
@@ -86,7 +87,7 @@ test("programmer une session (contrôles du formulaire), puis l'annuler", async 
   await fenetre.getByRole("button", { name: "Programmer la session" }).click();
   await expect(fenetre).toContainText("Donnez un titre à l'atelier.");
   await fenetre.getByLabel(/Titre de l'atelier/).fill("Préparer sa déclaration de revenus");
-  await fenetre.getByLabel(/^Date/).fill("2027-02-04");
+  await fenetre.getByLabel(/^Date/).fill(dateDemo("2027-02-04"));
   await fenetre.getByLabel(/^À/).fill("13:00");
   await fenetre.getByRole("button", { name: "Programmer la session" }).click();
   await expect(fenetre).toContainText("L'heure de fin doit être après l'heure de début.");
@@ -138,9 +139,9 @@ test("sur la page publique, on s'inscrit sans compte en donnant ses coordonnées
 test("sessions à venir : la plus proche d'abord, ordre inversable", async ({ page }) => {
   await page.goto("/espace-beneficiaire/ateliers");
   await page.waitForLoadState("networkidle");
-  await expect(page.locator(".atelier-titre").first()).toHaveText("Mes démarches en ligne"); // 10 décembre
+  await expect(page.locator(".atelier-titre").first()).toHaveText("Mes démarches en ligne");
   await page.getByRole("button", { name: /Ordre : du plus proche/ }).click();
-  await expect(page.locator(".atelier-titre").first()).toHaveText("Protéger ses informations personnelles"); // 14 janvier
+  await expect(page.locator(".atelier-titre").first()).toHaveText("Protéger ses informations personnelles");
 });
 
 test("l'agent animateur voit seulement ses ateliers et pointe les présences", async ({ page }) => {

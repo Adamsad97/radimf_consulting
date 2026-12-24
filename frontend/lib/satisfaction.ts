@@ -5,6 +5,8 @@
  * Données fictives, modifiables en mémoire, tant que le back-end n'est pas branché ; hooks : lib/satisfaction-memoire.ts.
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 export type TypeQuestion = "note" | "choix" | "oui-non" | "texte";
 export const libellesType: Record<TypeQuestion, string> = {
   note: "Note de 1 à 5 (étoiles)",
@@ -30,16 +32,16 @@ const questionsInitiales: Question[] = [
   { id: "commentaire", intitule: "Un commentaire ?", type: "texte", options: [], obligatoire: false },
 ];
 
-const questionnairesInitiaux: Questionnaire[] = [
+const questionnairesInitiaux: Questionnaire[] = enDatesDemo([
   { id: "q-1", objet: "rendez-vous", libelle: "Accompagnement administratif", date: "2026-11-23", agent: "Aïcha D.", beneficiaireId: "b-1" },
   { id: "q-2", objet: "atelier", libelle: "Préparer son rendez-vous à la préfecture", date: "2026-11-19", agent: "Karim M.", beneficiaireId: "b-1" },
   { id: "q-3", objet: "rendez-vous", libelle: "Orientation initiale", date: "2026-11-30", agent: "Fatou S.", jeton: "AVIS-DEMO" },
-];
+]);
 
 const reponse = (id: string, quand: string, objet: Objet, libelle: string, agent: string, note: number, aide: string, recommande?: string, commentaire?: string): Reponse =>
   ({ id, quand, objet, libelle, agent, valeurs: { note, aide, ...(recommande && { recommande }), ...(commentaire && { commentaire }) } });
 
-const reponsesInitiales: Reponse[] = [
+const reponsesInitiales: Reponse[] = enDatesDemo([
   reponse("r-1", "2026-12-01", "rendez-vous", "Accompagnement administratif", "Aïcha D.", 5, "Oui", "Oui", "Très claire, j'ai enfin compris le courrier de la CAF."),
   reponse("r-2", "2026-11-30", "rendez-vous", "Orientation initiale", "Fatou S.", 4, "Oui", "Oui"),
   reponse("r-3", "2026-11-29", "atelier", "Préparer son rendez-vous à la préfecture", "Karim M.", 5, "Oui", "Oui", "Atelier très utile, merci pour la liste des pièces."),
@@ -50,7 +52,7 @@ const reponsesInitiales: Reponse[] = [
   reponse("r-8", "2026-11-20", "rendez-vous", "Accompagnement administratif", "Aïcha D.", 1, "Non", "Non", "Je n'ai pas eu de réponse à ma question sur le titre de séjour."),
   reponse("r-9", "2026-11-18", "atelier", "Mes démarches en ligne", "Aïcha D.", 4, "Oui", "Oui"),
   reponse("r-10", "2026-11-12", "rendez-vous", "Orientation initiale", "Karim M.", 5, "Oui", undefined, "Rapide et efficace."),
-];
+]);
 
 let questions = questionsInitiales;
 let questionnaires = questionnairesInitiaux;

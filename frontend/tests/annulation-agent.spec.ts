@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { dateDemo } from "@/lib/dates-demo";
 
 /** Un agent annule un rendez-vous (quel que soit le délai) : motif obligatoire, « Autre » à préciser. */
 test("annuler un rendez-vous demande un motif, « Autre » se précise", async ({ page }) => {
@@ -30,7 +31,7 @@ test("la liste des motifs d'annulation se règle dans le paramétrage", async ({
 
 test("un rendez-vous déjà passé n'est plus « à venir » et ne se modifie plus", async ({ page }) => {
   await page.goto("/espace-beneficiaire/rendez-vous");
-  const passe = page.locator("li.rdv", { hasText: "25 novembre 2026" });
+  const passe = page.locator("li.rdv", { hasText: dateDemo("25 novembre 2026") });
   await expect(passe).toContainText("Passé");
   await expect(passe.getByRole("button")).toHaveCount(0);
 });

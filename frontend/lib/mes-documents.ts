@@ -3,6 +3,8 @@
  * Données fictives tant que le back-end n'est pas branché.
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 /** Document mis à disposition par RADIMF (téléchargeable). */
 export type DocumentRadimf = {
   id: string;
@@ -31,7 +33,7 @@ export const libellesEtatEnvoi: Record<Envoi["etat"], string> = {
   verifie: "Vérifié",
 };
 
-const documents: DocumentRadimf[] = [
+const documents: DocumentRadimf[] = enDatesDemo([
   {
     id: "doc-1",
     titre: "Compte rendu du premier rendez-vous",
@@ -48,9 +50,9 @@ const documents: DocumentRadimf[] = [
     taille: "1 Ko",
     url: "/documents-exemple/liste-pieces-titre-sejour.pdf",
   },
-];
+]);
 
-const envois: Envoi[] = [
+const envois: Envoi[] = enDatesDemo([
   {
     id: "env-2",
     nom: "justificatif-domicile.pdf",
@@ -65,7 +67,7 @@ const envois: Envoi[] = [
     dateHeure: "6 novembre 2026 à 14:32",
     etat: "verifie",
   },
-];
+]);
 
 export function documentsDisponibles(): DocumentRadimf[] {
   // TODO : récupérer les documents du bénéficiaire connecté via l'API.

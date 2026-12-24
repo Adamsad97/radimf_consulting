@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { versDateIso } from "./lib/dates";
 
 const enDeveloppement = process.env.NODE_ENV === "development";
 
@@ -34,6 +35,8 @@ const enTetesSecurite = [
 ];
 
 const nextConfig: NextConfig = {
+  // Jour de référence des données de démonstration (lib/dates-demo.ts), fixé au démarrage ou au build.
+  env: { JOUR_DEMO: versDateIso(new Date()) },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

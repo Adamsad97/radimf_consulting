@@ -43,7 +43,7 @@ export function minutesDe(heure: string): number {
   return Number(heures) * 60 + Number(minutes);
 }
 
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+export const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 /**
  * Date en toutes lettres → texte triable « AAAA-MM-JJTHH:MM » : « 20 novembre 2026 à 11:00 »,

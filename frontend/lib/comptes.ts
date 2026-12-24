@@ -12,6 +12,8 @@
  * Données fictives tant que le back-end n'est pas branché.
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 export type Role = "agent" | "admin";
 
 export const libellesRole: Record<Role, string> = {
@@ -104,7 +106,7 @@ export type Compte = {
   estMoi?: boolean;
 };
 
-const comptesInitiaux: Compte[] = [
+const comptesInitiaux: Compte[] = enDatesDemo([
   { id: "admin-1", identifiant: "60418257V", creeLe: "2 janvier 2026", prenom: "Vous", nom: "", email: "admin@radimf.exemple", telephone: "06 •• •• •• 01",
     role: "admin", permissions: permissionsParDefaut.admin, actif: true, beneficiaires: 0,
     derniereConnexion: "aujourd'hui", estMoi: true },
@@ -130,7 +132,7 @@ const comptesInitiaux: Compte[] = [
     role: "agent", permissions: permissionsParDefaut.agent, actif: true, beneficiaires: 0, derniereConnexion: "jamais" },
   { id: "admin-3", identifiant: "29470631V", creeLe: "14 octobre 2026", prenom: "Lucie", nom: "V.", email: "lucie.v@radimf.exemple", telephone: "06 •• •• •• 03",
     role: "admin", permissions: permissionsParDefaut.admin, actif: true, beneficiaires: 0, derniereConnexion: "18 novembre 2026" },
-];
+]);
 
 // État modifiable en mémoire (perdu au rechargement) tant que le back-end n'est pas branché ; hook : lib/comptes-memoire.ts.
 let comptes = comptesInitiaux;

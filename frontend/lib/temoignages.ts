@@ -5,6 +5,8 @@
  * Données fictives, modifiables en mémoire, tant que le back-end n'est pas branché ; hooks : lib/temoignages-memoire.ts.
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 type SourceTemoignage = "enquete" | "agence";
 export const libellesSource: Record<SourceTemoignage, string> = { enquete: "Proposé dans l'enquête de satisfaction", agence: "Reçu à l'agence" };
 
@@ -33,7 +35,7 @@ export const erreurPhoto = (fichier: File) =>
   !PHOTO_ACCEPT.split(",").includes(fichier.type) ? "La photo doit être au format JPG, PNG ou WebP."
     : fichier.size > 5 * 1024 * 1024 ? "La photo dépasse 5 Mo." : null;
 
-const temoignagesInitiaux: Temoignage[] = [
+const temoignagesInitiaux: Temoignage[] = enDatesDemo([
   {
     id: "t-1", quand: "2026-12-01", visible: false, source: "enquete", signature: "Mariam", contexte: "Accompagnement administratif",
     texte: "Merci beaucoup pour vottre aide, j'ai enfin compris le courier de la CAF et mon dossier est a jour.",
@@ -54,7 +56,7 @@ const temoignagesInitiaux: Temoignage[] = [
     texte: "Grâce à la médiation, le dialogue avec l'école de mon fils a repris dans le calme.",
     texteOrigine: "Grâce à la médiation, le dialogue avec l'école de mon fils a repris dans le calme.",
   },
-];
+]);
 
 let temoignages = temoignagesInitiaux;
 const abonnes = new Set<() => void>();

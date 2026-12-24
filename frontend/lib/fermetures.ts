@@ -5,14 +5,16 @@
  * Données fictives tant que le back-end n'est pas branché.
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 /** Dates AAAA-MM-JJ, bornes incluses. */
 export type Fermeture = { id: string; du: string; au: string; motif: string };
 
-const fermetures: Fermeture[] = [
+const fermetures: Fermeture[] = enDatesDemo([
   { id: "f-1", du: "2026-12-04", au: "2026-12-04", motif: "Formation de toute l'équipe" },
-  { id: "f-2", du: "2026-12-25", au: "2026-12-25", motif: "Noël" },
-  { id: "f-3", du: "2027-01-01", au: "2027-01-01", motif: "Jour de l'an" },
-];
+  { id: "f-2", du: "2026-12-25", au: "2026-12-25", motif: "Travaux dans les locaux" },
+  { id: "f-3", du: "2027-01-01", au: "2027-01-01", motif: "Séminaire d'équipe" },
+]);
 
 export function listeFermetures(): Fermeture[] {
   // TODO : récupérer les fermetures via l'API.

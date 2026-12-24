@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { dateDemo } from "@/lib/dates-demo";
 
 /** Annonces : chaque public voit les siennes ; l'administrateur les publie ; chacun peut les fermer. */
 
@@ -30,7 +31,7 @@ test("l'administrateur publie une annonce : texte obligatoire, aperçu, puis aff
 
   await fenetre.getByLabel(/Texte de l'annonce/).fill("Fermeture exceptionnelle de l'agence le 18 décembre.");
   await expect(fenetre.locator(".annonce-apercu")).toContainText("Fermeture exceptionnelle");
-  await fenetre.getByLabel(/^Au/).fill("2026-12-31");
+  await fenetre.getByLabel(/^Au/).fill(dateDemo("2026-12-31"));
   await fenetre.getByRole("button", { name: "Publier l'annonce" }).click();
   await expect(page.getByText("L'annonce est publiée : elle s'affichera aux dates choisies.")).toBeVisible();
   // Le bandeau du site l'affiche aussitôt (même visite).

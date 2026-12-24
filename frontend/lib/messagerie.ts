@@ -3,6 +3,8 @@
  * Données fictives tant que le back-end n'est pas branché.
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 type PieceJointe = {
   nom: string;
   url: string;
@@ -33,7 +35,7 @@ export type Conversation = {
   messages: MessageConversation[];
 };
 
-const conversations: Conversation[] = [
+const conversations: Conversation[] = enDatesDemo([
   {
     id: "conv-1",
     sujet: "Renouvellement de titre de séjour",
@@ -86,7 +88,7 @@ const conversations: Conversation[] = [
       },
     ],
   },
-];
+]);
 
 export function mesConversations(): Conversation[] {
   // TODO : récupérer les conversations du bénéficiaire connecté via l'API.

@@ -5,6 +5,7 @@
 
 import { lireDelais } from "@/lib/delais";
 import { depuisDateIso, minutesDe } from "@/lib/dates";
+import { enDatesDemo } from "@/lib/dates-demo";
 
 /** Un créneau disponible réservé est confirmé immédiatement (pas de validation par un agent). */
 type StatutRendezVous = "confirme" | "effectue" | "annule";
@@ -30,12 +31,12 @@ export const libellesStatut: Record<StatutRendezVous, string> = {
   annule: "Annulé",
 };
 
-export const mesRendezVousFictifs: RendezVousBeneficiaire[] = [
+export const mesRendezVousFictifs: RendezVousBeneficiaire[] = enDatesDemo([
   { id: "rdv-1", consultationId: "orientation", date: "2026-11-25", heure: "15 h 00", statut: "confirme" },
   { id: "rdv-2", consultationId: "accompagnement", date: "2026-12-03", heure: "10 h 00", statut: "confirme" },
   { id: "rdv-3", consultationId: "accompagnement", date: "2026-11-05", heure: "10 h 00", statut: "effectue" },
   { id: "rdv-4", consultationId: "orientation", date: "2026-10-28", heure: "9 h 00", statut: "annule" },
-];
+]);
 
 /** Date (jour) d'un rendez-vous, à minuit. */
 export function jourDe(rdv: RendezVousBeneficiaire): Date {

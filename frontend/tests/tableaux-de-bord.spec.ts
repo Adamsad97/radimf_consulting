@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { dateDemo } from "@/lib/dates-demo";
 
 /** Tableaux de bord : contenu utile (pas une copie du menu), activité paginée et filtrable. */
 
@@ -18,8 +19,8 @@ test("l'activité récente se parcourt 5 par 5 et se filtre par date", async ({ 
   await expect(bloc.getByRole("button", { name: "Page précédente" })).toBeDisabled();
   await bloc.getByRole("button", { name: "Page suivante" }).click();
   await expect(bloc).toContainText(/6–10 sur \d+/);
-  await bloc.getByLabel("Afficher le").fill("2026-11-10");
-  await expect(bloc).toContainText("Aucune action enregistrée le mardi 10 novembre 2026.");
+  await bloc.getByLabel("Afficher le").fill(dateDemo("2026-11-10"));
+  await expect(bloc).toContainText(dateDemo("Aucune action enregistrée le mardi 10 novembre 2026."));
   await bloc.getByRole("button", { name: "Toutes les dates" }).click();
   await expect(bloc).toContainText(/1–5 sur \d+/);
 });

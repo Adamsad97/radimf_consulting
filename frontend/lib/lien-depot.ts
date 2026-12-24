@@ -4,6 +4,8 @@
  * généré par un agent et vérifié par l'API.
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 export type StatutLien = "actif" | "expire" | "utilise" | "inconnu";
 
 export type LienDepot = {
@@ -18,7 +20,7 @@ export type LienDepot = {
   piecesDemandees?: string[];
 };
 
-const liensFictifs: Record<string, LienDepot> = {
+const liensFictifs: Record<string, LienDepot> = enDatesDemo({
   "DEMO-2026": {
     statut: "actif",
     dossier: "RAD-2026-0142",
@@ -32,7 +34,7 @@ const liensFictifs: Record<string, LienDepot> = {
   },
   EXPIRE: { statut: "expire" },
   UTILISE: { statut: "utilise" },
-};
+});
 
 export function trouverLienDepot(jeton: string): LienDepot {
   // TODO : vérifier le jeton auprès de l'API une fois le back-end disponible.

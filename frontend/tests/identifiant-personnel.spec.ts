@@ -51,7 +51,7 @@ test("comptes : recherche par nom ou identifiant, et tri du plus récent au plus
   await recherche.fill("");
 
   // Du plus récent (compte créé le plus récemment en tête) ; le bouton inverse l'ordre.
-  await expect(page.locator("li.compte .file-name").first()).toContainText("Inès L."); // créé le 28 novembre 2026
+  await expect(page.locator("li.compte .file-name").first()).toContainText("Inès L."); // le plus récent
   await page.getByRole("button", { name: /Inverser l'ordre/ }).click();
-  await expect(page.locator("li.compte .file-name").first()).toContainText("Vous"); // créé le 2 janvier 2026
+  await expect(page.locator("li.compte .file-name").first()).toContainText("Vous"); // le plus ancien
 });

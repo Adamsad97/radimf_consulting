@@ -4,6 +4,8 @@
  * TODO : l'API remplit ce suivi à partir des retours du service d'envoi (remise, rejet, boîte pleine…).
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 export type StatutEnvoi = "envoye" | "attente" | "echec" | "annule";
 export const libellesStatutEnvoi: Record<StatutEnvoi, string> = { envoye: "Envoyé", attente: "En attente", echec: "Échec", annule: "Annulé" };
 
@@ -29,7 +31,7 @@ const envoi = (id: string, quand: string, destinataire: string, adresse: string,
   statut: StatutEnvoi = "envoye", autres: Partial<Envoi> = {}): Envoi =>
   ({ id, quand, destinataire, adresse, type, objet, corps, statut, tentatives: 1, ...autres });
 
-const envoisInitiaux: Envoi[] = [
+const envoisInitiaux: Envoi[] = enDatesDemo([
   envoi("e-1", "2026-12-01T18:00", "Aminata K.", "a.k••••@exemple.fr", "Rappel la veille du rendez-vous", "Rappel : votre rendez-vous demain",
     "Bonjour Aminata, nous vous rappelons votre rendez-vous demain, mercredi 2 décembre à 10 h, à l'agence RADIMF.", "attente", { beneficiaireId: "b-1" }),
   envoi("e-2", "2026-12-01T18:00", "Ibrahim D.", "i.d••••@exemple.fr", "Rappel la veille du rendez-vous", "Rappel : votre rendez-vous demain",
@@ -57,7 +59,7 @@ const envoisInitiaux: Envoi[] = [
     "Bonjour, pour choisir un nouveau mot de passe, suivez ce lien (valable 1 heure)."),
   envoi("e-12", "2026-11-25T10:10", "Sofia N.", "s.n••••@exemple.fr", "Confirmation de rendez-vous", "Votre rendez-vous est confirmé",
     "Bonjour Sofia, votre rendez-vous (Accompagnement administratif) est confirmé le lundi 30 novembre à 15 h."),
-];
+], "2026-12-03");
 
 let envois = envoisInitiaux;
 const abonnes = new Set<() => void>();

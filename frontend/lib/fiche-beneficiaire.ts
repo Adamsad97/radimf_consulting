@@ -5,6 +5,7 @@
  */
 
 import { dossiersDeLAgent } from "@/lib/dossiers-agent";
+import { enDatesDemo } from "@/lib/dates-demo";
 
 export type DossierResume = {
   reference: string;
@@ -19,7 +20,7 @@ export type EvenementHistorique = {
 };
 
 
-const historiques: Record<string, EvenementHistorique[]> = {
+const historiques: Record<string, EvenementHistorique[]> = enDatesDemo({
   "b-1": [
     { date: "23 novembre 2026", libelle: "Rendez-vous effectué · Accompagnement administratif", agent: "Vous" },
     { date: "14 novembre 2026", libelle: "Document reçu : justificatif de domicile", agent: "—" },
@@ -27,7 +28,7 @@ const historiques: Record<string, EvenementHistorique[]> = {
     { date: "5 novembre 2026", libelle: "Premier rendez-vous · ouverture du dossier RAD-2026-0142", agent: "Vous" },
     { date: "2 septembre 2026", libelle: "Clôture du dossier RAD-2026-0087", agent: "Fatou S." },
   ],
-};
+});
 
 const resume = ({ reference, titre, statut }: DossierResume): DossierResume => ({ reference, titre, statut });
 

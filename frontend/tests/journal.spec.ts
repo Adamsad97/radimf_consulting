@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { dateDemo } from "@/lib/dates-demo";
 
 /** Journal : les actions des bénéficiaires ont leur propre onglet, jamais mélangées à celles du personnel. */
 test("le journal sépare l'activité du personnel et celle des bénéficiaires", async ({ page }) => {
@@ -49,7 +50,7 @@ test("le journal peut aussi se lire du plus ancien au plus récent", async ({ pa
   expect(horodatages.length).toBeGreaterThan(1);
   expect(horodatages).toEqual([...horodatages].sort());
   // La plus ancienne action du personnel ouvre la liste.
-  await expect(page.locator("time.journal-heure").first()).toHaveAttribute("datetime", "2026-10-28T15:30");
+  await expect(page.locator("time.journal-heure").first()).toHaveAttribute("datetime", dateDemo("2026-10-28T15:30"));
 });
 
 test("la recherche du journal surligne le terme, sans tenir compte des accents", async ({ page }) => {

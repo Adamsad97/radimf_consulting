@@ -5,6 +5,7 @@
  */
 
 import type { Role } from "@/lib/comptes";
+import { enDatesDemo } from "@/lib/dates-demo";
 
 export type TypeAction =
   | "connexion"
@@ -44,7 +45,7 @@ export type EntreeJournal = {
 const creerEntree = (id: number, quand: string, auteur: string, role: EntreeJournal["role"], type: TypeAction, action: string, objet?: string): EntreeJournal =>
   ({ id: `j${id}`, quand, auteur, role, type, action, objet });
 
-const entrees: EntreeJournal[] = [
+const entrees: EntreeJournal[] = enDatesDemo([
   // Actions des bénéficiaires dans leur espace (onglet « Bénéficiaires » du journal).
   creerEntree(33, "2026-11-30T19:12", "Aminata K.", "beneficiaire", "document", "Document envoyé en ligne", "RAD-2026-0142 · Trois photos d'identité"),
   creerEntree(34, "2026-11-30T19:05", "Aminata K.", "beneficiaire", "connexion", "Connexion réussie"),
@@ -84,7 +85,7 @@ const entrees: EntreeJournal[] = [
   creerEntree(26, "2026-11-12T14:40", "Vous", "admin", "compte", "Permissions modifiées : Gérer l'agenda des autres agents", "Fatou S."),
   creerEntree(27, "2026-11-05T10:00", "Fatou S.", "agent", "dossier", "Dossier ouvert : Titre de séjour", "RAD-2026-0142 · Aminata K."),
   creerEntree(28, "2026-10-28T15:30", "Vous", "admin", "parametrage", "Étapes modifiées : Titre de séjour (5 étapes)"),
-];
+]);
 
 /** Deux journaux séparés : les actions du personnel (et automatiques), et celles des bénéficiaires. */
 export type PublicJournal = "personnel" | "beneficiaires";

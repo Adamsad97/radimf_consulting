@@ -4,6 +4,8 @@
  * Données fictives, modifiables en mémoire, tant que le back-end n'est pas branché ; hook : lib/annonces-memoire.ts.
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 export type NiveauAnnonce = "info" | "important";
 /** À qui l'annonce s'adresse : tout le monde (site et espaces), les bénéficiaires ou le personnel. */
 export type PublicAnnonce = "tous" | "beneficiaires" | "personnel";
@@ -23,14 +25,14 @@ export type Annonce = {
 export const libellesNiveau: Record<NiveauAnnonce, string> = { info: "Information", important: "Important" };
 export const libellesPublic: Record<PublicAnnonce, string> = { tous: "Tout le monde", beneficiaires: "Bénéficiaires", personnel: "Personnel" };
 
-const annoncesInitiales: Annonce[] = [
-  { id: "an-1", texte: "L'agence sera fermée les après-midi du 24 et du 31 décembre.", niveau: "important", public: "tous", du: "2026-12-01", au: "2026-12-31" },
+const annoncesInitiales: Annonce[] = enDatesDemo([
+  { id: "an-1", texte: "L'agence sera fermée l'après-midi du jeudi 17 décembre.", niveau: "important", public: "tous", du: "2026-12-01", au: "2026-12-31" },
   { id: "an-2", texte: "Nouvel atelier « Mes démarches en ligne » le 10 décembre : les inscriptions sont ouvertes.", niveau: "info",
     public: "beneficiaires", du: "2026-11-25", au: "2026-12-10", lien: { href: "/ateliers", libelle: "Voir les ateliers" } },
   { id: "an-3", texte: "Réunion d'équipe mardi 8 décembre à 14 h : agendas bloqués de 14 h à 15 h.", niveau: "info", public: "personnel", du: "2026-12-01", au: "2026-12-08" },
-  { id: "an-4", texte: "Horaires d'hiver à partir du 4 janvier : ouverture à 9 h 30.", niveau: "info", public: "tous", du: "2026-12-20", au: "2027-01-10" },
+  { id: "an-4", texte: "Nouveaux horaires à partir du lundi 4 janvier : ouverture à 9 h 30.", niveau: "info", public: "tous", du: "2026-12-20", au: "2027-01-10" },
   { id: "an-5", texte: "Permanence exceptionnelle le samedi 14 novembre.", niveau: "info", public: "tous", du: "2026-11-02", au: "2026-11-14" },
-];
+]);
 
 let annonces = annoncesInitiales;
 const abonnes = new Set<() => void>();

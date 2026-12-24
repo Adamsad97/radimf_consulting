@@ -4,6 +4,7 @@
  */
 
 import { amplitudeOuverture, enMinutes, heureLisible, type JourTravail } from "@/lib/horaires";
+import { enDatesDemo } from "@/lib/dates-demo";
 
 // Types et outils d'heures communs aux horaires d'ouverture (lib/horaires.ts).
 export { enHeure, enMinutes, heureLisible, type JourTravail, type Plage } from "@/lib/horaires";
@@ -89,8 +90,8 @@ let semaine: JourTravail[] = JOURS_SEMAINE.map((jour) => {
   };
 });
 
-let listeBlocages: Blocage[] = [{ id: "blo-1", date: "2026-12-08", debut: "14:00", fin: "15:00", motif: "Réunion d'équipe" }];
-let listeAbsences: Absence[] = [{ id: "abs-1", du: "2026-12-21", au: "2027-01-01", motif: "conges" }];
+let listeBlocages: Blocage[] = enDatesDemo([{ id: "blo-1", date: "2026-12-08", debut: "14:00", fin: "15:00", motif: "Réunion d'équipe" }]);
+let listeAbsences: Absence[] = enDatesDemo([{ id: "abs-1", du: "2026-12-21", au: "2027-01-01", motif: "conges" }]);
 
 /*
  * Lecture et enregistrement des disponibilités de l'agent de démonstration.

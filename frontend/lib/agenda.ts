@@ -6,6 +6,7 @@
 import { semaineType } from "@/lib/disponibilites";
 import { NOMS_JOURS, agenceOuverteLe } from "@/lib/horaires";
 import { ajouterJours, depuisDateIso, minutesDe, versDateIso } from "@/lib/dates";
+import { enDatesDemo } from "@/lib/dates-demo";
 
 export type Agent = { id: string; nom: string };
 
@@ -45,7 +46,7 @@ export const libellesStatutAgent: Record<StatutRdvAgent, string> = {
   annule: "Annulé",
 };
 
-let rdvs: RdvAgent[] = [
+let rdvs: RdvAgent[] = enDatesDemo([
   { id: "a1", date: "2026-11-23", heure: "9 h 00", consultationId: "accompagnement", agentId: "moi", statut: "effectue",
     beneficiaire: { nom: "Aminata K.", telephone: "06 •• •• •• 14", email: "a.k••••@exemple.fr", aUnCompte: true }, beneficiaireId: "b-1", dossier: "RAD-2026-0142" },
   { id: "a2", date: "2026-11-24", heure: "14 h 00", consultationId: "orientation", agentId: "moi", statut: "confirme",
@@ -75,7 +76,7 @@ let rdvs: RdvAgent[] = [
     beneficiaire: { nom: "Samba N.", telephone: "06 •• •• •• 58", email: "s.n••••@exemple.fr", aUnCompte: true }, dossier: "RAD-2026-0160" },
   { id: "c1", date: "2026-11-25", heure: "10 h 00", consultationId: "accompagnement", agentId: "agent-3", statut: "confirme",
     beneficiaire: { nom: "Samba N.", telephone: "06 •• •• •• 58", email: "s.n••••@exemple.fr", aUnCompte: true }, dossier: "RAD-2026-0160" },
-];
+]);
 
 export function rdvsDeLAgent(): RdvAgent[] {
   // TODO : récupérer les rendez-vous via l'API (ceux de l'agent connecté ; tous pour l'administrateur).

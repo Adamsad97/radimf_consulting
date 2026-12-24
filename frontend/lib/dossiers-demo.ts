@@ -4,10 +4,11 @@
  */
 
 import type { DossierAgent, Partage } from "@/lib/dossiers-agent";
+import { enDatesDemo } from "@/lib/dates-demo";
 
 const PRIVE: Partage = { mode: "prive", agents: [], question: "" };
 
-export const dossiersDeDemonstration: DossierAgent[] = [
+export const dossiersDeDemonstration: DossierAgent[] = enDatesDemo([
   {
     reference: "RAD-2026-0142",
     agentId: "agent-1",
@@ -40,7 +41,7 @@ export const dossiersDeDemonstration: DossierAgent[] = [
     ],
     observations: [
       { id: "o1", date: "12 novembre 2026", auteur: "Fatou S.",
-        texte: "Titre de séjour actuel expire le 15 janvier : prioriser le dépôt avant mi-décembre." },
+        texte: "Titre de séjour actuel expire le 15 janvier : prioriser le dépôt avant le 15 décembre." },
     ],
     comptesRendus: [
       { id: "c1", date: "5 novembre 2026", titre: "Premier rendez-vous",
@@ -49,7 +50,7 @@ export const dossiersDeDemonstration: DossierAgent[] = [
     transmissions: [
       { id: "t0", date: "20 novembre 2026", expediteur: "Fatou S.", destinataire: "Aïcha D.",
         note: "Je passe à mi-temps : je vous confie Mme K. Liste des pièces remise ; il manque le titre de séjour et les photos. " +
-          "Urgence : titre actuel valable jusqu'au 15 janvier, viser un dépôt avant mi-décembre." },
+          "Urgence : titre actuel valable jusqu'au 15 janvier, viser un dépôt avant le 15 décembre." },
     ],
   },
   {
@@ -230,4 +231,4 @@ export const dossiersDeDemonstration: DossierAgent[] = [
     comptesRendus: [],
     transmissions: [],
   },
-];
+]);

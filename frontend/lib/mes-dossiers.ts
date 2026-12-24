@@ -3,6 +3,8 @@
  * Données fictives tant que le back-end n'est pas branché.
  */
 
+import { enDatesDemo } from "@/lib/dates-demo";
+
 export type EtatEtape = "faite" | "en-cours" | "a-venir";
 export type EtatDocument = "a-envoyer" | "recu" | "verifie";
 
@@ -31,7 +33,7 @@ export const libellesEtatDocument: Record<EtatDocument, string> = {
   verifie: "Vérifié",
 };
 
-const dossiers: Dossier[] = [
+const dossiers: Dossier[] = enDatesDemo([
   {
     id: "RAD-2026-0142",
     titre: "Renouvellement de titre de séjour",
@@ -97,7 +99,7 @@ const dossiers: Dossier[] = [
       },
     ],
   },
-];
+]);
 
 export function mesDossiers(): Dossier[] {
   // TODO : récupérer les dossiers du bénéficiaire connecté via l'API.

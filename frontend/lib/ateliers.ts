@@ -7,6 +7,7 @@
 
 import { depuisDateIso } from "@/lib/dates";
 import { majuscule, normaliser } from "@/lib/texte";
+import { enDatesDemo } from "@/lib/dates-demo";
 
 export type Presence = "present" | "absent";
 
@@ -54,7 +55,7 @@ const participantsFictifs = (noms: string[]): Participant[] =>
       besoin: index === 1 ? "Accès en fauteuil roulant" : undefined };
   });
 
-const sessionsInitiales: SessionAtelier[] = [
+const sessionsInitiales: SessionAtelier[] = enDatesDemo([
   { id: "at-1", titre: "Mes démarches en ligne", description: "Créer ses comptes (impots.gouv, Ameli, CAF), retrouver ses identifiants, déposer un document.",
     date: "2026-12-10", debut: "14:00", fin: "16:00", lieu: "Agence RADIMF, Poitiers", animateur: "Aïcha D.", places: 8,
     participants: participantsFictifs(["Ibrahim D.", "Fatoumata B.", "Karim N.", "Awa S.", "Omar T.", "Leïla C.", "Moussa A.", "Hawa K.", "Bakary M.", "Inès Y."]) },
@@ -71,7 +72,7 @@ const sessionsInitiales: SessionAtelier[] = [
     participants: participantsFictifs(["Abdoulaye C.", "Aïcha M.", "Mohamed K."]) },
   { id: "at-6", titre: "Budget et aides au logement", description: "Faire le point sur ses aides, simuler ses droits, préparer un dossier.",
     date: "2026-12-03", debut: "10:00", fin: "12:00", lieu: "Agence RADIMF, Poitiers", animateur: "Karim M.", places: 8, participants: [], annulee: true },
-];
+]);
 
 let sessions = sessionsInitiales;
 const abonnes = new Set<() => void>();
