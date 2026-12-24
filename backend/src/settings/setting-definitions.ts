@@ -1,16 +1,16 @@
+import { readWeekDays } from '../availability/read-week-days.js';
+import type { WeekDay } from '../availability/time-periods.js';
 import {
   normalizeEmail,
   normalizePhoneNumber,
 } from '../user-accounts/account-identifiers.js';
 import { InvalidInputError } from '../validation/create-input-schema.js';
 import {
-  readBoolean,
   readDistinctLabels,
   readInteger,
   readList,
   readOptionalText,
   readTrimmedText,
-  toInputFields,
   type InputFields,
 } from '../validation/readers.js';
 
@@ -22,10 +22,7 @@ type Agency = {
   phoneNumber: string;
   email: string;
 };
-/** Heures au format « HH:MM ». */
-type OpeningPeriod = { startTime: string; endTime: string };
-/** Un élément par jour, du lundi au dimanche. */
-type OpeningHours = { days: { isOpen: boolean; periods: OpeningPeriod[] }[] };
+type OpeningHours = { days: WeekDay[] };
 type TimeLimits = {
   bookingHorizonInMonths: number;
   appointmentChangeDeadlineInHours: number;
@@ -68,7 +65,6 @@ type SettingDefinition<Value> = {
 const DOCUMENT_FORMATS = ['pdf', 'jpg', 'png', 'heic', 'word'] as const;
 export type DocumentFormat = (typeof DOCUMENT_FORMATS)[number];
 
-const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MAXIMUM_RETENTION_IN_MONTHS = 240;
 const TIME_LIMIT_LABELS: Record<
   keyof TimeLimits,
@@ -80,39 +76,8 @@ const TIME_LIMIT_LABELS: Record<
   uploadLinkLifetimeInDays: ["validité du lien d'envoi", 'j'],
 };
 
-function readOpeningPeriod(value: unknown): OpeningPeriod {
-  const { startTime, endTime } = toInputFields(value);
-  if (
-    typeof startTime !== 'string' ||
-    typeof endTime !== 'string' ||
-    !TIME_PATTERN.test(startTime) ||
-    !TIME_PATTERN.test(endTime)
-  ) {
-    throw new InvalidInputError('startTime and endTime must be times (HH:MM)');
-  }
-  // Les heures « HH:MM » se comparent directement.
-  if (endTime <= startTime)
-    throw new InvalidInputError('A period must end after it starts');
-  return { startTime, endTime };
-}
-
 function readOpeningHours(fields: InputFields): OpeningHours {
-  const days = readList(fields, 'days', 7, 7).map((value) => {
-    const day = toInputFields(value);
-    if (!readBoolean(day, 'isOpen')) return { isOpen: false, periods: [] };
-    const periods = readList(day, 'periods', 1, 10)
-      .map(readOpeningPeriod)
-      .sort((first, second) => first.startTime.localeCompare(second.startTime));
-    if (
-      periods.some(
-        (period, index) =>
-          index > 0 && period.startTime < periods[index - 1].endTime,
-      )
-    ) {
-      throw new InvalidInputError('Periods of the same day must not overlap');
-    }
-    return { isOpen: true, periods };
-  });
+  const days = readWeekDays(fields);
   if (!days.some(({ isOpen }) => isOpen))
     throw new InvalidInputError('The agency must be open at least one day');
   return { days };

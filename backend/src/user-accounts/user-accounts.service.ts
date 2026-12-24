@@ -1,7 +1,13 @@
 import { randomInt } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Not, type FindOptionsWhere, type Repository } from 'typeorm';
+import {
+  IsNull,
+  Not,
+  type FindOptionsWhere,
+  type EntityManager,
+  type Repository,
+} from 'typeorm';
 import { findViolatedConstraint } from '../database/find-violated-constraint.js';
 import { normalizeEmail } from './account-identifiers.js';
 import {
@@ -44,6 +50,28 @@ export class UserAccountsService {
       id,
       status: UserAccountStatus.Active,
     });
+  }
+
+  findActiveAgents(
+    manager: EntityManager = this.userAccountRepository.manager,
+  ): Promise<UserAccount[]> {
+    return manager.find(UserAccount, {
+      where: { role: UserRole.Agent, status: UserAccountStatus.Active },
+      order: { firstName: 'ASC', lastName: 'ASC' },
+    });
+  }
+
+  /** Verrouillé en lecture : l'agent ne peut pas être suspendu avant la fin de l'opération. */
+  async lockActiveAgent(
+    id: string,
+    manager: EntityManager,
+  ): Promise<UserAccount> {
+    const agent = await manager.findOne(UserAccount, {
+      where: { id, role: UserRole.Agent, status: UserAccountStatus.Active },
+      lock: { mode: 'pessimistic_read' },
+    });
+    if (!agent) throw new ConflictException('The agent must be active');
+    return agent;
   }
 
   async recordSignIn(id: string): Promise<void> {

@@ -3,14 +3,12 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { MoreThanOrEqual, type DataSource } from 'typeorm';
 import { ActivityType } from '../activity-log/activity-log-entry.entity.js';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
+import { getParisToday } from '../date-time/paris-time.js';
 import { Closure } from './closure.entity.js';
 import { listFrenchPublicHolidays } from './french-public-holidays.js';
 
 export type NewClosure = Omit<Closure, 'id'>;
 
-const parisDateFormat = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Paris',
-});
 const describePeriod = ({ firstDay, lastDay }: NewClosure): string =>
   firstDay === lastDay ? firstDay : `${firstDay} – ${lastDay}`;
 
@@ -31,7 +29,7 @@ export class ClosuresService {
   findUpcomingDays(): Promise<Pick<Closure, 'firstDay' | 'lastDay'>[]> {
     return this.dataSource.getRepository(Closure).find({
       select: { firstDay: true, lastDay: true },
-      where: { lastDay: MoreThanOrEqual(parisDateFormat.format(new Date())) },
+      where: { lastDay: MoreThanOrEqual(getParisToday()) },
       order: { firstDay: 'ASC' },
     });
   }

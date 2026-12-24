@@ -8,7 +8,6 @@ import {
 } from '../validation/create-input-schema.js';
 import {
   readBoolean,
-  readList,
   readOptionalText,
   readPagination,
   readUuid,
@@ -17,7 +16,6 @@ import {
 } from '../validation/readers.js';
 
 const MINIMUM_SEARCH_LENGTH = 2;
-const MAXIMUM_REASSIGNED_BENEFICIARIES = 500;
 const SITUATIONS = [
   'with-account',
   'without-account',
@@ -38,7 +36,6 @@ export type NewBeneficiary = {
   referentAgentId: string | null;
   mustSendInvitation: boolean;
 };
-export type Reassignment = { beneficiaryIds: string[]; agentId: string };
 
 export const UNASSIGNED = 'unassigned';
 
@@ -103,21 +100,3 @@ export const revealBeneficiaryFieldSchema = createInputSchema<{
 }>((fields) => ({
   field: readChoice(fields, 'field', PRIVATE_FIELDS),
 }));
-
-export const reassignBeneficiariesSchema = createInputSchema<Reassignment>(
-  (fields) => ({
-    beneficiaryIds: [
-      ...new Set(
-        readList(
-          fields,
-          'beneficiaryIds',
-          1,
-          MAXIMUM_REASSIGNED_BENEFICIARIES,
-        ).map((beneficiaryId) =>
-          readUuid({ beneficiaryIds: beneficiaryId }, 'beneficiaryIds'),
-        ),
-      ),
-    ],
-    agentId: readUuid(fields, 'agentId'),
-  }),
-);

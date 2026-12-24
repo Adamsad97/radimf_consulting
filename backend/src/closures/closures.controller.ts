@@ -11,25 +11,18 @@ import {
 } from '@nestjs/common';
 import { AllowRoles } from '../authentication/allow-roles.decorator.js';
 import { UserRole } from '../user-accounts/user-account.entity.js';
+import { createInputSchema } from '../validation/create-input-schema.js';
 import {
-  createInputSchema,
-  InvalidInputError,
-} from '../validation/create-input-schema.js';
-import {
-  readDate,
+  readDayRange,
   readInteger,
   readTrimmedText,
 } from '../validation/readers.js';
 import { ClosuresService, type NewClosure } from './closures.service.js';
 
-/** Sans dernier jour, la fermeture dure un seul jour. */
-const newClosureSchema = createInputSchema<NewClosure>((fields) => {
-  const firstDay = readDate(fields, 'firstDay');
-  const lastDay = fields.lastDay ? readDate(fields, 'lastDay') : firstDay;
-  if (lastDay < firstDay)
-    throw new InvalidInputError('lastDay must not be before firstDay');
-  return { firstDay, lastDay, reason: readTrimmedText(fields, 'reason') };
-});
+const newClosureSchema = createInputSchema<NewClosure>((fields) => ({
+  ...readDayRange(fields),
+  reason: readTrimmedText(fields, 'reason'),
+}));
 const publicHolidaysSchema = createInputSchema<{ year: number }>((fields) => ({
   year: readInteger(fields, 'year', 2024, 2100),
 }));

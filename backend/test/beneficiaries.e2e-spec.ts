@@ -101,9 +101,10 @@ describe('Beneficiaries', () => {
       ({ id }: UserAccount) => id,
     );
   const reassign = (beneficiaryIds: string[], agentId: string) =>
-    send('post', '/beneficiaries/reassign', administrator, {
+    send('post', '/reassignments', administrator, {
       beneficiaryIds,
       agentId,
+      transfers: [],
     });
   const readToken = (email: string) =>
     new URL(
@@ -147,7 +148,7 @@ describe('Beneficiaries', () => {
     const id = await createBeneficiary(agent);
     const paths: [Method, string][] = [
       ['get', '/beneficiaries/counts-by-agent'],
-      ['post', '/beneficiaries/reassign'],
+      ['post', '/reassignments'],
       ['post', `/beneficiaries/${id}/reveal`],
     ];
     for (const [method, path] of paths)
@@ -462,7 +463,7 @@ describe('Beneficiaries', () => {
         `/staff-accounts/${blockedAgent.id}/${action}`,
         administrator,
         body,
-      ).expect(204);
+      ).expect(action === 'suspend' ? 200 : 204);
     await block('suspend', absentAgent, {
       substituteAccountId: firstSubstitute.id,
       reason: 'Congé',

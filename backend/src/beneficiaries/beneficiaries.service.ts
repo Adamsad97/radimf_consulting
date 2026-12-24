@@ -33,12 +33,12 @@ import {
   UserAccountStatus,
   UserRole,
 } from '../user-accounts/user-account.entity.js';
+import { UserAccountsService } from '../user-accounts/user-accounts.service.js';
 import {
   UNASSIGNED,
   type BeneficiarySearch,
   type NewBeneficiary,
   type PrivateField,
-  type Reassignment,
 } from './beneficiaries.schemas.js';
 
 const REVEAL_ACTIONS: Record<PrivateField, string> = {
@@ -65,6 +65,7 @@ export class BeneficiariesService {
     private readonly authenticationContext: AuthenticationContext,
     private readonly accountLinksService: AccountLinksService,
     private readonly activityLogService: ActivityLogService,
+    private readonly userAccountsService: UserAccountsService,
   ) {}
 
   /** Agent ou administrateur connecté. */
@@ -152,7 +153,9 @@ export class BeneficiariesService {
       author.role === UserRole.Agent ? author.id : referentAgentId;
     const beneficiary = await this.dataSource
       .transaction(async (manager) => {
-        const agent = agentId && (await this.findActiveAgent(agentId, manager));
+        const agent =
+          agentId &&
+          (await this.userAccountsService.lockActiveAgent(agentId, manager));
         const createdBeneficiary = await manager.save(
           manager.create(UserAccount, {
             ...details,
@@ -253,36 +256,37 @@ export class BeneficiariesService {
     return { value: beneficiary[field] };
   }
 
-  /** Confie des bénéficiaires à un agent actif : tous, ou aucun si l'un d'eux n'existe pas. */
-  async reassign({ beneficiaryIds, agentId }: Reassignment): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
-      const agent = await this.findActiveAgent(agentId, manager);
-      const beneficiaries = await this.createAccessibleQuery(manager)
-        .andWhere('beneficiary.id IN (:...beneficiaryIds)', { beneficiaryIds })
-        .orderBy('beneficiary.id')
-        .setLock('pessimistic_write', undefined, ['beneficiary'])
-        .getMany();
-      if (beneficiaries.length !== beneficiaryIds.length)
-        throw new NotFoundException('Unknown beneficiary');
-      await manager.update(
-        UserAccount,
-        { id: In(beneficiaryIds) },
-        { referentAgentId: agentId },
+  /** Confie des bénéficiaires à un agent actif, déjà verrouillé : tous, ou aucun si l'un d'eux n'existe pas. */
+  async reassign(
+    beneficiaryIds: string[],
+    agent: UserAccount,
+    manager: EntityManager,
+  ): Promise<void> {
+    const beneficiaries = await this.createAccessibleQuery(manager)
+      .andWhere('beneficiary.id IN (:...beneficiaryIds)', { beneficiaryIds })
+      .orderBy('beneficiary.id')
+      .setLock('pessimistic_write', undefined, ['beneficiary'])
+      .getMany();
+    if (beneficiaries.length !== beneficiaryIds.length)
+      throw new NotFoundException('Unknown beneficiary');
+    await manager.update(
+      UserAccount,
+      { id: In(beneficiaryIds) },
+      { referentAgentId: agent.id },
+    );
+    for (const beneficiary of beneficiaries.filter(
+      ({ referentAgentId }) => referentAgentId !== agent.id,
+    )) {
+      const { referentAgent } = beneficiary;
+      await this.activityLogService.record(
+        {
+          type: ActivityType.Assignment,
+          action: `Bénéficiaire confié à ${getFullName(agent)} (${referentAgent ? `auparavant : ${getFullName(referentAgent)}` : 'non affecté auparavant'})`,
+          subject: getFullName(beneficiary),
+        },
+        manager,
       );
-      for (const beneficiary of beneficiaries.filter(
-        ({ referentAgentId }) => referentAgentId !== agentId,
-      )) {
-        const { referentAgent } = beneficiary;
-        await this.activityLogService.record(
-          {
-            type: ActivityType.Assignment,
-            action: `Bénéficiaire confié à ${getFullName(agent)} (${referentAgent ? `auparavant : ${getFullName(referentAgent)}` : 'non affecté auparavant'})`,
-            subject: getFullName(beneficiary),
-          },
-          manager,
-        );
-      }
-    });
+    }
   }
 
   private async trySendInvitation(beneficiary: UserAccount): Promise<boolean> {
@@ -305,20 +309,6 @@ export class BeneficiariesService {
     });
   }
 
-  /** Verrouillé en lecture : l'agent ne peut pas être suspendu avant la fin de l'affectation. */
-  private async findActiveAgent(
-    id: string,
-    manager: EntityManager,
-  ): Promise<UserAccount> {
-    const agent = await manager.findOne(UserAccount, {
-      where: { id, role: UserRole.Agent, status: UserAccountStatus.Active },
-      lock: { mode: 'pessimistic_read' },
-    });
-    if (!agent)
-      throw new ConflictException('The referent must be an active agent');
-    return agent;
-  }
-
   private createAccessibleQuery(
     manager: EntityManager = this.dataSource.manager,
   ): SelectQueryBuilder<UserAccount> {
@@ -338,7 +328,7 @@ export class BeneficiariesService {
   }
 
   /** Dans une transaction, la fiche est verrouillée : deux personnes ne la modifient pas en même temps. */
-  private async findAccessible(
+  async findAccessible(
     id: string,
     transactionManager?: EntityManager,
   ): Promise<UserAccount> {

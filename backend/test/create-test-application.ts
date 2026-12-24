@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing';
 import { In, MoreThanOrEqual, type DataSource } from 'typeorm';
 import { ActivityLogEntry } from '../src/activity-log/activity-log-entry.entity.js';
 import { AppModule } from '../src/app.module.js';
+import { Appointment } from '../src/appointments/appointment.entity.js';
 import { SessionEntity } from '../src/authentication/session.entity.js';
 import { configureApplication } from '../src/configure-application.js';
 import {
@@ -44,6 +45,9 @@ export async function deleteTestAccounts(
       occurredAt: MoreThanOrEqual(testStart),
     },
   ]);
+  await dataSource
+    .getRepository(Appointment)
+    .delete([{ agentId: In(accountIds) }, { beneficiaryId: In(accountIds) }]);
   await dataSource
     .getRepository(SessionEntity)
     .delete({ userId: In(accountIds) });

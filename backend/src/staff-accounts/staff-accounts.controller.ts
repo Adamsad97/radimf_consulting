@@ -55,12 +55,12 @@ export class StaffAccountsController {
   }
 
   @Post(':accountId/suspend')
-  @HttpCode(204)
-  async suspend(
+  @HttpCode(200)
+  suspend(
     @Param('accountId', ParseUUIDPipe) accountId: string,
     @Body({ schema: suspendStaffAccountSchema }) suspension: Suspension,
-  ): Promise<void> {
-    await this.staffAccountsService.suspend(accountId, suspension);
+  ) {
+    return this.staffAccountsService.suspend(accountId, suspension);
   }
 
   @Post(':accountId/deactivate')

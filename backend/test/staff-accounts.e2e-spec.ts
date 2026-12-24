@@ -285,7 +285,10 @@ describe('Staff accounts, sessions and activity log', () => {
     await suspend('unknown').expect(400);
     await send('get', '/authentication/me', cookie).expect(200);
 
-    await suspend(agent.account.id).expect(204);
+    await suspend(agent.account.id).expect(200, {
+      transferredAppointmentCount: 0,
+      remainingAppointmentCount: 0,
+    });
     await send('get', '/authentication/me', cookie).expect(401);
     await signIn(account).expect(401);
     expect(

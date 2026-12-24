@@ -12,6 +12,7 @@ export type MessageTemplateKey =
   | 'appointment-confirmation'
   | 'appointment-reminder'
   | 'appointment-change'
+  | 'appointment-cancellation'
   | 'document-reminder'
   | 'document-refusal'
   | 'invitation'
@@ -52,12 +53,20 @@ export const MESSAGE_TEMPLATE_DEFINITIONS: Record<
     body: "Bonjour {prénom},\n\nNous vous rappelons votre rendez-vous « {prestation} » demain, {date} à {heure}.\n\nSi vous ne pouvez pas venir, prévenez-nous au {téléphone}.\n\nL'équipe {agence}",
   },
   'appointment-change': {
-    name: 'Rendez-vous modifié ou annulé',
-    trigger: 'Quand un rendez-vous est déplacé, réaffecté ou annulé.',
+    name: 'Rendez-vous modifié',
+    trigger: "Quand l'horaire d'un rendez-vous change.",
     variables: ['prénom', 'date', 'heure', 'prestation', 'agence', 'téléphone'],
     requiredVariables: ['date', 'heure'],
     subject: 'Votre rendez-vous a été modifié',
     body: "Bonjour {prénom},\n\nVotre rendez-vous « {prestation} » a été modifié. Nouveau créneau : {date} à {heure}.\n\nPour toute question : {téléphone}.\n\nL'équipe {agence}",
+  },
+  'appointment-cancellation': {
+    name: 'Rendez-vous annulé',
+    trigger: 'Quand un rendez-vous est annulé, en ligne ou par un agent.',
+    variables: ['prénom', 'date', 'heure', 'prestation', 'agence', 'téléphone'],
+    requiredVariables: ['date', 'heure'],
+    subject: 'Votre rendez-vous du {date} est annulé',
+    body: "Bonjour {prénom},\n\nVotre rendez-vous « {prestation} » du {date} à {heure} est annulé.\n\nPour en prendre un autre ou pour toute question : {téléphone}.\n\nL'équipe {agence}",
   },
   'document-reminder': {
     name: "Relance d'une pièce demandée",

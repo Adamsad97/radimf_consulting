@@ -15,13 +15,11 @@ import { UserRole } from '../user-accounts/user-account.entity.js';
 import {
   beneficiarySearchSchema,
   createBeneficiarySchema,
-  reassignBeneficiariesSchema,
   revealBeneficiaryFieldSchema,
   updateBeneficiarySchema,
   type BeneficiarySearch,
   type NewBeneficiary,
   type PrivateField,
-  type Reassignment,
 } from './beneficiaries.schemas.js';
 import { BeneficiariesService } from './beneficiaries.service.js';
 
@@ -53,15 +51,6 @@ export class BeneficiariesController {
     @Body({ schema: createBeneficiarySchema }) newBeneficiary: NewBeneficiary,
   ) {
     return this.beneficiariesService.create(newBeneficiary);
-  }
-
-  @AllowRoles(UserRole.Administrator)
-  @Post('reassign')
-  @HttpCode(204)
-  async reassign(
-    @Body({ schema: reassignBeneficiariesSchema }) reassignment: Reassignment,
-  ): Promise<void> {
-    await this.beneficiariesService.reassign(reassignment);
   }
 
   @Put(':beneficiaryId')

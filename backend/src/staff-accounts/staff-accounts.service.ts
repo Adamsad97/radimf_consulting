@@ -9,6 +9,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { In, IsNull, Not, type DataSource, type EntityManager } from 'typeorm';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import { ActivityType } from '../activity-log/activity-log-entry.entity.js';
+import {
+  AppointmentTransfersService,
+  type SuspensionTransfer,
+} from '../appointments/appointment-transfers.service.js';
 import { AccountLinksService } from '../authentication/account-links.service.js';
 import { createStaffCodeReminderEmail } from '../mail/account-emails.js';
 import {
@@ -77,6 +81,7 @@ export class StaffAccountsService {
     private readonly authenticationContext: AuthenticationContext,
     private readonly sessionService: SessionService,
     private readonly mailer: Mailer,
+    private readonly appointmentTransfersService: AppointmentTransfersService,
   ) {}
 
   /** Tout le personnel (quelques dizaines de comptes au plus), du plus récent au plus ancien. */
@@ -165,7 +170,11 @@ export class StaffAccountsService {
   async suspend(
     accountId: string,
     { substituteAccountId, reason }: Suspension,
-  ): Promise<void> {
+  ): Promise<SuspensionTransfer> {
+    let transfer: SuspensionTransfer = {
+      transferredAppointmentCount: 0,
+      remainingAppointmentCount: 0,
+    };
     await this.blockAccess(accountId, async (account, manager) => {
       const isSuspendable =
         account.status === UserAccountStatus.Active ||
@@ -178,7 +187,7 @@ export class StaffAccountsService {
           role: UserRole.Agent,
           status: UserAccountStatus.Active,
         },
-        lock: { mode: 'pessimistic_read' },
+        lock: { mode: 'pessimistic_write' },
       });
       if (!substitute || substitute.id === account.id)
         throw new ConflictException(
@@ -190,6 +199,11 @@ export class StaffAccountsService {
         { substituteAccountId: accountId },
         { substituteAccountId },
       );
+      transfer = await this.appointmentTransfersService.transferToSubstitute(
+        accountId,
+        substituteAccountId,
+        manager,
+      );
       return {
         changes: {
           status: UserAccountStatus.Suspended,
@@ -200,6 +214,7 @@ export class StaffAccountsService {
         action: `Compte suspendu (${reason}), suppléance : ${getFullName(substitute)}`,
       };
     });
+    return transfer;
   }
 
   /** Départ définitif. Ses bénéficiaires lui restent rattachés jusqu'à ce que l'administrateur les confie à d'autres agents. */
@@ -214,6 +229,10 @@ export class StaffAccountsService {
         UserAccount,
         { substituteAccountId: accountId },
         { substituteAccountId: null },
+      );
+      await this.appointmentTransfersService.forgetReplacement(
+        accountId,
+        manager,
       );
       const substitutesToChoose =
         replacedAgents.length > 0
@@ -250,6 +269,7 @@ export class StaffAccountsService {
           ...NO_SUSPENSION,
         },
       );
+      await this.appointmentTransfersService.returnToAgent(accountId, manager);
       await this.activityLogService.record(
         {
           type: ActivityType.Account,

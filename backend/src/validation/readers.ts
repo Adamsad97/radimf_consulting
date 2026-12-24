@@ -130,6 +130,27 @@ export function readDate(fields: InputFields, fieldName: string): string {
   return text;
 }
 
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function readTime(fields: InputFields, fieldName: string): string {
+  const value = fields[fieldName];
+  if (typeof value !== 'string' || !TIME_PATTERN.test(value))
+    throw new InvalidInputError(`${fieldName} must be a time (HH:MM)`);
+  return value;
+}
+
+/** Sans dernier jour, la période dure un seul jour. */
+export function readDayRange(fields: InputFields): {
+  firstDay: string;
+  lastDay: string;
+} {
+  const firstDay = readDate(fields, 'firstDay');
+  const lastDay = fields.lastDay ? readDate(fields, 'lastDay') : firstDay;
+  if (lastDay < firstDay)
+    throw new InvalidInputError('lastDay must not be before firstDay');
+  return { firstDay, lastDay };
+}
+
 /** Sans tenir compte des majuscules : « Document expiré » et « document expiré » sont identiques. */
 export function requireDistinct(labels: string[], fieldName: string): void {
   if (

@@ -1,5 +1,9 @@
 import type { DataSourceOptions } from 'typeorm';
 import { ActivityLogEntry } from '../activity-log/activity-log-entry.entity.js';
+import { Appointment } from '../appointments/appointment.entity.js';
+import { Absence } from '../availability/absence.entity.js';
+import { BlockedSlot } from '../availability/blocked-slot.entity.js';
+import { WorkWeek } from '../availability/work-week.entity.js';
 import { AccountLink } from '../authentication/account-link.entity.js';
 import { SessionEntity } from '../authentication/session.entity.js';
 import { SignInChallenge } from '../authentication/sign-in-challenge.entity.js';
@@ -22,7 +26,11 @@ export const createDatabaseOptions = (
   username: environment.DATABASE_USER,
   password: environment.DATABASE_PASSWORD,
   entities: [
+    Absence,
     ActivityLogEntry,
+    Appointment,
+    BlockedSlot,
+    WorkWeek,
     CaseFileType,
     Closure,
     MessageTemplate,
