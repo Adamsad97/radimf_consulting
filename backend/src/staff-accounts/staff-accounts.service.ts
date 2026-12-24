@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Mailer } from '@nestjs/mail';
+import { EmailsService, toEmailRecipient } from '../emails/emails.service.js';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { In, IsNull, Not, type DataSource, type EntityManager } from 'typeorm';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
@@ -82,7 +82,7 @@ export class StaffAccountsService {
     private readonly accountLinksService: AccountLinksService,
     private readonly authenticationContext: AuthenticationContext,
     private readonly sessionService: SessionService,
-    private readonly mailer: Mailer,
+    private readonly emailsService: EmailsService,
     private readonly notificationsService: NotificationsService,
     private readonly appointmentTransfersService: AppointmentTransfersService,
   ) {}
@@ -295,9 +295,11 @@ export class StaffAccountsService {
     const account = await this.findStaffAccount(accountId);
     if (account.status !== UserAccountStatus.Active)
       throw new ConflictException('Account is not active');
-    await this.mailer.send({
-      to: requireEmail(account),
+    await this.emailsService.send({
+      type: 'staff-code-reminder',
+      recipient: toEmailRecipient(account),
       ...createStaffCodeReminderEmail(account),
+      secrets: account.staffCode ? [account.staffCode] : [],
     });
     await this.activityLogService.record({
       type: ActivityType.Account,

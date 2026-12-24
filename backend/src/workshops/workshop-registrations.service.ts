@@ -232,7 +232,7 @@ export class WorkshopRegistrationsService {
 
   /** Dans l'espace de la personne si elle a un compte, et par e-mail à l'adresse donnée à l'inscription. */
   async inform(
-    { beneficiary, firstName, email }: WorkshopRegistration,
+    { beneficiary, firstName, lastName, email }: WorkshopRegistration,
     text: string,
   ): Promise<void> {
     const hasAccount = beneficiary?.status === UserAccountStatus.Active;
@@ -244,7 +244,7 @@ export class WorkshopRegistrationsService {
         path,
       });
     await this.notificationsService.emailInformation(
-      { firstName, email },
+      { accountId: beneficiary?.id, firstName, lastName, email },
       text,
       path,
     );

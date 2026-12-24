@@ -6,7 +6,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Mailer } from '@nestjs/mail';
+import {
+  EmailsService,
+  toEmailRecipient,
+  type EmailRecipient,
+} from '../emails/emails.service.js';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { IsNull, type DataSource } from 'typeorm';
 import { ActivityType } from '../activity-log/activity-log-entry.entity.js';
@@ -27,7 +31,6 @@ export type WrittenNotification = {
   text: string;
   isEmailed: boolean;
 };
-export type EmailRecipient = { firstName: string; email: string };
 type Information = { kind: NotificationKind; text: string; path: string };
 
 /** Notifications des espaces en ligne. À envoyer une fois l'action enregistrée : un échec est signalé, sans l'annuler. */
@@ -41,7 +44,7 @@ export class NotificationsService {
     private readonly authenticationContext: AuthenticationContext,
     private readonly beneficiariesService: BeneficiariesService,
     private readonly configService: ConfigService<Environment, true>,
-    private readonly mailer: Mailer,
+    private readonly emailsService: EmailsService,
     private readonly messageTemplatesService: MessageTemplatesService,
   ) {}
 
@@ -127,7 +130,7 @@ export class NotificationsService {
       if (hasAccount) await this.save(beneficiary.id, information);
       if (!isEmailed || !beneficiary.email) return;
       await this.sendEmail(
-        { firstName: beneficiary.firstName, email: beneficiary.email },
+        toEmailRecipient(beneficiary),
         information.text,
         hasAccount ? information.path : '/',
       );
@@ -156,19 +159,23 @@ export class NotificationsService {
   }
 
   private async sendEmail(
-    { firstName, email }: EmailRecipient,
+    recipient: EmailRecipient,
     text: string,
     path: string,
   ): Promise<void> {
     const message = await this.messageTemplatesService.render('information', {
-      prénom: firstName,
+      prénom: recipient.firstName,
       information: text,
       lien: new URL(
         path,
         this.configService.get('FRONTEND_URL', { infer: true }),
       ).href,
     });
-    await this.mailer.send({ to: email, ...message });
+    await this.emailsService.send({
+      type: 'information',
+      recipient,
+      ...message,
+    });
   }
 
   private async save(

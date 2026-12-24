@@ -106,7 +106,7 @@ export class MyCaseFilesService {
       order: { transferredAt: 'DESC' },
     });
     return caseFiles.map(
-      ({ id, reference, title, agent, openedAt, closedAt }) => {
+      ({ id, reference, title, agent, openedAt, closedAt, archivedAt }) => {
         const belongsToCaseFile = (content: { caseFileId: string }) =>
           content.caseFileId === id;
         const agentChange = transfers.find(belongsToCaseFile);
@@ -123,6 +123,7 @@ export class MyCaseFilesService {
             : null,
           openedAt,
           closedAt,
+          archivedAt,
           steps: describeSteps(steps.filter(belongsToCaseFile)),
           requestedDocuments: requests
             .filter(belongsToCaseFile)

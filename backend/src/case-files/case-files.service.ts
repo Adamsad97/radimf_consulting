@@ -678,6 +678,7 @@ export class CaseFilesService {
         agent,
         openedAt,
         closedAt,
+        archivedAt,
         sharingMode,
       } = caseFile;
       const currentStep = findCurrentStep(
@@ -691,6 +692,7 @@ export class CaseFilesService {
         agent: { ...describePerson(agent), status: agent.status },
         openedAt,
         closedAt,
+        archivedAt,
         sharingMode,
         access: this.accessService.getAccess(caseFile),
         currentStepTitle: currentStep?.title ?? null,

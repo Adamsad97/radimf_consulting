@@ -109,6 +109,10 @@ export class CaseFile {
   /** Dossier clôturé : il se consulte, mais ne se modifie plus. */
   @Column({ name: 'closed_at', type: 'timestamptz', nullable: true })
   closedAt: Date | null;
+
+  /** Durée de conservation écoulée : pièces, écrits et échanges supprimés, seul le suivi des étapes reste. */
+  @Column({ name: 'archived_at', type: 'timestamptz', nullable: true })
+  archivedAt: Date | null;
 }
 
 /** Dernier numéro attribué dans l'année : une référence ne sert jamais deux fois. */

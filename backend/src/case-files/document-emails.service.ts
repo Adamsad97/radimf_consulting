@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Mailer } from '@nestjs/mail';
+import { EmailsService, toEmailRecipient } from '../emails/emails.service.js';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 import type { Environment } from '../config/environment.js';
@@ -39,7 +39,7 @@ export class DocumentEmailsService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly configService: ConfigService<Environment, true>,
-    private readonly mailer: Mailer,
+    private readonly emailsService: EmailsService,
     private readonly messageTemplatesService: MessageTemplatesService,
     private readonly notificationsService: NotificationsService,
     private readonly uploadLinksService: UploadLinksService,
@@ -57,14 +57,14 @@ export class DocumentEmailsService {
     });
     if (!beneficiary.email) return;
     try {
-      const link =
-        beneficiary.status === UserAccountStatus.Active
-          ? new URL(
-              UPLOAD_PATH,
-              this.configService.get('FRONTEND_URL', { infer: true }),
-            ).href
-          : (await this.uploadLinksService.create(id, this.dataSource.manager))
-              .url;
+      const hasAccount = beneficiary.status === UserAccountStatus.Active;
+      const link = hasAccount
+        ? new URL(
+            UPLOAD_PATH,
+            this.configService.get('FRONTEND_URL', { infer: true }),
+          ).href
+        : (await this.uploadLinksService.create(id, this.dataSource.manager))
+            .url;
       const email = await this.messageTemplatesService.render(
         message.template,
         {
@@ -76,7 +76,13 @@ export class DocumentEmailsService {
           }),
         },
       );
-      await this.mailer.send({ to: beneficiary.email, ...email });
+      await this.emailsService.send({
+        type: message.template,
+        recipient: toEmailRecipient(beneficiary),
+        ...email,
+        // Sans compte, le lien d'envoi est personnel.
+        secrets: hasAccount ? [] : [link],
+      });
     } catch (error) {
       this.logger.error(`Email about case file ${reference} not sent`, error);
     }

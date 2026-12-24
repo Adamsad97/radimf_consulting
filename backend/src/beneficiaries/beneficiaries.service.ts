@@ -26,7 +26,6 @@ import {
   maskEmail,
   maskPhoneNumber,
 } from '../user-accounts/account-identifiers.js';
-import type { BeneficiaryDetails } from '../user-accounts/read-contact-details.js';
 import {
   getFullName,
   UserAccount,
@@ -118,11 +117,16 @@ export class BeneficiariesService {
     return { beneficiaries: await this.toResponses(beneficiaries), totalCount };
   }
 
+  /** Une fiche anonymisée reste consultable, mais n'est plus ni listée ni modifiable. */
   async findOne(id: string) {
-    const [beneficiary] = await this.toResponses([
-      await this.findAccessible(id),
-    ]);
-    return beneficiary;
+    const beneficiary = await this.createAccessibleQuery(
+      this.dataSource.manager,
+      { isAnonymizedIncluded: true },
+    )
+      .andWhere('beneficiary.id = :id', { id })
+      .getOne();
+    if (!beneficiary) throw new NotFoundException();
+    return (await this.toResponses([beneficiary]))[0];
   }
 
   /** Nombre de bénéficiaires par agent ; `agentId` est nul pour les non affectés. */
@@ -135,6 +139,7 @@ export class BeneficiariesService {
       .select('beneficiary.referentAgentId', 'agentId')
       .addSelect('COUNT(*)::int', 'beneficiaryCount')
       .where('beneficiary.role = :role', { role: UserRole.Beneficiary })
+      .andWhere('beneficiary.anonymizedAt IS NULL')
       .groupBy('beneficiary.referentAgentId')
       .getRawMany();
   }
@@ -185,7 +190,10 @@ export class BeneficiariesService {
   /** Si l'adresse change pendant une invitation, une nouvelle part à la bonne adresse ; `isInvitationSent` est alors renseigné. */
   async update(
     id: string,
-    details: BeneficiaryDetails,
+    details: Pick<
+      UserAccount,
+      'firstName' | 'lastName' | 'email' | 'phoneNumber'
+    >,
   ): Promise<{ isInvitationSent: boolean | null }> {
     const { beneficiary, mustInviteAgain } = await this.dataSource
       .transaction(async (manager) => {
@@ -313,6 +321,7 @@ export class BeneficiariesService {
 
   private createAccessibleQuery(
     manager: EntityManager = this.dataSource.manager,
+    { isAnonymizedIncluded = false } = {},
   ): SelectQueryBuilder<UserAccount> {
     const { id, role } = this.viewer;
     const query = manager
@@ -321,6 +330,8 @@ export class BeneficiariesService {
       .where('beneficiary.role = :beneficiaryRole', {
         beneficiaryRole: UserRole.Beneficiary,
       });
+    if (!isAnonymizedIncluded)
+      query.andWhere('beneficiary.anonymizedAt IS NULL');
     if (role !== UserRole.Administrator)
       query.andWhere(
         '(beneficiary.referentAgentId = :viewerId OR referentAgent.substituteAccountId = :viewerId)',
@@ -372,6 +383,7 @@ export class BeneficiariesService {
         phoneNumber,
         status,
         referentAgent,
+        anonymizedAt,
         createdAt,
       }) => ({
         id,
@@ -391,6 +403,7 @@ export class BeneficiariesService {
           lastName: referentAgent.lastName,
           status: referentAgent.status,
         },
+        anonymizedAt,
         createdAt,
       }),
     );

@@ -1,6 +1,6 @@
 import { PasswordHasher, SignInService } from '@nestjs/authentication';
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
-import { Mailer } from '@nestjs/mail';
+import { EmailsService, toEmailRecipient } from '../emails/emails.service.js';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
 import { ActivityType } from '../activity-log/activity-log-entry.entity.js';
 import { createSignInCodeEmail } from '../mail/account-emails.js';
@@ -37,7 +37,7 @@ export class AuthenticationService {
     private readonly signInChallengesService: SignInChallengesService,
     private readonly passwordHasher: PasswordHasher,
     private readonly signInService: SignInService,
-    private readonly mailer: Mailer,
+    private readonly emailsService: EmailsService,
     private readonly accountLinksService: AccountLinksService,
     private readonly activityLogService: ActivityLogService,
   ) {}
@@ -60,15 +60,16 @@ export class AuthenticationService {
     const { token, code } = await this.signInChallengesService.createChallenge(
       account.id,
     );
-    const email = requireEmail(account);
-    await this.mailer.send({
-      to: email,
+    await this.emailsService.send({
+      type: 'sign-in-code',
+      recipient: toEmailRecipient(account),
       ...createSignInCodeEmail(account, code, CODE_LIFETIME_IN_MINUTES),
+      secrets: [code],
     });
     return {
       status: 'code-required',
       challengeToken: token,
-      maskedEmail: maskEmail(email),
+      maskedEmail: maskEmail(requireEmail(account)),
     };
   }
 

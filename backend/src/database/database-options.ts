@@ -36,6 +36,7 @@ import {
   WorkshopRegistration,
   WorkshopSession,
 } from '../workshops/workshop.entity.js';
+import { SentEmail } from '../emails/sent-email.entity.js';
 import type { Environment } from '../config/environment.js';
 import { MessageTemplate } from '../message-templates/message-template.entity.js';
 import { ServiceOffering } from '../service-offerings/service-offering.entity.js';
@@ -78,6 +79,7 @@ export const createDatabaseOptions = (
     SurveyResponse,
     Testimonial,
     Announcement,
+    SentEmail,
     MessageTemplate,
     ServiceOffering,
     Setting,

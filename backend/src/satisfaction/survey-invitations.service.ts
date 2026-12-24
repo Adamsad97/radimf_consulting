@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Mailer } from '@nestjs/mail';
+import { EmailsService } from '../emails/emails.service.js';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { Between, IsNull, LessThan, type DataSource } from 'typeorm';
 import { ActivityType } from '../activity-log/activity-log-entry.entity.js';
@@ -38,6 +38,7 @@ import { SurveyInvitation, SurveySubject } from './survey.entity.js';
 
 type SurveyRecipient = {
   firstName: string;
+  lastName: string;
   email: string | null;
   beneficiary: UserAccount | null;
 };
@@ -61,7 +62,7 @@ export class SurveyInvitationsService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly activityLogService: ActivityLogService,
     private readonly configService: ConfigService<Environment, true>,
-    private readonly mailer: Mailer,
+    private readonly emailsService: EmailsService,
     private readonly messageTemplatesService: MessageTemplatesService,
     private readonly notificationsService: NotificationsService,
     private readonly settingsService: SettingsService,
@@ -153,6 +154,7 @@ export class SurveyInvitationsService {
     await this.invite(
       {
         firstName: beneficiary.firstName,
+        lastName: beneficiary.lastName,
         email: beneficiary.email,
         beneficiary,
       },
@@ -181,6 +183,7 @@ export class SurveyInvitationsService {
       await this.invite(
         {
           firstName: beneficiary.firstName,
+          lastName: beneficiary.lastName,
           email: beneficiary.email,
           beneficiary,
         },
@@ -196,6 +199,7 @@ export class SurveyInvitationsService {
   private async sendAfterWorkshop({
     id,
     firstName,
+    lastName,
     email,
     beneficiary,
     session,
@@ -205,7 +209,7 @@ export class SurveyInvitationsService {
       .update({ id, isSurveyPending: true }, { isSurveyPending: false });
     if (!affected) return false;
     await this.invite(
-      { firstName, email, beneficiary },
+      { firstName, lastName, email, beneficiary },
       {
         subject: SurveySubject.Workshop,
         label: session.title,
@@ -225,7 +229,7 @@ export class SurveyInvitationsService {
 
   /** Lien personnel par e-mail, et questionnaire proposé dans l'espace. Sans e-mail ni compte, il ne peut pas être envoyé. */
   private async invite(
-    { firstName, email, beneficiary }: SurveyRecipient,
+    { firstName, lastName, email, beneficiary }: SurveyRecipient,
     context: SurveyContext,
   ): Promise<void> {
     const hasAccount = beneficiary?.status === UserAccountStatus.Active;
@@ -244,18 +248,24 @@ export class SurveyInvitationsService {
         path: '/espace-beneficiaire/avis',
       });
     if (!email) return;
+    const link = new URL(
+      `/avis/${token}`,
+      this.configService.get('FRONTEND_URL', { infer: true }),
+    ).href;
     try {
       const message = await this.messageTemplatesService.render(
         'satisfaction-survey',
         {
           prénom: firstName,
-          lien: new URL(
-            `/avis/${token}`,
-            this.configService.get('FRONTEND_URL', { infer: true }),
-          ).href,
+          lien: link,
         },
       );
-      await this.mailer.send({ to: email, ...message });
+      await this.emailsService.send({
+        type: 'satisfaction-survey',
+        recipient: { accountId: beneficiary?.id, firstName, lastName, email },
+        ...message,
+        secrets: [link],
+      });
     } catch (error) {
       this.logger.error('Satisfaction survey not sent', error);
     }

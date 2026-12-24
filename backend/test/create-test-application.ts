@@ -2,13 +2,14 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import { In, MoreThanOrEqual, type DataSource } from 'typeorm';
+import { In, Like, MoreThanOrEqual, type DataSource } from 'typeorm';
 import { ActivityLogEntry } from '../src/activity-log/activity-log-entry.entity.js';
 import { AppModule } from '../src/app.module.js';
 import { Appointment } from '../src/appointments/appointment.entity.js';
 import { CaseFile } from '../src/case-files/case-file.entity.js';
 import { SessionEntity } from '../src/authentication/session.entity.js';
 import { Conversation } from '../src/conversations/conversation.entity.js';
+import { SentEmail } from '../src/emails/sent-email.entity.js';
 import { WorkshopSession } from '../src/workshops/workshop.entity.js';
 import { configureApplication } from '../src/configure-application.js';
 import {
@@ -48,6 +49,11 @@ export async function deleteTestAccounts(
       occurredAt: MoreThanOrEqual(testStart),
     },
   ]);
+  // Les visiteurs sans fiche ont aussi une adresse de test.
+  await dataSource.getRepository(SentEmail).delete({
+    recipientAddress: Like('%@example.org'),
+    lastAttemptAt: MoreThanOrEqual(testStart),
+  });
   await dataSource
     .getRepository(Conversation)
     .delete({ beneficiaryId: In(accountIds) });

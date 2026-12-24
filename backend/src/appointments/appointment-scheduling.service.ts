@@ -4,7 +4,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { Mailer } from '@nestjs/mail';
+import { EmailsService, toEmailRecipient } from '../emails/emails.service.js';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { IsNull, type DataSource, type EntityManager } from 'typeorm';
 import { ActivityLogService } from '../activity-log/activity-log.service.js';
@@ -88,7 +88,7 @@ export class AppointmentSchedulingService {
     private readonly availabilityService: AvailabilityService,
     private readonly activityLogService: ActivityLogService,
     private readonly messageTemplatesService: MessageTemplatesService,
-    private readonly mailer: Mailer,
+    private readonly emailsService: EmailsService,
     private readonly notificationsService: NotificationsService,
   ) {}
 
@@ -309,7 +309,11 @@ export class AppointmentSchedulingService {
         heure: formatTime(startTime),
         prestation: serviceOffering.title,
       });
-      await this.mailer.send({ to: beneficiary.email, ...email });
+      await this.emailsService.send({
+        type: template,
+        recipient: toEmailRecipient(beneficiary),
+        ...email,
+      });
     } catch (error) {
       this.logger.error(
         `Email about appointment ${appointmentId} not sent`,

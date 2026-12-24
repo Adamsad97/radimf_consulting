@@ -5,7 +5,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Mailer } from '@nestjs/mail';
+import { EmailsService, toEmailRecipient } from '../emails/emails.service.js';
 import { InjectDataSource } from '@nestjs/typeorm';
 import {
   IsNull,
@@ -50,7 +50,7 @@ export class UploadLinksService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly accessService: CaseFileAccessService,
     private readonly configService: ConfigService<Environment, true>,
-    private readonly mailer: Mailer,
+    private readonly emailsService: EmailsService,
     private readonly settingsService: SettingsService,
   ) {}
 
@@ -160,9 +160,11 @@ export class UploadLinksService {
     const { beneficiary } = caseFile;
     if (!beneficiary.email)
       throw new ConflictException('This person has no email address');
-    await this.mailer.send({
-      to: beneficiary.email,
+    await this.emailsService.send({
+      type: 'upload-code',
+      recipient: toEmailRecipient(beneficiary),
       ...createUploadCodeEmail(beneficiary, code, CODE_LIFETIME_IN_MINUTES),
+      secrets: [code],
     });
   }
 

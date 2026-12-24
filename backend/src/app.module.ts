@@ -27,6 +27,10 @@ import { AnnouncementsModule } from './announcements/announcements.module.js';
 import { SatisfactionModule } from './satisfaction/satisfaction.module.js';
 import { TestimonialsModule } from './testimonials/testimonials.module.js';
 import { WorkshopsModule } from './workshops/workshops.module.js';
+import { DataRetentionModule } from './data-retention/data-retention.module.js';
+import { EmailsModule } from './emails/emails.module.js';
+import { SentEmailsModule } from './emails/sent-emails.module.js';
+import { StatisticsModule } from './statistics/statistics.module.js';
 import { HealthModule } from './health/health.module.js';
 import { ActivityLogModule } from './activity-log/activity-log.module.js';
 import { InvitationsModule } from './invitations/invitations.module.js';
@@ -88,6 +92,10 @@ import { StaffAccountsModule } from './staff-accounts/staff-accounts.module.js';
     SatisfactionModule,
     TestimonialsModule,
     AnnouncementsModule,
+    EmailsModule,
+    SentEmailsModule,
+    DataRetentionModule,
+    StatisticsModule,
     MessageTemplatesModule,
     HealthModule,
   ],

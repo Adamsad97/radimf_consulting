@@ -5,7 +5,7 @@ import {
 } from '@nestjs/authentication';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Mailer } from '@nestjs/mail';
+import { EmailsService, toEmailRecipient } from '../emails/emails.service.js';
 import { InjectDataSource } from '@nestjs/typeorm';
 import {
   LessThan,
@@ -21,7 +21,6 @@ import type { MessageTemplateKey } from '../message-templates/message-template-d
 import { MessageTemplatesService } from '../message-templates/message-templates.service.js';
 import {
   isStaff,
-  requireEmail,
   UserAccount,
   UserAccountStatus,
 } from '../user-accounts/user-account.entity.js';
@@ -64,7 +63,7 @@ export class AccountLinksService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly configService: ConfigService<Environment, true>,
-    private readonly mailer: Mailer,
+    private readonly emailsService: EmailsService,
     private readonly passwordHasher: PasswordHasher,
     private readonly sessionService: SessionService,
     private readonly signInService: SignInService,
@@ -106,7 +105,15 @@ export class AccountLinksService {
           prénom: account.firstName,
           lien: url.href,
         });
-    await this.mailer.send({ to: requireEmail(account), ...email });
+    await this.emailsService.send({
+      type: isStaffInvitation ? 'staff-invitation' : messageTemplate,
+      recipient: toEmailRecipient(account),
+      ...email,
+      secrets: [
+        url.href,
+        ...(isStaffInvitation && account.staffCode ? [account.staffCode] : []),
+      ],
+    });
   }
 
   /** Pour un compte déjà enregistré : si l'e-mail ne part pas, l'invitation pourra être renvoyée. */

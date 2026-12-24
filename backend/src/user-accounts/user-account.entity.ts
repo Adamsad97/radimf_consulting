@@ -158,6 +158,10 @@ export class UserAccount {
   @Column({ name: 'last_signed_in_at', type: 'timestamptz', nullable: true })
   lastSignedInAt: Date | null;
 
+  /** Nom et coordonnées effacés : la fiche ne sert plus qu'aux statistiques. */
+  @Column({ name: 'anonymized_at', type: 'timestamptz', nullable: true })
+  anonymizedAt: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 
