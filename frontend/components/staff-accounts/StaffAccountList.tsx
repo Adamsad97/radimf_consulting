@@ -13,7 +13,8 @@ import { useActionFeedback } from "@/components/ui/useActionFeedback";
 import { useConfirmation } from "@/components/ui/useConfirmation";
 import { useListe } from "@/components/ui/useListe";
 import Vide from "@/components/ui/Vide";
-import { accountTabs, getAccountTab, getFullName, type AccountTab, type EditedStaffAccount, type StaffAccount, type StaffAccountValues } from "@/lib/staff-accounts";
+import { getFullName } from "@/lib/person";
+import { accountTabs, getAccountTab, type AccountTab, type EditedStaffAccount, type StaffAccount, type StaffAccountValues } from "@/lib/staff-accounts";
 
 const ACCOUNTS_PER_PAGE = 5;
 const SEARCH_DELAY_IN_MILLISECONDS = 300;
@@ -32,6 +33,8 @@ export default function StaffAccountList({ accounts, currentAccountId, beneficia
   const [search, setSearch] = useState("");
   const [foundAccountIds, setFoundAccountIds] = useState<string[] | null>(null);
   const [editedAccount, setEditedAccount] = useState<EditedStaffAccount | "new" | null>(null);
+  // Change à chaque enregistrement : une donnée affichée avec l'œil est de nouveau masquée, et non périmée.
+  const [updateCount, setUpdateCount] = useState(0);
   const [accountToBlock, setAccountToBlock] = useState<StaffAccount | null>(null);
   const confirmation = useConfirmation();
   const feedback = useActionFeedback();
@@ -89,6 +92,7 @@ export default function StaffAccountList({ accounts, currentAccountId, beneficia
       list.allerA(list.tri.ordre === "recent" ? 1 : Infinity);
     }
     setEditedAccount(null);
+    setUpdateCount(updateCount + 1);
     return null;
   }
 
@@ -142,7 +146,7 @@ export default function StaffAccountList({ accounts, currentAccountId, beneficia
       {list.visibles.length > 0 ? (
         <ul key={`${tab}-${list.cle}`} className="demandes liste-paginee">
           {list.visibles.map((account) => (
-            <StaffAccountCard key={account.id} account={account} isCurrentAccount={account.id === currentAccountId}
+            <StaffAccountCard key={`${account.id}-${updateCount}`} account={account} isCurrentAccount={account.id === currentAccountId}
               beneficiaryCount={beneficiaryCounts[account.id] ?? 0} substituteName={getSubstituteName(account)}
               onEdit={() => openEdition(account)} onBlock={() => setAccountToBlock(account)} onReactivate={() => confirmReactivation(account)}
               onResendAccess={() => resendAccess(account)} onError={feedback.showError} />

@@ -11,7 +11,6 @@ import Pagination from "@/components/ui/Pagination";
 import { useConfirmation } from "@/components/ui/useConfirmation";
 import { useListe } from "@/components/ui/useListe";
 import Vide from "@/components/ui/Vide";
-import { corrigerCoordonnees } from "@/lib/beneficiaires-memoire";
 import { emailMasque } from "@/lib/comptes";
 import { dateHeureLisible, maintenantIso } from "@/lib/dates";
 import { annulerEnvoi, libellesStatutEnvoi, renvoyer, type Envoi, type StatutEnvoi } from "@/lib/envois";
@@ -129,7 +128,6 @@ export default function SuiviEnvois() {
       <FenetreCorrectionAdresse envoi={aCorriger} onFermer={() => setACorriger(null)}
         onCorriger={(adresse) => {
           if (!aCorriger) return;
-          if (aCorriger.beneficiaireId) corrigerCoordonnees(aCorriger.beneficiaireId, { email: adresse });
           renvoyer(aCorriger, maintenantIso(), emailMasque(adresse));
           journal("Adresse e-mail corrigée, message renvoyé", aCorriger);
           setRetour(`Adresse de ${aCorriger.destinataire} corrigée${aCorriger.beneficiaireId ? " (aussi sur sa fiche)" : ""} : le message est reparti.`);

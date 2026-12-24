@@ -1,6 +1,6 @@
 /**
- * Bénéficiaires suivis (vue agent).
- * Données fictives tant que le back-end n'est pas branché.
+ * Bénéficiaires fictifs, pour les écrans pas encore branchés sur l'API (les vrais : lib/beneficiaries.ts).
+ * À supprimer avec le dernier de ces écrans.
  */
 
 import { normaliser } from "@/lib/texte";
@@ -14,8 +14,6 @@ export type Beneficiaire = {
   dossier?: string;
   /** Le bénéficiaire a-t-il créé son compte (espace personnel) ? */
   aUnCompte: boolean;
-  /** Date d'anonymisation (droit à l'effacement) : nom et coordonnées effacés. */
-  anonymiseLe?: string;
 };
 
 const beneficiaires: Beneficiaire[] = [
@@ -47,11 +45,6 @@ const volumeFictif: Beneficiaire[] = prenomsFictifs.flatMap((prenoms, indexPreno
 export function listeBeneficiaires(): Beneficiaire[] {
   // TODO : récupérer les bénéficiaires autorisés pour l'agent via l'API.
   return [...beneficiaires, ...volumeFictif];
-}
-
-export function trouverBeneficiaire(id: string): Beneficiaire | undefined {
-  // TODO : récupérer la fiche via l'API (si l'agent y est autorisé).
-  return listeBeneficiaires().find((beneficiaire) => beneficiaire.id === id);
 }
 
 export function nomComplet(beneficiaire: Pick<Beneficiaire, "nom" | "prenoms">): string {

@@ -1,25 +1,18 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { toActionResult, type ActionResult } from "@/lib/action-result";
 import { callApi, describeApiFailure, type ApiResult } from "@/lib/api-client";
 import type { EditedStaffAccount, StaffAccount, StaffAccountValues, StaffPrivateField } from "@/lib/staff-accounts";
 
 /** Comptes du personnel : l'API vérifie que la personne est administratrice et inscrit chaque action au journal. */
-type ActionResult<Data> = { error: string } | { error: null; data: Data };
-
 const CHANGED_ACCOUNT_ERROR = "Ce compte a changé entre-temps. La liste est à jour : vérifiez, puis recommencez.";
+const errorTexts = { 404: CHANGED_ACCOUNT_ERROR, 409: CHANGED_ACCOUNT_ERROR };
 
-function toActionResult<Data>(result: ApiResult<Data>): ActionResult<Data> {
-  if (result.isSuccess) return { error: null, data: result.data };
-  if (result.status === 400) return { error: "Vérifiez les informations saisies." };
-  if (result.status === 404 || result.status === 409) return { error: CHANGED_ACCOUNT_ERROR };
-  return { error: describeApiFailure(result) };
-}
-
-/** Comme toActionResult, puis relit la liste, y compris après un refus : elle n'était peut-être plus à jour. */
+/** Relit la liste, y compris après un refus : elle n'était peut-être plus à jour. */
 function finishChange<Data>(result: ApiResult<Data>): ActionResult<Data> {
   refresh();
-  return toActionResult(result);
+  return toActionResult(result, errorTexts);
 }
 
 const getAccountPath = (accountId: string, action = "") => `/staff-accounts/${encodeURIComponent(accountId)}${action && `/${action}`}`;
@@ -31,7 +24,7 @@ export async function searchStaffAccounts(search: string): Promise<ActionResult<
 }
 
 const revealField = async (accountId: string, field: StaffPrivateField | "phoneNumber") =>
-  toActionResult(await callApi<{ value: string | null }>("POST", getAccountPath(accountId, "reveal"), { field }));
+  toActionResult(await callApi<{ value: string | null }>("POST", getAccountPath(accountId, "reveal"), { field }), errorTexts);
 
 export async function revealStaffPrivateField(accountId: string, field: StaffPrivateField): Promise<ActionResult<string>> {
   const result = await revealField(accountId, field);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { administrator, agent, signInAsStaff, type StaffMember } from "./sign-in";
 
 /**
  * Audit d'accessibilité écrit à la main (aucune librairie) : les règles essentielles des
@@ -10,7 +11,15 @@ const pages = [
   "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous", "/espace-beneficiaire/mes-demarches/RAD-2026-0142",
   "/espace-beneficiaire/messagerie", "/espace-pro", "/espace-pro/agendas", "/espace-pro/dossiers/RAD-2026-0142",
   "/espace-pro/beneficiaires", "/espace-pro/disponibilites", "/espace-admin", "/espace-admin/parametrage",
-  "/espace-admin/journal", "/espace-admin/statistiques", "/espace-admin/rapports", "/espace-admin/annonces", "/espace-admin/beneficiaires", "/espace-admin/beneficiaires/b-1", "/espace-admin/envois", "/espace-admin/satisfaction", "/espace-admin/satisfaction/questionnaire", "/espace-admin/temoignages", "/espace-beneficiaire/avis", "/avis/AVIS-DEMO", "/espace-admin/parametrage/conservation", "/espace-admin/securite", "/espace-beneficiaire/securite", "/espace-pro/securite", "/espace-admin/ateliers", "/espace-beneficiaire/ateliers", "/espace-pro/ateliers", "/depot/DEMO-2026", "/maintenance", "/page-qui-n-existe-pas",
+  "/espace-admin/journal", "/espace-admin/statistiques", "/espace-admin/rapports", "/espace-admin/annonces", "/espace-admin/beneficiaires", "/espace-admin/envois", "/espace-admin/satisfaction", "/espace-admin/satisfaction/questionnaire", "/espace-admin/temoignages", "/espace-beneficiaire/avis", "/avis/AVIS-DEMO", "/espace-admin/parametrage/conservation", "/espace-admin/securite", "/espace-beneficiaire/securite", "/espace-pro/securite", "/espace-admin/ateliers", "/espace-beneficiaire/ateliers", "/espace-pro/ateliers", "/depot/DEMO-2026", "/maintenance", "/page-qui-n-existe-pas",
+];
+
+/** Pages lues dans l'API : vérifiées avec une session. */
+const signedInPages: [StaffMember, string][] = [
+  [administrator, "/espace-admin/comptes"], [administrator, "/espace-admin/beneficiaires"],
+  [administrator, "/espace-admin/beneficiaires/00000000-0000-4000-8000-000000000010"],
+  [agent, "/espace-pro/beneficiaires"], [agent, "/espace-pro/beneficiaires/nouveau"],
+  [agent, "/espace-pro/beneficiaires/00000000-0000-4000-8000-000000000012"],
 ];
 
 /** Problèmes d'accessibilité trouvés dans la page affichée (exécuté dans le navigateur). */
@@ -65,6 +74,18 @@ function problemes(): string[] {
 for (const chemin of pages) {
   test(`accessibilité : ${chemin}`, async ({ page }) => {
     await page.goto(chemin);
+    await page.waitForLoadState("networkidle");
+    expect(await page.evaluate(problemes)).toEqual([]);
+  });
+}
+
+for (const [staffMember, path] of signedInPages) {
+  test(`accessibilité, connecté : ${path}`, async ({ page }) => {
+    test.slow();
+    await signInAsStaff(page, staffMember, path);
+    // Après une navigation, Next.js garde la page précédente cachée dans le document : on contrôle la page seule.
+    await page.reload();
+    await expect(page.getByText("Chargement")).toHaveCount(0);
     await page.waitForLoadState("networkidle");
     expect(await page.evaluate(problemes)).toEqual([]);
   });

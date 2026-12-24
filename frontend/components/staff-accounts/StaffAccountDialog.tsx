@@ -1,13 +1,12 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import ChampsCoordonnees from "@/components/formulaires/ChampsCoordonnees";
+import { useContactDetailsForm } from "@/components/forms/useContactDetailsForm";
 import PermissionFields from "@/components/staff-accounts/PermissionFields";
 import RoleField from "@/components/staff-accounts/RoleField";
 import Fenetre from "@/components/ui/Fenetre";
 import Message from "@/components/ui/Message";
 import { defaultAgentPermissions, type EditedStaffAccount, type StaffAccountValues, type StaffRole } from "@/lib/staff-accounts";
-import { aDesErreurs, erreursFormat } from "@/lib/validation";
 
 type Props = {
   /** null : fenêtre fermée ; « new » : création ; sinon : compte à modifier. */
@@ -31,36 +30,22 @@ export default function StaffAccountDialog({ account, onClose, onSave }: Props) 
 }
 
 function StaffAccountForm({ titleId, account, onClose, onSave }: Omit<Props, "account"> & { titleId: string; account: EditedStaffAccount | null }) {
-  // Noms des champs partagés avec les formulaires publics, pas encore passés en anglais.
-  const [contactDetails, setContactDetails] = useState({
-    prenoms: account?.firstName ?? "",
-    nom: account?.lastName ?? "",
-    email: account?.email ?? "",
-    telephone: account?.phoneNumber ?? "",
+  const form = useContactDetailsForm({
+    fieldPrefix: "staff-account",
+    initialValues: account ?? {},
+    optionalField: "phoneNumber",
+    missingText: "Le prénom, le nom et l'adresse e-mail sont obligatoires.",
+    examples: { nom: "Nom", prenoms: "Prénom", email: "adresse e-mail de contact" },
   });
   const [role, setRole] = useState<StaffRole>(account?.role ?? "agent");
   const [permissions, setPermissions] = useState(account?.agentPermissions ?? defaultAgentPermissions);
-  const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<ReturnType<typeof erreursFormat>>();
   const [isSaving, setIsSaving] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!contactDetails.prenoms.trim() || !contactDetails.nom.trim() || !contactDetails.email.trim()) {
-      return setError("Le prénom, le nom et l'adresse e-mail sont obligatoires.");
-    }
-    const formatErrors = erreursFormat(contactDetails);
-    setFieldErrors(formatErrors);
-    if (aDesErreurs(formatErrors)) return setError("Corrigez les champs signalés en rouge.");
+    if (!form.validate()) return;
     setIsSaving(true);
-    setError(await onSave({
-      firstName: contactDetails.prenoms.trim(),
-      lastName: contactDetails.nom.trim(),
-      email: contactDetails.email.trim(),
-      phoneNumber: contactDetails.telephone.trim(),
-      role,
-      agentPermissions: role === "agent" ? permissions : [],
-    }));
+    form.setError(await onSave({ ...form.contactDetails, role, agentPermissions: role === "agent" ? permissions : [] }));
     setIsSaving(false);
   }
 
@@ -76,20 +61,10 @@ function StaffAccountForm({ titleId, account, onClose, onSave }: Omit<Props, "ac
           l&apos;invitation, à son adresse e-mail de contact, pour choisir son mot de passe.
         </p>
       )}
-      <ChampsCoordonnees
-        erreurs={fieldErrors}
-        prefixe="staff-account"
-        valeurs={contactDetails}
-        facultatifs={["telephone"]}
-        exemples={{ nom: "Nom", prenoms: "Prénom", email: "adresse e-mail de contact" }}
-        onChange={(fieldName, value) => {
-          setContactDetails((previousDetails) => ({ ...previousDetails, [fieldName]: value }));
-          setError(null);
-        }}
-      />
+      {form.fields}
       <RoleField value={role} isEditable={!account} onChange={setRole} />
       <PermissionFields role={role} permissions={permissions} onChange={setPermissions} />
-      {error && <Message type="erreur">{error}</Message>}
+      {form.error && <Message type="erreur">{form.error}</Message>}
       <div className="booking-actions">
         <button type="button" className="btn btn-outline" onClick={onClose}>
           Annuler

@@ -6,6 +6,7 @@ import { addDays, getParisToday } from '../src/date-time/paris-time.js';
 import { ScheduledTasksService } from '../src/scheduled-tasks/scheduled-tasks.service.js';
 import { UserRole } from '../src/user-accounts/user-account.entity.js';
 import {
+  WorkshopAttendance,
   WorkshopRegistration,
   WorkshopSession,
 } from '../src/workshops/workshop.entity.js';
@@ -404,6 +405,32 @@ describe('Workshops', () => {
       expect.stringContaining('Rappel de votre atelier'),
     ]);
     expect(findEmailTexts(waiting.email)).toEqual([]);
+  });
+
+  it('shows the administrator every workshop of a person', async () => {
+    const pastId = await schedule({ capacity: 1 });
+    const upcomingId = await schedule({ capacity: 1, startTime: '13:00' });
+    await registerVisitor(upcomingId);
+    for (const id of [pastId, upcomingId])
+      await send('post', `/my-workshops/${id}/registration`, beneficiary, {
+        specialNeeds: '',
+      }).expect(201);
+    await dataSource
+      .getRepository(WorkshopSession)
+      .update({ id: pastId }, { day: addDays(getParisToday(), -1) });
+    await dataSource
+      .getRepository(WorkshopRegistration)
+      .update(
+        { sessionId: pastId },
+        { attendance: WorkshopAttendance.Present },
+      );
+    const path = `/beneficiaries/${beneficiary.id}/workshops`;
+    const { body } = await send('get', path, administrator).expect(200);
+    expect(body).toMatchObject([
+      { sessionId: upcomingId, isOnWaitingList: true, attendance: null },
+      { sessionId: pastId, isOnWaitingList: false, attendance: 'present' },
+    ]);
+    await send('get', path, agent).expect(403);
   });
 
   it('records attendance from the day of the workshop, for registered people', async () => {

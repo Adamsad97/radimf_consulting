@@ -101,12 +101,14 @@ export class BeneficiariesService {
       );
     if (search) {
       const phoneNumber = cleanPhoneNumber(search);
+      const searchPattern = createSearchPattern(search);
       // Le prénom est répété après le nom : « Aminata Keita » et « Keita Aminata » trouvent la même personne.
       query.andWhere(
-        `(unaccent(concat_ws(' ', beneficiary.firstName, beneficiary.lastName, beneficiary.firstName)) ILIKE unaccent(:namePattern)
+        `(unaccent(concat_ws(' ', beneficiary.firstName, beneficiary.lastName, beneficiary.firstName)) ILIKE unaccent(:searchPattern)
+          OR EXISTS (SELECT 1 FROM case_files WHERE beneficiary_id = beneficiary.id AND reference ILIKE :searchPattern)
           OR beneficiary.phoneNumber LIKE :phoneNumberPattern)`,
         {
-          namePattern: createSearchPattern(search),
+          searchPattern,
           phoneNumberPattern: /^\d{2,}$/.test(phoneNumber)
             ? `%${phoneNumber}%`
             : null,
@@ -368,11 +370,31 @@ export class BeneficiariesService {
     return new Set(links.map(({ userAccountId }) => userAccountId));
   }
 
+  /** Référence du dossier ouvert le plus récemment, pour chaque personne qui en a un. */
+  private async findLatestReferences(
+    beneficiaryIds: string[],
+  ): Promise<Map<string, string>> {
+    const caseFiles = await this.dataSource.query<
+      { beneficiary_id: string; reference: string }[]
+    >(
+      `SELECT DISTINCT ON (beneficiary_id) beneficiary_id, reference FROM case_files
+       WHERE beneficiary_id = ANY($1) ORDER BY beneficiary_id, opened_at DESC, id DESC`,
+      [beneficiaryIds],
+    );
+    return new Map(
+      caseFiles.map(({ beneficiary_id: beneficiaryId, reference }) => [
+        beneficiaryId,
+        reference,
+      ]),
+    );
+  }
+
   /** Coordonnées complètes pour l'agent qui suit la personne, masquées pour l'administrateur. */
   private async toResponses(beneficiaries: UserAccount[]) {
-    const pendingInvitations = await this.findPendingInvitations(
-      beneficiaries.map(({ id }) => id),
-    );
+    const beneficiaryIds = beneficiaries.map(({ id }) => id);
+    const pendingInvitations =
+      await this.findPendingInvitations(beneficiaryIds);
+    const latestReferences = await this.findLatestReferences(beneficiaryIds);
     const areContactDetailsMasked = this.viewer.role === UserRole.Administrator;
     return beneficiaries.map(
       ({
@@ -397,6 +419,7 @@ export class BeneficiariesService {
         areContactDetailsMasked,
         hasAccount: status !== UserAccountStatus.Invited,
         isInvitationPending: pendingInvitations.has(id),
+        latestCaseFileReference: latestReferences.get(id) ?? null,
         referentAgent: referentAgent && {
           id: referentAgent.id,
           firstName: referentAgent.firstName,

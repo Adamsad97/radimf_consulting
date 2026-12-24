@@ -123,3 +123,14 @@ export class WorkshopSessionsController {
     );
   }
 }
+
+@Controller('beneficiaries')
+@AllowRoles(UserRole.Administrator)
+export class BeneficiaryWorkshopsController {
+  constructor(private readonly workshopsService: WorkshopsService) {}
+
+  @Get(':beneficiaryId/workshops')
+  findAll(@Param('beneficiaryId', ParseUUIDPipe) beneficiaryId: string) {
+    return this.workshopsService.findRegisteredBy(beneficiaryId);
+  }
+}

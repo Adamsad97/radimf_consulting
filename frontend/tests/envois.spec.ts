@@ -43,17 +43,3 @@ test("le tableau de bord signale les e-mails non remis", async ({ page }) => {
   await expect(page.getByText("3 e-mails n'ont pas pu être remis")).toBeVisible();
   await expect(page.getByRole("link", { name: "Voir les envois" })).toHaveAttribute("href", "/espace-admin/envois");
 });
-
-test("la fiche d'un bénéficiaire : coordonnées masquées (œil) et modifiables", async ({ page }) => {
-  await page.goto("/espace-admin/beneficiaires/b-2");
-  await expect(page.getByText("ibrahim.d@exemple.fr")).toHaveCount(0);
-  await page.getByRole("button", { name: "Afficher l'e-mail de Ibrahim D." }).click();
-  await expect(page.getByText("ibrahim.d@exemple.fr")).toBeVisible();
-
-  await page.getByRole("button", { name: "Modifier les coordonnées" }).click();
-  const fenetre = page.getByRole("dialog", { name: "Modifier les coordonnées" });
-  await fenetre.getByLabel(/Adresse e-mail/).fill("ibrahim.diallo@exemple.fr");
-  await fenetre.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Les coordonnées ont été mises à jour.")).toBeVisible();
-  await expect(page.getByText("ibrahim.diallo@exemple.fr")).toBeVisible();
-});

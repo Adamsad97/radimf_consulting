@@ -8,12 +8,16 @@ import {
 } from './online-workshops.controller.js';
 import { WorkshopRegistrationsService } from './workshop-registrations.service.js';
 import { WorkshopRemindersService } from './workshop-reminders.service.js';
-import { WorkshopSessionsController } from './workshop-sessions.controller.js';
+import {
+  BeneficiaryWorkshopsController,
+  WorkshopSessionsController,
+} from './workshop-sessions.controller.js';
 import { WorkshopsService } from './workshops.service.js';
 
 @Module({
   imports: [ActivityLogModule, NotificationsModule, UserAccountsModule],
   controllers: [
+    BeneficiaryWorkshopsController,
     MyWorkshopsController,
     PublicWorkshopsController,
     WorkshopSessionsController,

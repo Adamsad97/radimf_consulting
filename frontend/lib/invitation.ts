@@ -10,6 +10,3 @@ export function invitationValide(invitation: Invitation, coordonnees: { email: s
 
 /** « Une invitation à créer son compte lui sera envoyée par e-mail. » (ou rien). */
 export const texteInvitation = (invitation: Invitation) => (invitation === "aucune" ? "" : " Une invitation à créer son compte lui sera envoyée par e-mail.");
-
-/** Lecture depuis l'adresse de la page (paramètre « invitation »). */
-export const invitationDepuis = (valeur: string | null): Invitation => (valeur === "email" ? valeur : "aucune");

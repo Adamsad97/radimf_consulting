@@ -269,6 +269,29 @@ describe('Case files and documents', () => {
     }).expect(404);
   });
 
+  it('finds a person by the reference of a case file', async () => {
+    const beneficiaryId = await createBeneficiary();
+    await open(beneficiaryId);
+    const { reference } = await read(await open(beneficiaryId));
+    const { body } = await send(
+      'get',
+      `/beneficiaries?search=${reference.toLowerCase()}`,
+      agent,
+    ).expect(200);
+    expect(body.beneficiaries).toMatchObject([
+      { id: beneficiaryId, latestCaseFileReference: reference },
+    ]);
+    expect(
+      (
+        await send(
+          'get',
+          `/beneficiaries?search=${reference}`,
+          colleague,
+        ).expect(200)
+      ).body.totalCount,
+    ).toBe(0);
+  });
+
   it('follows a document from the request to the end of the step', async () => {
     const id = await open();
     const [passportId, leaseId] = await requestDocuments(id, [

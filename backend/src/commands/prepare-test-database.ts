@@ -9,6 +9,8 @@ import {
 import { hashSecret } from '../authentication/secret-token.js';
 import { SessionEntity } from '../authentication/session.entity.js';
 import { SignInChallenge } from '../authentication/sign-in-challenge.entity.js';
+import { CaseFileType } from '../case-file-types/case-file-type.entity.js';
+import { CaseFile } from '../case-files/case-file.entity.js';
 import { validateEnvironment } from '../config/environment.js';
 import { createDatabaseOptions } from '../database/database-options.js';
 import {
@@ -17,15 +19,30 @@ import {
   UserAccountStatus,
   UserRole,
 } from '../user-accounts/user-account.entity.js';
+import {
+  WorkshopAttendance,
+  WorkshopRegistration,
+  WorkshopSession,
+} from '../workshops/workshop.entity.js';
 
 /**
- * Base des tests du site (`npm run test:e2e` dans frontend) : créée si besoin, migrée, avec quelques comptes fictifs.
+ * Base des tests du site (`npm run test:e2e` dans frontend) : créée si besoin, migrée, avec quelques comptes et dossiers fictifs.
  * Le nom doit finir par « _test » : la base de travail n'est jamais touchée.
  */
 const TEST_PASSWORD = 'Radimf2026!';
 const INVITED_ACCOUNT_ID = '00000000-0000-4000-8000-000000000004';
 /** Suit un bénéficiaire : son départ laisse quelqu'un à confier à un autre agent. */
 const DEPARTING_AGENT_ID = '00000000-0000-4000-8000-000000000007';
+/** Agente des tests de la partie « Bénéficiaires », avec les personnes qu'elle suit. */
+const FOLLOWING_AGENT_ID = '00000000-0000-4000-8000-000000000009';
+const PAST_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000010';
+const CURRENT_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000012';
+const PAST_WORKSHOP_ID = '00000000-0000-4000-8000-000000000100';
+const FOLLOWED_BENEFICIARY = {
+  role: UserRole.Beneficiary,
+  status: UserAccountStatus.Invited,
+  referentAgentId: FOLLOWING_AGENT_ID,
+};
 /** Adresses des comptes créés pendant les tests, effacés au lancement suivant. */
 const CREATED_ACCOUNT_EMAILS = '%@cree-par-les-tests.exemple';
 const TEST_ACCOUNTS: Partial<UserAccount>[] = [
@@ -90,6 +107,55 @@ const TEST_ACCOUNTS: Partial<UserAccount>[] = [
     referentAgentId: DEPARTING_AGENT_ID,
   },
   {
+    id: FOLLOWING_AGENT_ID,
+    role: UserRole.Agent,
+    firstName: 'Nadia',
+    lastName: 'Brun',
+    email: 'nadia.b@radimf.exemple',
+    staffCode: '27319485B',
+  },
+  {
+    ...FOLLOWED_BENEFICIARY,
+    id: PAST_BENEFICIARY_ID,
+    firstName: 'Ibrahim',
+    lastName: 'Diop',
+    email: 'ibrahim.diop@exemple.fr',
+    phoneNumber: '0600000031',
+  },
+  {
+    ...FOLLOWED_BENEFICIARY,
+    id: '00000000-0000-4000-8000-000000000011',
+    firstName: 'Oumar',
+    lastName: 'Ba',
+    phoneNumber: '0600000032',
+  },
+  {
+    ...FOLLOWED_BENEFICIARY,
+    id: CURRENT_BENEFICIARY_ID,
+    firstName: 'Salimata',
+    lastName: 'Cissé',
+    email: 'salimata.cisse@exemple.fr',
+    phoneNumber: '0600000033',
+  },
+  {
+    ...FOLLOWED_BENEFICIARY,
+    id: '00000000-0000-4000-8000-000000000013',
+    firstName: 'Binta',
+    lastName: 'Cissé',
+    phoneNumber: '0600000034',
+  },
+  // Non affectés, assez nombreux pour deux pages d'annuaire.
+  ...['Adama', 'Bakary', 'Djénéba', 'Kadiatou', 'Lassana', 'Zoé'].map(
+    (firstName, index) => ({
+      id: `00000000-0000-4000-8000-00000000002${index}`,
+      role: UserRole.Beneficiary,
+      status: UserAccountStatus.Invited,
+      firstName,
+      lastName: 'Sanogo',
+      phoneNumber: `060000004${index}`,
+    }),
+  ),
+  {
     id: INVITED_ACCOUNT_ID,
     role: UserRole.Beneficiary,
     status: UserAccountStatus.Invited,
@@ -153,6 +219,8 @@ async function resetTestAccounts(dataSource: DataSource): Promise<void> {
         substituteAccountId: null,
         suspensionReason: null,
         suspendedAt: null,
+        anonymizedAt: null,
+        email: null,
         passwordHash:
           account.status === UserAccountStatus.Invited ? null : passwordHash,
         ...account,
@@ -172,6 +240,56 @@ async function resetTestAccounts(dataSource: DataSource): Promise<void> {
   );
 }
 
+/** Un dossier clôturé et un atelier passé pour l'un, un dossier en cours pour l'autre. */
+async function resetTestActivity(dataSource: DataSource): Promise<void> {
+  const caseFileRepository = dataSource.getRepository(CaseFile);
+  await caseFileRepository.delete({
+    beneficiaryId: In(TEST_ACCOUNTS.map(({ id }) => id)),
+  });
+  const [{ id: caseFileTypeId, name: title }] = await dataSource
+    .getRepository(CaseFileType)
+    .find({ order: { createdAt: 'ASC' }, take: 1 });
+  await caseFileRepository.insert(
+    [
+      { reference: 'RAD-2026-9001', beneficiaryId: PAST_BENEFICIARY_ID },
+      { reference: 'RAD-2026-9002', beneficiaryId: CURRENT_BENEFICIARY_ID },
+    ].map((caseFile) => ({
+      ...caseFile,
+      caseFileTypeId,
+      title,
+      agentId: FOLLOWING_AGENT_ID,
+      closedAt:
+        caseFile.beneficiaryId === PAST_BENEFICIARY_ID ? new Date() : null,
+    })),
+  );
+  await dataSource
+    .getRepository(WorkshopSession)
+    .delete({ id: PAST_WORKSHOP_ID });
+  await dataSource.getRepository(WorkshopSession).insert({
+    id: PAST_WORKSHOP_ID,
+    title: 'Créer ses comptes en ligne',
+    description: 'Atelier des tests.',
+    day: '2026-01-15',
+    startTime: '14:00',
+    endTime: '16:00',
+    location: 'Agence RADIMF, Poitiers',
+    capacity: 8,
+    facilitatorId: FOLLOWING_AGENT_ID,
+  });
+  await dataSource.getRepository(WorkshopRegistration).insert({
+    sessionId: PAST_WORKSHOP_ID,
+    beneficiaryId: PAST_BENEFICIARY_ID,
+    firstName: 'Ibrahim',
+    lastName: 'Diop',
+    email: 'ibrahim.diop@exemple.fr',
+    specialNeeds: '',
+    isAddedByAgency: true,
+    attendance: WorkshopAttendance.Present,
+    isReminderPending: false,
+    isSurveyPending: false,
+  });
+}
+
 await createDatabase();
 const dataSource = await new DataSource(
   createDatabaseOptions(environment),
@@ -179,6 +297,7 @@ const dataSource = await new DataSource(
 try {
   await dataSource.runMigrations();
   await resetTestAccounts(dataSource);
+  await resetTestActivity(dataSource);
 } finally {
   await dataSource.destroy();
 }

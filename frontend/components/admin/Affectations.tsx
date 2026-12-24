@@ -6,14 +6,12 @@ import RechercheBeneficiaire from "@/components/beneficiaires/RechercheBeneficia
 import Message from "@/components/ui/Message";
 import Section from "@/components/ui/Section";
 import { agentsAffectables, compterParAgent, nomAgentAffecte } from "@/lib/affectations";
-import { beneficiairesConnus, dernierRecapitulatif, groupeDe, useAffectations } from "@/lib/affectations-memoire";
+import { dernierRecapitulatif, groupeDe, useAffectations } from "@/lib/affectations-memoire";
 import { depuisDateIso } from "@/lib/dates";
 import { jourLong } from "@/lib/rendez-vous";
-import { invitationDepuis, texteInvitation } from "@/lib/invitation";
 import { finirPhrase } from "@/lib/texte";
+import { rememberPrefill } from "@/lib/new-beneficiary-prefill";
 
-import { memoriserPreRemplissage } from "@/lib/pre-remplissage";
-import { nomComplet } from "@/lib/beneficiaires";
 /**
  * Page d'ensemble des affectations : charge de chaque agent et recherche
  * d'un bénéficiaire. La réaffectation se fait sur la page de chaque agent.
@@ -22,8 +20,6 @@ import { nomComplet } from "@/lib/beneficiaires";
 export default function Affectations() {
   const router = useRouter();
   const parametres = useSearchParams();
-  const creeId = parametres.get("cree");
-  const cree = creeId && beneficiairesConnus().find((beneficiaire) => beneficiaire.id === creeId);
   const affectations = useAffectations();
   const confies = Number(parametres.get("confies") ?? 0);
   const vers = parametres.get("vers");
@@ -48,14 +44,6 @@ export default function Affectations() {
           </ul>
         </div>
       )}
-      {cree && (
-        <Message type="succes">
-          {vers
-            ? finirPhrase(`La fiche de ${nomComplet(cree)} a été créée et confiée à ${nomAgentAffecte(vers)}`)
-            : `La fiche de ${nomComplet(cree)} a été créée. Elle est dans « Non affectés » : vous pourrez la confier à un agent plus tard.`}
-          {texteInvitation(invitationDepuis(parametres.get("invitation")))}
-        </Message>
-      )}
 
       <Section titre="Répartition">
         <RepartitionAgents agents={agentsAffectables()} nombres={compterParAgent(affectations)} />
@@ -67,8 +55,8 @@ export default function Affectations() {
         <RechercheBeneficiaire
           requis={false}
           lienResultat={(id) => `/espace-admin/affectations/${groupeDe(id)}?selection=${id}`}
-          onNouveau={(preRemplissage) => {
-            memoriserPreRemplissage(preRemplissage);
+          onNouveau={({ prenoms, nom }) => {
+            rememberPrefill({ firstName: prenoms, lastName: nom });
             router.push("/espace-admin/affectations/nouveau");
           }}
         />

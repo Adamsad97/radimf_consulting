@@ -7,7 +7,8 @@ import Champ from "@/components/ui/Champ";
 import ChoixMotif, { enOptions, motifRetenu } from "@/components/ui/ChoixMotif";
 import Fenetre from "@/components/ui/Fenetre";
 import Message from "@/components/ui/Message";
-import { getFullName, type AccountTab, type StaffAccount } from "@/lib/staff-accounts";
+import { getFullName } from "@/lib/person";
+import type { AccountTab, StaffAccount } from "@/lib/staff-accounts";
 import { nombre } from "@/lib/texte";
 
 type BlockType = "suspension" | "departure";

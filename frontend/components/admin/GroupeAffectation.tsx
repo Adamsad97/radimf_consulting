@@ -9,9 +9,9 @@ import type { Transfert } from "@/components/admin/LigneTransfert";
 import ListeAffectation from "@/components/admin/ListeAffectation";
 import Message from "@/components/ui/Message";
 import { NON_AFFECTES, agentsAffectables, nomAgentAffecte } from "@/lib/affectations";
-import { beneficiairesConnus, confier, retenirRecapitulatif, useAffectations } from "@/lib/affectations-memoire";
+import { confier, retenirRecapitulatif, useAffectations } from "@/lib/affectations-memoire";
 import { agendaDuCompte, ajouterRdv, rdvsAVenir, transfererRdv } from "@/lib/agenda";
-import { nomComplet } from "@/lib/beneficiaires";
+import { listeBeneficiaires, nomComplet } from "@/lib/beneficiaires";
 import { creneauLibre } from "@/lib/creneaux-agent";
 import { consultationDuRdv, type Periode, periodeReservable } from "@/lib/rendez-vous";
 
@@ -27,7 +27,7 @@ export default function GroupeAffectation({ groupe }: { groupe: string }) {
   const parametres = useSearchParams();
   const agentGroupe = groupe === NON_AFFECTES ? null : groupe;
   const affectations = useAffectations();
-  const beneficiaires = beneficiairesConnus().filter((beneficiaire) => (affectations[beneficiaire.id] ?? null) === agentGroupe);
+  const beneficiaires = listeBeneficiaires().filter((beneficiaire) => (affectations[beneficiaire.id] ?? null) === agentGroupe);
   const preSelection = parametres.get("selection");
   const [selection, setSelection] = useState<Set<string>>(
     () => new Set(preSelection && beneficiaires.some((beneficiaire) => beneficiaire.id === preSelection) ? [preSelection] : []),

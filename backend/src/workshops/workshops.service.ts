@@ -133,6 +133,36 @@ export class WorkshopsService {
     );
   }
 
+  /** Tous les ateliers où une personne est ou était inscrite, du plus récent au plus ancien. */
+  async findRegisteredBy(beneficiaryId: string) {
+    const registrationRepository =
+      this.dataSource.getRepository(WorkshopRegistration);
+    const ownRegistrations = await registrationRepository.find({
+      where: { beneficiaryId },
+      relations: { session: true },
+      order: { session: { day: 'DESC', startTime: 'DESC' } },
+    });
+    const registrations = await registrationRepository.find({
+      select: { id: true, sessionId: true },
+      where: { sessionId: In(ownRegistrations.map((own) => own.sessionId)) },
+      order: { arrivalNumber: 'ASC' },
+    });
+    return ownRegistrations.map(({ id, session, attendance }) => ({
+      sessionId: session.id,
+      title: session.title,
+      day: session.day,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      isCancelled: session.cancelledAt !== null,
+      isOnWaitingList:
+        registrations
+          .filter(({ sessionId }) => sessionId === session.id)
+          .findIndex((registration) => registration.id === id) >=
+        session.capacity,
+      attendance,
+    }));
+  }
+
   async findPage({ tab, page, pageSize, order }: SessionSearch) {
     const query = this.createQuery()
       .where(tab === 'upcoming' ? `(${IS_UPCOMING})` : `NOT (${IS_UPCOMING})`, {

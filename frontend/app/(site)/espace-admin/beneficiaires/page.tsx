@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import AnnuaireBeneficiaires from "@/components/admin/AnnuaireBeneficiaires";
+import { Suspense } from "react";
+import BeneficiaryDirectory from "@/components/beneficiaries/BeneficiaryDirectory";
+import StaffAgents from "@/components/beneficiaries/StaffAgents";
+import Message from "@/components/ui/Message";
 
 export const metadata: Metadata = {
   title: "Bénéficiaires",
 };
 
-export default function AnnuairePage() {
+export default function BeneficiaryDirectoryPage() {
   return (
     <>
       <h2>Bénéficiaires</h2>
-      <AnnuaireBeneficiaires />
+      <Suspense fallback={<Message type="info">Chargement…</Message>}>
+        <StaffAgents>
+          {(agents) => <BeneficiaryDirectory agents={agents.map(({ id, firstName, lastName }) => ({ id, firstName, lastName }))} />}
+        </StaffAgents>
+      </Suspense>
     </>
   );
 }

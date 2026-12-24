@@ -1,3 +1,4 @@
+import type { ContactDetails } from "@/lib/person";
 import type { Account } from "@/lib/session";
 
 /**
@@ -25,12 +26,9 @@ export type StaffAccount = Account & {
   createdAt: string;
 };
 export type StaffPrivateField = "email" | "staffCode";
-type StaffContactDetails = { firstName: string; lastName: string; email: string; phoneNumber: string };
 /** Compte à modifier, avec son e-mail et son téléphone complets. */
-export type EditedStaffAccount = StaffAccount & StaffContactDetails;
-export type StaffAccountValues = StaffContactDetails & { role: StaffRole; agentPermissions: AgentPermission[] };
-
-export const getFullName = ({ firstName, lastName }: Pick<Account, "firstName" | "lastName">) => `${firstName} ${lastName}`;
+export type EditedStaffAccount = StaffAccount & ContactDetails;
+export type StaffAccountValues = ContactDetails & { role: StaffRole; agentPermissions: AgentPermission[] };
 
 /** Onglets de la liste : une personne invitée est rangée avec les comptes actifs. */
 export const accountTabs = { active: "Actifs", suspended: "Suspendus", deactivated: "Désactivés" };

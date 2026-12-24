@@ -5,7 +5,8 @@ import { revealStaffPrivateField } from "@/app/actions/staff-accounts";
 import Pictogramme from "@/components/icones/Pictogramme";
 import RevealableValue from "@/components/ui/RevealableValue";
 import { formatDate } from "@/lib/format-date-time";
-import { getFullName, staffRoles, type StaffAccount, type StaffPrivateField } from "@/lib/staff-accounts";
+import { getFullName } from "@/lib/person";
+import { staffRoles, type StaffAccount, type StaffPrivateField } from "@/lib/staff-accounts";
 import { majuscule, nombre } from "@/lib/texte";
 
 const SENT_DISPLAY_IN_MILLISECONDS = 2500;

@@ -158,15 +158,15 @@
   }
 
   /* Annuaire des bénéficiaires : pastille d'initiales, nom et suivi, étiquettes, lien vers la fiche */
-  .annuaire-ligne {
+  .directory-row {
     @apply flex-nowrap max-mobile:flex-wrap;
   }
 
-  .annuaire-ligne .file-infos {
+  .directory-row .file-infos {
     @apply flex-1;
   }
 
-  .annuaire-etiquettes {
+  .directory-labels {
     @apply flex flex-wrap gap-1.5;
   }
 

@@ -1,22 +1,16 @@
 import { randomInt } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { readLatestEmail } from "./read-email";
+import { administrator, signInAsStaff } from "./sign-in";
 
 /** Comptes du personnel, avec la vraie API (comptes : backend/src/commands/prepare-test-database.ts). */
 
 // Un test à la fois : ils partagent les mêmes comptes.
 test.describe.configure({ mode: "default" });
 
-test.beforeEach(async ({ page, context }) => {
+test.beforeEach(async ({ page }) => {
   test.slow();
-  await context.setExtraHTTPHeaders({ "X-Forwarded-For": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` });
-  // Administratrice sans double authentification.
-  await page.goto("/connexion-pro?suite=/espace-admin/comptes");
-  await page.waitForLoadState("networkidle");
-  await page.locator('input[name="identifier"]').fill("29470631V");
-  await page.locator('input[name="password"]').fill("Radimf2026!");
-  await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL(/\/espace-admin\/comptes$/, { timeout: 15_000 });
+  await signInAsStaff(page, administrator, "/espace-admin/comptes");
   await expect(page.getByRole("tab", { name: /Actifs/ })).toBeVisible({ timeout: 15_000 });
 });
 
