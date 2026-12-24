@@ -5,15 +5,24 @@ import { useRouter } from "next/navigation";
 import { useId } from "react";
 import { useBeneficiarySearch } from "@/components/beneficiaries/useBeneficiarySearch";
 import Message from "@/components/ui/Message";
-import { MINIMUM_SEARCH_LENGTH } from "@/lib/beneficiaries";
+import { MINIMUM_SEARCH_LENGTH, type Beneficiary } from "@/lib/beneficiaries";
 import { rememberPrefill } from "@/lib/new-beneficiary-prefill";
 import { formatPhoneNumber, getFullName } from "@/lib/person";
 
 /** Au-delà, il faut préciser la recherche. */
 const MAXIMUM_RESULT_COUNT = 8;
 
-/** Recherche d'un bénéficiaire suivi (espace agent) : un résultat ouvre sa fiche. Aucun nom n'est affiché avant la recherche. */
-export default function BeneficiarySearch() {
+type Props = {
+  isRequired?: boolean;
+  newBeneficiaryPath?: string;
+  /** Page ouverte par un résultat : par défaut, la fiche de l'espace agent. */
+  getResultPath?: (beneficiary: Beneficiary) => string;
+};
+
+/** Recherche d'un bénéficiaire, avec création d'une fiche. Aucun nom n'est affiché avant la recherche. */
+export default function BeneficiarySearch({
+  isRequired = true, newBeneficiaryPath = "/espace-pro/beneficiaires/nouveau", getResultPath = ({ id }) => `/espace-pro/beneficiaires/${id}`,
+}: Props) {
   const router = useRouter();
   const searchId = useId();
   const { filters, change, page, error, isUpToDate, isTextLongEnough } = useBeneficiarySearch(MAXIMUM_RESULT_COUNT, { mustHaveText: true });
@@ -29,7 +38,7 @@ export default function BeneficiarySearch() {
     <div className="recherche">
       <label htmlFor={searchId} className="recherche-label">
         Rechercher un bénéficiaire
-        <span className="required" aria-hidden="true">*</span>
+        {isRequired && <span className="required" aria-hidden="true">*</span>}
       </label>
       <input id={searchId} type="search" className="recherche-champ" placeholder="Nom, prénom ou numéro de dossier"
         value={filters.search} onChange={(event) => change({ search: event.target.value })} />
@@ -42,7 +51,7 @@ export default function BeneficiarySearch() {
         <ul className="recherche-resultats" aria-label="Bénéficiaires trouvés">
           {page.beneficiaries.map((beneficiary) => (
             <li key={beneficiary.id}>
-              <Link href={`/espace-pro/beneficiaires/${beneficiary.id}`} className="recherche-resultat">
+              <Link href={getResultPath(beneficiary)} className="recherche-resultat">
                 <span className="recherche-nom">{getFullName(beneficiary)}</span>
                 <span className="file-meta">
                   {[beneficiary.latestCaseFileReference && `Dossier ${beneficiary.latestCaseFileReference}`, beneficiary.phoneNumber && formatPhoneNumber(beneficiary.phoneNumber)]
@@ -62,7 +71,7 @@ export default function BeneficiarySearch() {
       <button type="button" className="file-action recherche-nouveau"
         onClick={() => {
           rememberPrefill({ firstName, lastName: lastNameWords.join(" ") });
-          router.push("/espace-pro/beneficiaires/nouveau");
+          router.push(newBeneficiaryPath);
         }}>
         {isName && hasNoResult ? `+ Créer « ${searchedText} » comme nouveau bénéficiaire` : "+ Nouveau bénéficiaire"}
       </button>

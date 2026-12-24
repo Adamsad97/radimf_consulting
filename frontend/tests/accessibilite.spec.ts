@@ -18,6 +18,7 @@ const pages = [
 const signedInPages: [StaffMember, string][] = [
   [administrator, "/espace-admin/comptes"], [administrator, "/espace-admin/beneficiaires"],
   [administrator, "/espace-admin/beneficiaires/00000000-0000-4000-8000-000000000010"],
+  [administrator, "/espace-admin/affectations"], [administrator, "/espace-admin/affectations/00000000-0000-4000-8000-000000000009"],
   [agent, "/espace-pro/beneficiaires"], [agent, "/espace-pro/beneficiaires/nouveau"],
   [agent, "/espace-pro/beneficiaires/00000000-0000-4000-8000-000000000012"],
 ];

@@ -9,10 +9,17 @@ import {
 import { hashSecret } from '../authentication/secret-token.js';
 import { SessionEntity } from '../authentication/session.entity.js';
 import { SignInChallenge } from '../authentication/sign-in-challenge.entity.js';
+import { Appointment } from '../appointments/appointment.entity.js';
 import { CaseFileType } from '../case-file-types/case-file-type.entity.js';
 import { CaseFile } from '../case-files/case-file.entity.js';
 import { validateEnvironment } from '../config/environment.js';
 import { createDatabaseOptions } from '../database/database-options.js';
+import {
+  addDays,
+  getParisToday,
+  getWeekdayIndex,
+} from '../date-time/paris-time.js';
+import { ServiceOffering } from '../service-offerings/service-offering.entity.js';
 import {
   AgentPermission,
   UserAccount,
@@ -38,6 +45,14 @@ const FOLLOWING_AGENT_ID = '00000000-0000-4000-8000-000000000009';
 const PAST_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000010';
 const CURRENT_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000012';
 const PAST_WORKSHOP_ID = '00000000-0000-4000-8000-000000000100';
+/** Tests de la partie « Affectations » : une agente en activité, celui qui reprend ses bénéficiaires, et un agent parti. */
+const PREVIOUS_AGENT_ID = '00000000-0000-4000-8000-000000000014';
+const NEW_AGENT_ID = '00000000-0000-4000-8000-000000000015';
+const DEPARTED_AGENT_ID = '00000000-0000-4000-8000-000000000016';
+const TRANSFERRED_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000017';
+const MOVED_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000018';
+const LEFT_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000030';
+const OTHER_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000031';
 const FOLLOWED_BENEFICIARY = {
   role: UserRole.Beneficiary,
   status: UserAccountStatus.Invited,
@@ -144,6 +159,45 @@ const TEST_ACCOUNTS: Partial<UserAccount>[] = [
     lastName: 'Cissé',
     phoneNumber: '0600000034',
   },
+  {
+    id: PREVIOUS_AGENT_ID,
+    role: UserRole.Agent,
+    firstName: 'Awa',
+    lastName: 'Ndiaye',
+    email: 'awa.n@radimf.exemple',
+    staffCode: '38165027N',
+  },
+  {
+    id: NEW_AGENT_ID,
+    role: UserRole.Agent,
+    firstName: 'Paul',
+    lastName: 'Girard',
+    email: 'paul.g@radimf.exemple',
+    staffCode: '51640928G',
+  },
+  {
+    id: DEPARTED_AGENT_ID,
+    role: UserRole.Agent,
+    status: UserAccountStatus.Deactivated,
+    firstName: 'Jean',
+    lastName: 'Morel',
+    email: 'jean.m@radimf.exemple',
+    staffCode: '84072513M',
+  },
+  ...[
+    [TRANSFERRED_BENEFICIARY_ID, 'Fanta', PREVIOUS_AGENT_ID],
+    [MOVED_BENEFICIARY_ID, 'Issa', PREVIOUS_AGENT_ID],
+    ['00000000-0000-4000-8000-000000000019', 'Rokia', PREVIOUS_AGENT_ID],
+    [LEFT_BENEFICIARY_ID, 'Sekou', DEPARTED_AGENT_ID],
+    [OTHER_BENEFICIARY_ID, 'Mory', NEW_AGENT_ID],
+  ].map(([id, firstName, referentAgentId]) => ({
+    ...FOLLOWED_BENEFICIARY,
+    id,
+    firstName,
+    lastName: 'Kouyaté',
+    email: `${firstName.toLowerCase()}.kouyate@exemple.fr`,
+    referentAgentId,
+  })),
   // Non affectés, assez nombreux pour deux pages d'annuaire.
   ...['Adama', 'Bakary', 'Djénéba', 'Kadiatou', 'Lassana', 'Zoé'].map(
     (firstName, index) => ({
@@ -290,6 +344,37 @@ async function resetTestActivity(dataSource: DataSource): Promise<void> {
   });
 }
 
+/** Rendez-vous d'une heure, deux lundis plus tard : l'un des créneaux est déjà pris chez le nouvel agent. */
+async function resetTestAppointments(dataSource: DataSource): Promise<void> {
+  const appointmentRepository = dataSource.getRepository(Appointment);
+  await appointmentRepository.delete({
+    beneficiaryId: In(TEST_ACCOUNTS.map(({ id }) => id)),
+  });
+  const { id: serviceOfferingId } = await dataSource
+    .getRepository(ServiceOffering)
+    .findOneOrFail({
+      where: { durationInMinutes: 60 },
+      order: { createdAt: 'ASC' },
+    });
+  const today = getParisToday();
+  const day = addDays(today, 14 - getWeekdayIndex(today));
+  await appointmentRepository.insert(
+    [
+      [TRANSFERRED_BENEFICIARY_ID, PREVIOUS_AGENT_ID, '09:00', '10:00'],
+      [MOVED_BENEFICIARY_ID, PREVIOUS_AGENT_ID, '10:00', '11:00'],
+      [OTHER_BENEFICIARY_ID, NEW_AGENT_ID, '10:00', '11:00'],
+      [LEFT_BENEFICIARY_ID, DEPARTED_AGENT_ID, '16:00', '17:00'],
+    ].map(([beneficiaryId, agentId, startTime, endTime]) => ({
+      beneficiaryId,
+      agentId,
+      startTime,
+      endTime,
+      day,
+      serviceOfferingId,
+    })),
+  );
+}
+
 await createDatabase();
 const dataSource = await new DataSource(
   createDatabaseOptions(environment),
@@ -298,6 +383,7 @@ try {
   await dataSource.runMigrations();
   await resetTestAccounts(dataSource);
   await resetTestActivity(dataSource);
+  await resetTestAppointments(dataSource);
 } finally {
   await dataSource.destroy();
 }

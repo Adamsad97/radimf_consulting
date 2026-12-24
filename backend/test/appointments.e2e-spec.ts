@@ -706,18 +706,46 @@ describe('Appointments and availability', () => {
       [freeId, true],
       [takenId, false],
     ]);
-    const reassign = (transfers: object[]) =>
-      send('post', '/reassignments', administrator, { ...target, transfers });
+    const reassign = (transfers: object[], newAppointments: object[] = []) =>
+      send('post', '/reassignments', administrator, {
+        ...target,
+        transfers,
+        newAppointments,
+      });
     await reassign([
       { appointmentId: freeId },
       { appointmentId: takenId },
     ]).expect(409);
     await reassign([{ appointmentId: randomUUID() }]).expect(409);
-    expect((await findAppointment(freeId)).agentId).toBe(agent.id);
-    await reassign([
+    const transfers = [
       { appointmentId: freeId },
       { appointmentId: takenId, day: monday, startTime: '14:00' },
+    ];
+    const newAppointment = {
+      beneficiaryId: beneficiaryIds[0],
+      serviceOfferingId: staffOfferingId,
+      day: monday,
+      startTime: '14:00',
+    };
+    // Le même créneau choisi deux fois : personne ne change d'agent.
+    await reassign(transfers, [newAppointment]).expect(409);
+    await reassign(transfers, [
+      { ...newAppointment, beneficiaryId: randomUUID() },
+    ]).expect(400);
+    expect((await findAppointment(freeId)).agentId).toBe(agent.id);
+    await reassign(transfers, [
+      { ...newAppointment, startTime: '15:00' },
     ]).expect(204);
+    expect(
+      await dataSource.getRepository(Appointment).findOneByOrFail({
+        serviceOfferingId: staffOfferingId,
+      }),
+    ).toMatchObject({
+      agentId: colleague.id,
+      beneficiaryId: beneficiaryIds[0],
+      startTime: '15:00',
+      endTime: '16:00',
+    });
     expect(await findAppointment(takenId)).toMatchObject({
       agentId: colleague.id,
       startTime: '14:00',
@@ -771,6 +799,7 @@ describe('Appointments and availability', () => {
       beneficiaryIds: [beneficiaryId],
       agentId: colleague.id,
       transfers: [{ appointmentId: freeId }],
+      newAppointments: [],
     };
     await send('post', '/reassignments', administrator, reassignment).expect(
       409,

@@ -5,7 +5,7 @@
  */
 
 import { rdvsDeLAgent } from "@/lib/agenda";
-import { depuisDateIso, minutesDe, versDateIso } from "@/lib/dates";
+import { minutesDe, versDateIso } from "@/lib/dates";
 import { absences, blocages, enMinutes, semaineType } from "@/lib/disponibilites";
 import { estFerme } from "@/lib/fermetures";
 import type { Creneau } from "@/lib/rendez-vous";
@@ -57,15 +57,4 @@ export function creneauxDeLAgent(agentId: string, jour: Date, duree: number, ign
     }
   }
   return creneaux;
-}
-
-/** Le créneau (date AAAA-MM-JJ, heure « 9 h 00 ») est-il libre chez cet agent ? */
-export function creneauLibre(agentId: string, dateIso: string, heure: string, duree: number, ignorerRdvId?: string): boolean {
-  const jour = depuisDateIso(dateIso);
-  const travail = semaineType().find((jourTravail) => jourTravail.jour === NOMS_JOURS[jour.getDay()]);
-  if (!travail?.actif || estAbsent(agentId, jour)) return false;
-  const debut = minutesDe(heure);
-  const dansHoraires = travail.plages.some((plage) => debut >= enMinutes(plage.debut) && debut + duree <= enMinutes(plage.fin));
-  if (!dansHoraires) return false;
-  return !indisponibilites(agentId, jour, ignorerRdvId).some(([debutOccupe, finOccupe]) => chevauche(debut, debut + duree, debutOccupe, finOccupe));
 }

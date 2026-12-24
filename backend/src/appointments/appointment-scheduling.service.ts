@@ -108,8 +108,9 @@ export class AppointmentSchedulingService {
   async findServiceOffering(
     id: string,
     isOnline: boolean,
+    manager = this.dataSource.manager,
   ): Promise<ServiceOffering> {
-    const serviceOffering = await this.dataSource
+    const serviceOffering = await manager
       .getRepository(ServiceOffering)
       .findOneBy({
         id,

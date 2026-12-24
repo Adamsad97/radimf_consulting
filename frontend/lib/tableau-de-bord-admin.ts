@@ -62,7 +62,7 @@ export function donneesAdmin(maintenant: Date) {
         titre: `${nomCompte(agent)} suit encore ${nombre(nombres[agent.id], "bénéficiaire")}`,
         detail: "Compte désactivé · à confier à un agent actif",
         niveau: "urgent" as const,
-        lien: { href: `/espace-admin/affectations/${agent.id}`, libelle: "Réaffecter" },
+        lien: { href: "/espace-admin/affectations", libelle: "Réaffecter" },
       })),
     ...agents
       .filter((agent) => etatCompte(agent) === "desactive")

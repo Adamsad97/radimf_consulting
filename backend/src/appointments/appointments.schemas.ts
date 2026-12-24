@@ -47,8 +47,14 @@ export type StaffSlotSearch = DayRange & { agentId?: string } & (
 /** Sans créneau, le rendez-vous garde le sien. */
 export type AppointmentReassignment = { agentId: string; slot?: SlotChoice };
 export type TransferPreview = { beneficiaryIds: string[]; agentId: string };
+export type NewAppointment = SlotChoice & {
+  beneficiaryId: string;
+  serviceOfferingId: string;
+};
+/** `newAppointments` : premiers rendez-vous des personnes confiées avec leur nouvel agent. */
 export type Reassignment = TransferPreview & {
   transfers: { appointmentId: string; slot?: SlotChoice }[];
+  newAppointments: NewAppointment[];
 };
 export type Attendance = AppointmentStatus.Completed | AppointmentStatus.Absent;
 
@@ -141,15 +147,36 @@ export const attendanceSchema = createInputSchema<{ status: Attendance }>(
 );
 export const transferPreviewSchema =
   createInputSchema<TransferPreview>(readTransferPreview);
-export const reassignmentSchema = createInputSchema<Reassignment>((fields) => ({
-  ...readTransferPreview(fields),
-  transfers: readList(fields, 'transfers', 0, MAXIMUM_REASSIGNED_ITEMS).map(
-    (value) => {
-      const transfer = toInputFields(value);
+export const reassignmentSchema = createInputSchema<Reassignment>((fields) => {
+  const target = readTransferPreview(fields);
+  return {
+    ...target,
+    transfers: readList(fields, 'transfers', 0, MAXIMUM_REASSIGNED_ITEMS).map(
+      (value) => {
+        const transfer = toInputFields(value);
+        return {
+          appointmentId: readUuid(transfer, 'appointmentId'),
+          slot: readOptionalSlotChoice(transfer),
+        };
+      },
+    ),
+    newAppointments: readList(
+      fields,
+      'newAppointments',
+      0,
+      MAXIMUM_REASSIGNED_ITEMS,
+    ).map((value) => {
+      const appointment = toInputFields(value);
+      const beneficiaryId = readUuid(appointment, 'beneficiaryId');
+      if (!target.beneficiaryIds.includes(beneficiaryId))
+        throw new InvalidInputError(
+          'newAppointments must be for reassigned beneficiaries',
+        );
       return {
-        appointmentId: readUuid(transfer, 'appointmentId'),
-        slot: readOptionalSlotChoice(transfer),
+        ...readSlotChoice(appointment),
+        beneficiaryId,
+        serviceOfferingId: readUuid(appointment, 'serviceOfferingId'),
       };
-    },
-  ),
-}));
+    }),
+  };
+});

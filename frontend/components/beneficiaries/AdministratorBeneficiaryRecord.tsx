@@ -9,6 +9,7 @@ import LienRetour from "@/components/ui/LienRetour";
 import LigneInfo from "@/components/ui/LigneInfo";
 import { useActionFeedback } from "@/components/ui/useActionFeedback";
 import Vide from "@/components/ui/Vide";
+import { getAssignmentPath } from "@/lib/assignments";
 import type { Beneficiary, CaseFileSummary, RegisteredWorkshop, SupportEvent } from "@/lib/beneficiaries";
 import { formatTimeSlot } from "@/lib/format-date-time";
 import { getFullName } from "@/lib/person";
@@ -42,7 +43,7 @@ export default function AdministratorBeneficiaryRecord({ beneficiary, caseFiles,
         <>
           <h3 className="section-titre">Agent référent</h3>
           <LigneInfo label={referentAgent ? getFullName(referentAgent) : "Non affecté"}>
-            <Link href="/espace-admin/affectations" className="file-action">{referentAgent ? "Réaffecter" : "Affecter"}</Link>
+            <Link href={getAssignmentPath(referentAgent?.id, beneficiary.id)} className="file-action">{referentAgent ? "Réaffecter" : "Affecter"}</Link>
           </LigneInfo>
         </>
       )}

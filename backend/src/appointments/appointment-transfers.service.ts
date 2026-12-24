@@ -69,8 +69,9 @@ export class AppointmentTransfersService {
     beneficiaryIds,
     agentId,
     transfers,
+    newAppointments,
   }: Reassignment): Promise<void> {
-    const { newAgent, reassignedBeneficiaries } =
+    const { newAgent, reassignedBeneficiaries, newAppointmentIds } =
       await this.schedulingService.changeAgenda(async (manager) => {
         const agent = await this.userAccountsService.lockActiveAgent(
           agentId,
@@ -113,9 +114,21 @@ export class AppointmentTransfersService {
           throw new ConflictException(
             'The appointments of an agent who left must be transferred too',
           );
+        const createdAppointmentIds: string[] = [];
+        for (const newAppointment of newAppointments)
+          createdAppointmentIds.push(
+            (
+              await this.appointmentsService.schedule(
+                newAppointment,
+                agent,
+                manager,
+              )
+            ).id,
+          );
         return {
           newAgent: agent,
           reassignedBeneficiaries: changedBeneficiaries,
+          newAppointmentIds: createdAppointmentIds,
         };
       });
     await this.informOfReassignment(newAgent, reassignedBeneficiaries);
@@ -125,6 +138,11 @@ export class AppointmentTransfersService {
           appointmentId,
           'appointment-change',
         );
+    for (const appointmentId of newAppointmentIds)
+      await this.schedulingService.notify(
+        appointmentId,
+        'appointment-confirmation',
+      );
   }
 
   private async informOfReassignment(

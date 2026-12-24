@@ -46,7 +46,7 @@ export const libellesStatutAgent: Record<StatutRdvAgent, string> = {
   annule: "Annulé",
 };
 
-let rdvs: RdvAgent[] = enDatesDemo([
+const rdvs: RdvAgent[] = enDatesDemo([
   { id: "a1", date: "2026-11-23", heure: "9 h 00", consultationId: "accompagnement", agentId: "moi", statut: "effectue",
     beneficiaire: { nom: "Aminata K.", telephone: "06 •• •• •• 14", email: "a.k••••@exemple.fr", aUnCompte: true }, beneficiaireId: "b-1", dossier: "RAD-2026-0142" },
   { id: "a2", date: "2026-11-24", heure: "14 h 00", consultationId: "orientation", agentId: "moi", statut: "confirme",
@@ -81,32 +81,6 @@ let rdvs: RdvAgent[] = enDatesDemo([
 export function rdvsDeLAgent(): RdvAgent[] {
   // TODO : récupérer les rendez-vous via l'API (ceux de l'agent connecté ; tous pour l'administrateur).
   return rdvs;
-}
-
-/** Identifiant d'agenda d'un compte agent (le compte de démonstration « agent-1 » est « moi »). */
-export function agendaDuCompte(compteId: string): string {
-  return compteId === "agent-1" ? "moi" : compteId;
-}
-
-/** Rendez-vous confirmés et à venir d'un bénéficiaire, chez un agent donné. */
-export function rdvsAVenir(beneficiaireId: string, agentId: string, maintenant: Date): RdvAgent[] {
-  return rdvs.filter(
-    (rdv) => rdv.beneficiaireId === beneficiaireId && rdv.agentId === agentId && rdv.statut === "confirme" && !estPasse(rdv, maintenant),
-  );
-}
-
-let compteurRdv = 0;
-/** Programme un nouveau rendez-vous (confirmé d'emblée : créneau libre). */
-export function ajouterRdv(rdv: Omit<RdvAgent, "id" | "statut">): void {
-  // TODO : enregistrer via l'API (bénéficiaire et agent prévenus).
-  compteurRdv += 1;
-  rdvs = [...rdvs, { ...rdv, id: `nouveau-rdv-${compteurRdv}`, statut: "confirme" }];
-}
-
-/** Transfère un rendez-vous à un autre agent, au même créneau ou à un autre. */
-export function transfererRdv(id: string, agentId: string, date: string, heure: string): void {
-  // TODO : enregistrer via l'API (bénéficiaire et agents prévenus).
-  rdvs = rdvs.map((rdv) => (rdv.id === id ? { ...rdv, agentId, date, heure } : rdv));
 }
 
 /**

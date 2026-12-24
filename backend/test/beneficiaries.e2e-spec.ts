@@ -105,6 +105,7 @@ describe('Beneficiaries', () => {
       beneficiaryIds,
       agentId,
       transfers: [],
+      newAppointments: [],
     });
   const readToken = (email: string) =>
     new URL(

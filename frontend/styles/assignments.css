@@ -2,101 +2,101 @@
 
 @layer components {
   /* Affectations : charge de chaque agent */
-  .repartition {
+  .workloads {
     @apply m-0 grid list-none grid-cols-4 gap-3 p-0;
     @apply max-tablette:grid-cols-2;
   }
 
-  .repartition-carte {
+  .workload-card {
     @apply flex w-full cursor-pointer flex-col items-start gap-1 rounded-md border border-solid border-ligne bg-surface px-4 py-3 text-left text-encre no-underline;
   }
 
-  .repartition-carte:hover {
+  .workload-card:hover {
     @apply border-sable;
   }
 
-  .repartition-nom {
-    @apply text-petit font-bold text-titre;
+  .workload-name {
+    @apply flex flex-wrap items-center gap-x-2 text-petit font-bold text-titre;
   }
 
-  .repartition-nombre {
+  .workload-count {
     @apply text-h2 leading-h2 font-bold text-titre;
   }
 
-  .repartition-nombre-alerte {
+  .workload-count-alert {
     @apply text-brun;
   }
 
   /* Affectations : liste à cocher */
-  .affectation-tout {
+  .assignment-select-all {
     @apply mt-3 mb-2;
   }
 
-  .affectation-liste {
+  .assignment-list {
     @apply max-h-96 overflow-y-auto;
   }
 
-  .affectation-ligne {
+  .assignment-row {
     @apply flex-nowrap justify-start;
   }
 
-  .affectation-ligne input {
+  .assignment-row input {
     @apply size-4 shrink-0 cursor-pointer accent-titre;
   }
 
-  .affectation-ligne label {
+  .assignment-row label {
     @apply cursor-pointer;
   }
 
   /* Affectations : choix du nouvel agent */
-  .reaffectation {
+  .reassignment {
     @apply flex flex-wrap items-end gap-3 rounded-md bg-fond p-4;
   }
 
-  .reaffectation-choix {
+  .reassignment-agent {
     @apply min-w-60 flex-1;
   }
 
-  .reaffectation-choix select {
+  .reassignment-agent select {
     @apply w-full rounded-champ border border-solid border-bordure-champ bg-surface h-9.5 px-3 leading-tight;
   }
 
-  .reaffectation .btn:disabled {
+  .reassignment .btn:disabled {
     @apply cursor-not-allowed opacity-50;
   }
 
-  .reaffectation-rdv {
+  .reassignment-appointments {
     @apply mb-0 basis-full;
   }
 
-  .reaffectation-rdv input:disabled,
-  .reaffectation-rdv input:disabled + label {
+  .reassignment-appointments input:disabled,
+  .reassignment-appointments input:disabled + label {
     @apply cursor-not-allowed;
   }
 
   /* Rendez-vous avec le nouvel agent lors d'une réaffectation */
-  .transfert-retenu {
+  .chosen-slot {
     @apply text-petit font-bold text-titre;
   }
 
-  .calendrier-agent {
+  .agent-slots {
     @apply basis-full border-0 border-t border-solid border-ligne pt-3;
   }
 
-  .transfert-type {
+  .new-appointment-service {
     @apply mb-3 w-full rounded-champ border border-solid border-bordure-champ bg-surface h-9.5 px-3 leading-tight;
   }
 
   /* Récapitulatif des rendez-vous à communiquer aux bénéficiaires */
-  .recap-creneaux {
+  .scheduled-appointments {
     @apply mb-4 rounded-md bg-creme px-4 py-3;
   }
 
-  .recap-creneaux h3 {
+  .scheduled-appointments h3 {
     @apply mt-0 mb-2;
   }
 
-  .recap-creneaux ul {
+  .scheduled-appointments ul {
     @apply m-0 pl-5;
   }
 

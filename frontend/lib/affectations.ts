@@ -1,7 +1,6 @@
 /**
  * Affectation des bénéficiaires aux agents (vue administrateur).
  * Fonctions utilisables côté serveur et côté client.
- * L'état modifiable (en mémoire) est dans lib/affectations-memoire.ts.
  */
 
 import { listeBeneficiaires } from "@/lib/beneficiaires";
@@ -16,11 +15,6 @@ export const NON_AFFECTES = "non-affectes";
 /** Comptes agents (les administrateurs ne suivent pas de bénéficiaires). */
 export function agentsAffectables(): Compte[] {
   return listeComptes().filter((compte) => compte.role === "agent");
-}
-
-/** Un groupe existe : un compte agent, ou les non affectés. */
-export function groupeExiste(groupe: string): boolean {
-  return groupe === NON_AFFECTES || agentsAffectables().some((agent) => agent.id === groupe);
 }
 
 export function nomAgentAffecte(agentId: string | null): string {

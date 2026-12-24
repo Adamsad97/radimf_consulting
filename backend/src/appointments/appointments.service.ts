@@ -36,6 +36,7 @@ import { Appointment, AppointmentStatus } from './appointment.entity.js';
 import type {
   AppointmentReassignment,
   Attendance,
+  NewAppointment,
   SlotChoice,
   StaffBooking,
   StaffSlotSearch,
@@ -123,55 +124,66 @@ export class AppointmentsService {
   }
 
   async book({
-    beneficiaryId,
     agentId = this.viewer.id,
-    serviceOfferingId,
-    notes,
-    ...slot
+    ...booking
   }: StaffBooking): Promise<{ id: string }> {
     if (agentId !== this.viewer.id && !this.canManageOtherAgendas())
       throw new ForbiddenException();
+    const { id } = await this.schedulingService.changeAgenda(async (manager) =>
+      this.schedule(
+        booking,
+        await this.userAccountsService.lockActiveAgent(agentId, manager),
+        manager,
+      ),
+    );
+    await this.schedulingService.notify(id, 'appointment-confirmation');
+    return { id };
+  }
+
+  /** Rendez-vous chez un agent actif, déjà verrouillé. La personne est à prévenir une fois la transaction terminée. */
+  async schedule(
+    {
+      beneficiaryId,
+      serviceOfferingId,
+      notes = '',
+      ...slot
+    }: NewAppointment & { notes?: string },
+    agent: UserAccount,
+    manager: EntityManager,
+  ): Promise<Appointment> {
     const { durationInMinutes } =
       await this.schedulingService.findServiceOffering(
         serviceOfferingId,
         false,
+        manager,
       );
     const period = await this.schedulingService.requirePeriodInBookingRange(
       slot,
       durationInMinutes,
+      manager,
     );
-    const { id } = await this.schedulingService.changeAgenda(
-      async (manager) => {
-        const agent = await this.userAccountsService.lockActiveAgent(
-          agentId,
-          manager,
-        );
-        const beneficiary = await this.beneficiariesService.findAccessible(
-          beneficiaryId,
-          manager,
-        );
-        await this.schedulingService.requireFreeAgent(
-          agentId,
-          slot.day,
-          period,
-          manager,
-        );
-        return this.schedulingService.create(
-          {
-            agentId,
-            beneficiary,
-            serviceOfferingId,
-            day: slot.day,
-            ...period,
-            notes,
-          },
-          `Rendez-vous programmé avec ${getFullName(agent)}`,
-          manager,
-        );
+    const beneficiary = await this.beneficiariesService.findAccessible(
+      beneficiaryId,
+      manager,
+    );
+    await this.schedulingService.requireFreeAgent(
+      agent.id,
+      slot.day,
+      period,
+      manager,
+    );
+    return this.schedulingService.create(
+      {
+        agentId: agent.id,
+        beneficiary,
+        serviceOfferingId,
+        day: slot.day,
+        ...period,
+        notes,
       },
+      `Rendez-vous programmé avec ${getFullName(agent)}`,
+      manager,
     );
-    await this.schedulingService.notify(id, 'appointment-confirmation');
-    return { id };
   }
 
   async move(id: string, slot: SlotChoice): Promise<void> {

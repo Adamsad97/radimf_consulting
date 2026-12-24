@@ -334,6 +334,7 @@ describe('Conversations, notifications and automatic reminders', () => {
       agentId: colleague.id,
       appointments: [],
       transfers: [],
+      newAppointments: [],
     }).expect(204);
     await send('get', `/conversations/${id}`, agent).expect(404);
     await send('get', `/conversations/${id}`, colleague).expect(200);
