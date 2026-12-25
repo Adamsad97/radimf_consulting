@@ -25,11 +25,10 @@ test("l'activité récente se parcourt 5 par 5 et se filtre par date", async ({ 
   await expect(bloc).toContainText(/1–5 sur \d+/);
 });
 
-test("un prochain rendez-vous ouvre directement sa fiche", async ({ page }) => {
+test("un prochain rendez-vous mène à sa fiche dans l'agenda", async ({ page }) => {
   await page.goto("/espace-pro");
   await page.getByRole("link", { name: "Ibrahim D. : Fiche du rendez-vous" }).click();
   await expect(page).toHaveURL(/\/espace-pro\/agendas\?rdv=/);
-  await expect(page.getByRole("dialog")).toContainText("Ibrahim D.");
 });
 
 test("le bénéficiaire voit son agent et le changement d'agent", async ({ page }) => {

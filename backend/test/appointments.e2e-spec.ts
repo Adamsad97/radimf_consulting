@@ -341,6 +341,12 @@ describe('Appointments and availability', () => {
       lastDay: monday,
       reason: 'Congés',
     };
+    // Terminée : gardée en base, mais plus proposée dans la liste.
+    await send('post', '/availability/absences', newAgent, {
+      ...absence,
+      firstDay: addDays(today, -2),
+      lastDay: addDays(today, -1),
+    }).expect(201);
     const absent = await send(
       'post',
       '/availability/absences',
@@ -350,6 +356,7 @@ describe('Appointments and availability', () => {
     expect(await findAgentTimes(newAgent)).toEqual([]);
     const { body } = await send('get', '/availability', newAgent).expect(200);
     expect(body.absences).toEqual([{ id: absent.body.id, ...absence }]);
+    expect(body.blockedSlots).toEqual([]);
     expect(body.days[0].periods[0].startTime).toBe('08:00');
     await send(
       'delete',
@@ -592,7 +599,12 @@ describe('Appointments and availability', () => {
     expect(own[0]).toMatchObject({
       agent: { id: agent.id },
       beneficiary: { phoneNumber: '0612345678', hasAccount: false },
+      latestCaseFileReference: null,
     });
+    expect(
+      (await send('get', `/appointments/${ownId}`, agent).expect(200)).body,
+    ).toEqual(own[0]);
+    await send('get', `/appointments/${otherId}`, agent).expect(404);
     expect(await readAgenda(agent, `&agentId=${colleague.id}`)).toEqual([]);
     const all = await readAgenda(administrator);
     expect(all.map(({ id }: Appointment) => id)).toEqual(

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import FormAnnulation from "@/components/rendez-vous/FormAnnulation";
+import CancellationForm from "@/components/appointments/CancellationForm";
 import Fenetre from "@/components/ui/Fenetre";
 import { jourDe, type RendezVousBeneficiaire } from "@/lib/mes-rendez-vous";
 import { consultationDuRdv, jourLong } from "@/lib/rendez-vous";
@@ -19,16 +19,16 @@ export default function FenetreAnnulation({ rdv, onFermer, onConfirmer }: Props)
   return (
     <Fenetre ouvert={rdv !== null} onFermer={onFermer} titreId={titreId}>
       {rdv && (
-        <FormAnnulation
-          titreId={titreId}
-          resume={
+        <CancellationForm
+          titleId={titreId}
+          summary={
             <>
               Rendez-vous du <strong>{jourLong(jourDe(rdv))}</strong> à{" "}
               <strong>{rdv.heure}</strong> · {consultationDuRdv(rdv).title}.
             </>
           }
-          onGarder={onFermer}
-          onConfirmer={onConfirmer}
+          onKeep={onFermer}
+          onConfirm={onConfirmer}
         />
       )}
     </Fenetre>

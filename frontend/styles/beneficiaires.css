@@ -44,7 +44,7 @@
   }
 
   /* En-tête « Nouveau bénéficiaire » */
-  .nouveau-entete {
+  .new-beneficiary-header {
     @apply mb-2 flex flex-wrap items-center justify-between gap-2 text-intro text-titre;
   }
 

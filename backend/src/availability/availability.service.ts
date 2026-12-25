@@ -38,17 +38,20 @@ export class AvailabilityService {
     private readonly settingsService: SettingsService,
   ) {}
 
-  /** Disponibilités de l'agent connecté. */
+  /** Disponibilités de l'agent connecté ; les absences et créneaux bloqués passés ne sont plus utiles. */
   async findOwn() {
     const agentId = this.agentId;
+    const isUpcoming = MoreThanOrEqual(getParisToday());
     const [days, absences, blockedSlots] = await Promise.all([
       this.findWeek(agentId),
-      this.dataSource
-        .getRepository(Absence)
-        .find({ where: { agentId }, order: { firstDay: 'ASC' } }),
-      this.dataSource
-        .getRepository(BlockedSlot)
-        .find({ where: { agentId }, order: { day: 'ASC', startTime: 'ASC' } }),
+      this.dataSource.getRepository(Absence).find({
+        where: { agentId, lastDay: isUpcoming },
+        order: { firstDay: 'ASC' },
+      }),
+      this.dataSource.getRepository(BlockedSlot).find({
+        where: { agentId, day: isUpcoming },
+        order: { day: 'ASC', startTime: 'ASC' },
+      }),
     ]);
     return { days, absences, blockedSlots };
   }

@@ -2,27 +2,27 @@
 
 @layer components {
   /* Semaine type */
-  .semaine-type {
+  .week-editor {
     @apply mb-4 flex flex-col gap-2;
   }
 
-  .jour-travail {
+  .week-day {
     @apply rounded-md border border-solid border-ligne bg-surface p-3;
   }
 
-  .plages {
+  .time-periods {
     @apply mt-3 mb-0 flex list-none flex-col gap-2 p-0 pl-6;
   }
 
-  .plage {
+  .time-period {
     @apply flex flex-wrap items-center gap-3;
   }
 
-  .plage-champ {
+  .time-period-field {
     @apply flex items-center gap-2 text-petit;
   }
 
-  .plage-champ input {
+  .time-period-field input {
     @apply h-9.5 rounded-champ border border-solid border-bordure-champ bg-surface px-2 leading-tight;
   }
 
@@ -41,10 +41,5 @@
 
   .form-ligne .form-error {
     @apply mt-2 mb-0 w-full;
-  }
-
-  /* Texte dont la première lettre passe en majuscule (« mardi » → « Mardi ») */
-  .first-letter-majuscule {
-    @apply first-letter:uppercase;
   }
 }

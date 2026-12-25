@@ -54,6 +54,12 @@ export class AppointmentsController {
     return this.appointmentsService.findSlots(search);
   }
 
+  /** Après les adresses fixes ci-dessus, sinon « agents » serait lu comme un identifiant. */
+  @Get(':appointmentId')
+  findOne(@Param('appointmentId', ParseUUIDPipe) appointmentId: string) {
+    return this.appointmentsService.findOne(appointmentId);
+  }
+
   @Post()
   book(@Body({ schema: staffBookingSchema }) booking: StaffBooking) {
     return this.appointmentsService.book(booking);

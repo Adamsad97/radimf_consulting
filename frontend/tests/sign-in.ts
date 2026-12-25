@@ -5,6 +5,8 @@ import { expect, type Page } from "@playwright/test";
 export type StaffMember = { staffCode: string };
 export const administrator: StaffMember = { staffCode: "29470631V" };
 export const agent: StaffMember = { staffCode: "27319485B" };
+/** Gère aussi les agendas de ses collègues. */
+export const agendaAgent: StaffMember = { staffCode: "63904718K" };
 
 /** Ouvre une session, puis la page demandée. */
 export async function signInAsStaff(page: Page, { staffCode }: StaffMember, path: string) {

@@ -10,7 +10,7 @@ import EtapeConsultation from "@/components/rendez-vous/EtapeConsultation";
 import EtapeCoordonnees from "@/components/rendez-vous/EtapeCoordonnees";
 import EtapeCreneau from "@/components/rendez-vous/EtapeCreneau";
 import EtapeRecapitulatif from "@/components/rendez-vous/EtapeRecapitulatif";
-import IndicateurEtapes from "@/components/rendez-vous/IndicateurEtapes";
+import StepIndicator from "@/components/appointments/StepIndicator";
 import { periodeReservable, type Consultation, type Periode } from "@/lib/rendez-vous";
 
 const etapes = ["Consultation", "Créneau", "Coordonnées", "Confirmation"];
@@ -61,9 +61,9 @@ export default function RendezVousForm() {
 
   return (
     <div className="booking">
-      <IndicateurEtapes
-        etapes={etapes}
-        actuelle={etape}
+      <StepIndicator
+        steps={etapes}
+        currentStep={etape}
         label="Étapes de la prise de rendez-vous"
       />
 

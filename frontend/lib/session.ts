@@ -2,13 +2,15 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { callApi, SESSION_COOKIE_NAME, type ApiResult } from "@/lib/api-client";
+import type { AgentPermission } from "@/lib/staff-accounts";
 
 /** Session de connexion : délivrée et vérifiée par l'API ; le site ne fait que garder son cookie. */
 export type Role = "beneficiary" | "agent" | "administrator";
 /** Porte d'entrée : les bénéficiaires d'un côté, le personnel (agents et administrateurs) de l'autre. */
 export type Audience = "beneficiary" | "staff";
 export type Account = { id: string; role: Role; firstName: string; lastName: string };
-type CurrentAccount = Account & { twoFactorEnabled: boolean };
+/** `agentPermissions` : vide pour un bénéficiaire ou un administrateur. */
+type CurrentAccount = Account & { twoFactorEnabled: boolean; agentPermissions: AgentPermission[] };
 
 /** Espace de chaque rôle (un compte n'a accès qu'au sien). */
 export const spacePaths: Record<Role, string> = {

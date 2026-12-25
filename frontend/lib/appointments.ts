@@ -1,3 +1,4 @@
+import { getCurrentDateTime } from "@/lib/calendar";
 import { formatLongDay, formatTime } from "@/lib/format-date-time";
 import type { PersonName } from "@/lib/person";
 
@@ -9,7 +10,31 @@ export type AgentSlotSearch = { agentId: string } & ({ appointmentId: string } |
 /** Créneau et durée, pour comparer deux rendez-vous. */
 export type OccupiedPeriod = SlotChoice & { durationInMinutes: number };
 
-export type ServiceOffering = { id: string; title: string; durationInMinutes: number };
+/** `priceInCents` : null si la prestation est gratuite. */
+export type ServiceOffering = { id: string; title: string; durationInMinutes: number; priceInCents: number | null; description: string };
+
+export type Agent = PersonName & { id: string };
+export type Attendance = "completed" | "absent";
+export type AppointmentStatus = "confirmed" | "cancelled" | Attendance;
+export const appointmentStatusLabels: Record<AppointmentStatus, string> = {
+  confirmed: "Confirmé", completed: "Effectué", absent: "Absent", cancelled: "Annulé",
+};
+
+/** Rendez-vous vu par le personnel ; les coordonnées sont masquées pour l'administrateur. */
+export type Appointment = SlotChoice & {
+  id: string;
+  endTime: string;
+  status: AppointmentStatus;
+  /** Précisions données à la réservation. */
+  notes: string;
+  cancellationReason: string | null;
+  serviceOffering: { title: string };
+  agent: Agent;
+  beneficiary: PersonName & { id: string; email: string | null; phoneNumber: string | null; hasAccount: boolean };
+  latestCaseFileReference: string | null;
+};
+/** Rendez-vous à programmer : chez l'agent connecté, ou chez un collègue s'il en a la permission. */
+export type NewAppointment = SlotChoice & { beneficiaryId: string; serviceOfferingId: string; agentId: string };
 
 /** Rendez-vous à venir d'une personne à confier à un autre agent. */
 export type TransferableAppointment = SlotChoice & {
@@ -31,6 +56,8 @@ export function doPeriodsOverlap(first: OccupiedPeriod, second: OccupiedPeriod):
   const [firstStart, secondStart] = [toMinutes(first.startTime), toMinutes(second.startTime)];
   return first.day === second.day && firstStart < secondStart + second.durationInMinutes && secondStart < firstStart + first.durationInMinutes;
 }
+
+export const hasStarted = ({ day, startTime }: SlotChoice) => `${day} ${startTime}` <= getCurrentDateTime();
 
 export const isSameSlot = (first: SlotChoice, second: SlotChoice) => first.day === second.day && first.startTime === second.startTime;
 

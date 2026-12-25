@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import ChampsCoordonnees, { type Coordonnees } from "@/components/formulaires/ChampsCoordonnees";
-import type { ContactDetails } from "@/lib/person";
+import type { ContactDetails, PersonName } from "@/lib/person";
 import { aDesErreurs, erreursFormat } from "@/lib/validation";
 
 type Options = {
@@ -36,6 +36,10 @@ export function useContactDetailsForm({ fieldPrefix, initialValues = {}, optiona
     contactDetails,
     error,
     setError,
+    /** Reprend le nom tapé dans une recherche ; un nom vide n'efface pas la saisie. */
+    fillName: ({ firstName, lastName }: PersonName) => {
+      if (firstName) setValues((previousValues) => ({ ...previousValues, prenoms: firstName, nom: lastName }));
+    },
     /** Vrai si la saisie est complète et bien formée ; sinon, l'erreur est affichée. */
     validate: (): boolean => {
       const isIncomplete = Object.entries(contactDetails).some(([fieldName, value]) => !value && fieldName !== optionalField);

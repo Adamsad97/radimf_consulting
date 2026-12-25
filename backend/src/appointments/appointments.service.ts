@@ -73,9 +73,15 @@ export class AppointmentsService {
       .addOrderBy('appointment.startTime');
     if (agentId) query.andWhere('appointment.agentId = :agentId', { agentId });
     else if (this.viewer.role === UserRole.Agent) this.limitToOwnAgenda(query);
-    return (await query.getMany()).map((appointment) =>
-      this.toResponse(appointment),
-    );
+    return this.toResponses(await query.getMany());
+  }
+
+  /** Rendez-vous ouvert depuis une notification ou le tableau de bord. */
+  async findOne(id: string) {
+    const [appointment] = await this.toResponses([
+      await this.findAccessible(id, this.dataSource.manager),
+    ]);
+    return appointment;
   }
 
   /** Collègues à qui programmer ou confier un rendez-vous. */
@@ -270,6 +276,18 @@ export class AppointmentsService {
         manager,
       );
     });
+  }
+
+  private async toResponses(appointments: Appointment[]) {
+    const latestReferences =
+      await this.beneficiariesService.findLatestReferences(
+        appointments.map(({ beneficiaryId }) => beneficiaryId),
+      );
+    return appointments.map((appointment) => ({
+      ...this.toResponse(appointment),
+      latestCaseFileReference:
+        latestReferences.get(appointment.beneficiaryId) ?? null,
+    }));
   }
 
   toResponse({

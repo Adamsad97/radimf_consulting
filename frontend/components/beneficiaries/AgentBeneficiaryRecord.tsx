@@ -22,7 +22,7 @@ export default function AgentBeneficiaryRecord({ beneficiary, events, ...caseFil
 
       <h3>Coordonnées</h3>
       <BeneficiaryContactDetails beneficiary={beneficiary} feedback={feedback}>
-        <Link href="/espace-pro/agendas/programmer" className="btn">
+        <Link href={`/espace-pro/agendas/programmer?beneficiaire=${beneficiary.id}`} className="btn">
           Programmer un rendez-vous
         </Link>
       </BeneficiaryContactDetails>

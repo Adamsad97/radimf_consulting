@@ -10,7 +10,7 @@ const pages = [
   "/mentions-legales", "/confidentialite", "/connexion", "/connexion-pro", "/mot-de-passe-oublie",
   "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous", "/espace-beneficiaire/mes-demarches/RAD-2026-0142",
   "/espace-beneficiaire/messagerie", "/espace-pro", "/espace-pro/agendas", "/espace-pro/dossiers/RAD-2026-0142",
-  "/espace-pro/beneficiaires", "/espace-pro/disponibilites", "/espace-admin", "/espace-admin/parametrage",
+  "/espace-pro/beneficiaires", "/espace-admin", "/espace-admin/parametrage",
   "/espace-admin/journal", "/espace-admin/statistiques", "/espace-admin/rapports", "/espace-admin/annonces", "/espace-admin/beneficiaires", "/espace-admin/envois", "/espace-admin/satisfaction", "/espace-admin/satisfaction/questionnaire", "/espace-admin/temoignages", "/espace-beneficiaire/avis", "/avis/AVIS-DEMO", "/espace-admin/parametrage/conservation", "/espace-admin/securite", "/espace-beneficiaire/securite", "/espace-pro/securite", "/espace-admin/ateliers", "/espace-beneficiaire/ateliers", "/espace-pro/ateliers", "/depot/DEMO-2026", "/maintenance", "/page-qui-n-existe-pas",
 ];
 
@@ -21,6 +21,8 @@ const signedInPages: [StaffMember, string][] = [
   [administrator, "/espace-admin/affectations"], [administrator, "/espace-admin/affectations/00000000-0000-4000-8000-000000000009"],
   [agent, "/espace-pro/beneficiaires"], [agent, "/espace-pro/beneficiaires/nouveau"],
   [agent, "/espace-pro/beneficiaires/00000000-0000-4000-8000-000000000012"],
+  [agent, "/espace-pro/agendas"], [agent, "/espace-pro/agendas/disponibilites"], [agent, "/espace-pro/agendas/programmer"],
+  [administrator, "/espace-admin/agendas"],
 ];
 
 /** Problèmes d'accessibilité trouvés dans la page affichée (exécuté dans le navigateur). */

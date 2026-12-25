@@ -12,5 +12,3 @@ export const motifsBlocage = creerListeReglable([
   "Formation",
   "Tâches administratives",
 ]);
-
-export const useMotifsBlocage = motifsBlocage.useListe;

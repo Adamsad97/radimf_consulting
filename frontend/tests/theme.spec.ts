@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { agendaAgent, signInAsStaff } from "./sign-in";
 
 /** Thème : préférence du système, choix gardé ; contrastes lisibles (WCAG AA) en mode clair et en mode sombre. */
 
@@ -75,7 +76,7 @@ function contrastesInsuffisants(): string[] {
 
 const pagesContraste = [
   "/", "/services", "/rendez-vous", "/contact", "/connexion", "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous",
-  "/espace-beneficiaire/mes-demarches/RAD-2026-0142", "/espace-beneficiaire/messagerie", "/espace-pro", "/espace-pro/agendas",
+  "/espace-beneficiaire/mes-demarches/RAD-2026-0142", "/espace-beneficiaire/messagerie", "/espace-pro",
   "/espace-pro/dossiers/RAD-2026-0142", "/espace-admin", "/espace-admin/comptes", "/espace-admin/journal", "/espace-admin/statistiques",
   "/espace-admin/ateliers", "/espace-admin/envois", "/espace-admin/securite", "/espace-admin/satisfaction", "/espace-admin/temoignages", "/espace-admin/parametrage",
 ];
@@ -85,6 +86,16 @@ for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as c
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto(chemin);
     await page.waitForLoadState("networkidle");
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+  });
+}
+
+for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as const) {
+  test(`contrastes en mode ${theme}, connecté : /espace-pro/agendas`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await signInAsStaff(page, agendaAgent, "/espace-pro/agendas");
+    await expect(page.locator(".agenda-appointment").first()).toBeVisible();
     expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
   });
 }

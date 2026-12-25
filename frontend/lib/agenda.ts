@@ -1,21 +1,10 @@
 /**
- * Agenda de l'agent connecté.
- * Données fictives tant que le back-end n'est pas branché.
+ * Rendez-vous fictifs des tableaux de bord et des fermetures, tant que ces écrans ne lisent pas l'API.
+ * Les agendas, eux, sont lus dans l'API (components/agenda).
  */
 
-import { semaineType } from "@/lib/disponibilites";
-import { NOMS_JOURS, agenceOuverteLe } from "@/lib/horaires";
-import { ajouterJours, depuisDateIso, minutesDe, versDateIso } from "@/lib/dates";
+import { depuisDateIso, minutesDe } from "@/lib/dates";
 import { enDatesDemo } from "@/lib/dates-demo";
-
-export type Agent = { id: string; nom: string };
-
-/** Agents autorisés (dans l'espace agent, l'agent connecté est « moi »). */
-export const agents: Agent[] = [
-  { id: "moi", nom: "Aïcha D." },
-  { id: "agent-2", nom: "Fatou S." },
-  { id: "agent-3", nom: "Karim M." },
-];
 
 export type StatutRdvAgent = "confirme" | "effectue" | "absent" | "annule";
 
@@ -37,13 +26,6 @@ export type RdvAgent = {
   /** Fiche du bénéficiaire (pour retrouver ses rendez-vous lors d'une réaffectation). */
   beneficiaireId?: string;
   dossier?: string;
-};
-
-export const libellesStatutAgent: Record<StatutRdvAgent, string> = {
-  confirme: "Confirmé",
-  effectue: "Effectué",
-  absent: "Absent",
-  annule: "Annulé",
 };
 
 const rdvs: RdvAgent[] = enDatesDemo([
@@ -83,69 +65,9 @@ export function rdvsDeLAgent(): RdvAgent[] {
   return rdvs;
 }
 
-/**
- * Nom d'un agent. Dans l'espace agent, l'agent connecté est « Vous » ;
- * dans l'espace administrateur (`vueAdmin`), chacun est désigné par son nom.
- */
-export function nomAgent(id: string, vueAdmin = false): string {
-  if (id === "moi" && !vueAdmin) return "Vous";
-  return agents.find((agent) => agent.id === id)?.nom ?? "—";
-}
-
-/** Rendez-vous d'un jour donné, triés par heure. */
-export function rdvsDuJour(liste: RdvAgent[], jour: Date): RdvAgent[] {
-  const dateIso = versDateIso(jour);
-  return liste
-    .filter((rdv) => rdv.date === dateIso)
-    .sort((premierRdv, secondRdv) => minutesDe(premierRdv.heure) - minutesDe(secondRdv.heure));
-}
-
-/** Les 7 jours (lundi → dimanche) d'une semaine. */
-export function joursSemaine(lundi: Date): Date[] {
-  return [0, 1, 2, 3, 4, 5, 6].map((decalage) => ajouterJours(lundi, decalage));
-}
-
-/**
- * Colonnes de l'agenda : les jours où l'agence ouvre, ceux où l'agent travaille
- * (week-end compris), et tout jour qui porte un rendez-vous.
- */
-export function joursAffiches(lundi: Date, liste: RdvAgent[]): Date[] {
-  // TODO : semaine type de l'agent affiché (via l'API) ; ici, celle de l'agent de démonstration.
-  const travailles = new Set(semaineType().filter((jourTravail) => jourTravail.actif).map((jourTravail) => jourTravail.jour));
-  return joursSemaine(lundi).filter((jour) => {
-    const nom = NOMS_JOURS[jour.getDay()];
-    return agenceOuverteLe(nom) || travailles.has(nom) || liste.some((rdv) => rdv.date === versDateIso(jour) && rdv.statut !== "annule");
-  });
-}
-
 /** Vrai si le rendez-vous a déjà eu lieu (ou a lieu en ce moment). */
 export function estPasse(rdv: RdvAgent, maintenant: Date): boolean {
   const debut = depuisDateIso(rdv.date);
   debut.setMinutes(minutesDe(rdv.heure));
   return debut.getTime() <= maintenant.getTime();
-}
-
-const formatJourCourt = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" });
-const formatJourMois = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-const formatJourSansAnnee = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
-
-export function jourCourt(jour: Date): string {
-  return formatJourCourt.format(jour);
-}
-
-const formatJourSemaine = new Intl.DateTimeFormat("fr-FR", { weekday: "short" });
-
-/** En-tête de colonne : « lun. » et 23. */
-export function enteteJour(jour: Date): { jourSemaine: string; numero: number } {
-  return { jourSemaine: formatJourSemaine.format(jour), numero: jour.getDate() };
-}
-
-/** « Semaine du 23 au 29 novembre 2026 » ou « du 30 novembre au 6 décembre 2026 ». */
-export function libelleSemaine(lundi: Date): string {
-  const dimanche = ajouterJours(lundi, 6);
-  const debut =
-    lundi.getMonth() === dimanche.getMonth()
-      ? String(lundi.getDate())
-      : formatJourSansAnnee.format(lundi);
-  return `Semaine du ${debut} au ${formatJourMois.format(dimanche)}`;
 }

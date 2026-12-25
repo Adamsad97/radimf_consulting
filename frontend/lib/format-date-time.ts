@@ -14,6 +14,16 @@ export const formatDay = (day: string) => dateFormat.format(toNoon(day));
 const weekdayFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
 /** « mercredi 2 décembre 2026 ». */
 export const formatLongDay = (day: string) => weekdayFormat.format(toNoon(day));
+const shortWeekdayFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "Europe/Paris" });
+/** « mer. ». */
+export const formatShortWeekday = (day: string) => shortWeekdayFormat.format(toNoon(day));
+const shortDayFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Paris" });
+/** « mer. 2 déc. ». */
+export const formatShortDay = (day: string) => shortDayFormat.format(toNoon(day));
+/** « Semaine du 23 au 29 novembre 2026 » ou « Semaine du 30 novembre au 6 décembre 2026 ». */
+export const formatWeek = (firstDay: string, lastDay: string) =>
+  `Semaine du ${firstDay.slice(0, 7) === lastDay.slice(0, 7) ? Number(firstDay.slice(8)) : formatDay(firstDay).replace(/ \d{4}$/, "")} au ${formatDay(lastDay)}`;
+
 /** « 09:00 » → « 9 h 00 ». */
 export const formatTime = (time: string) => `${Number(time.slice(0, 2))}\u00a0h\u00a0${time.slice(3, 5)}`;
 /** « 14:30:00 » → « 14 h 30 », et « 14:00:00 » → « 14 h ». */

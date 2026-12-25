@@ -10,6 +10,9 @@ import { hashSecret } from '../authentication/secret-token.js';
 import { SessionEntity } from '../authentication/session.entity.js';
 import { SignInChallenge } from '../authentication/sign-in-challenge.entity.js';
 import { Appointment } from '../appointments/appointment.entity.js';
+import { Absence } from '../availability/absence.entity.js';
+import { BlockedSlot } from '../availability/blocked-slot.entity.js';
+import { WorkWeek } from '../availability/work-week.entity.js';
 import { CaseFileType } from '../case-file-types/case-file-type.entity.js';
 import { CaseFile } from '../case-files/case-file.entity.js';
 import { validateEnvironment } from '../config/environment.js';
@@ -51,6 +54,11 @@ const NEW_AGENT_ID = '00000000-0000-4000-8000-000000000015';
 const DEPARTED_AGENT_ID = '00000000-0000-4000-8000-000000000016';
 const TRANSFERRED_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000017';
 const MOVED_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000018';
+/** Tests de la partie « Agendas » : une agente qui gère aussi les agendas des autres, et les personnes qu'elle suit. */
+const AGENDA_AGENT_ID = '00000000-0000-4000-8000-000000000040';
+const AGENDA_BENEFICIARY_IDS = [41, 42, 43].map(
+  (number) => `00000000-0000-4000-8000-0000000000${number}`,
+);
 const LEFT_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000030';
 const OTHER_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000031';
 const FOLLOWED_BENEFICIARY = {
@@ -198,6 +206,27 @@ const TEST_ACCOUNTS: Partial<UserAccount>[] = [
     email: `${firstName.toLowerCase()}.kouyate@exemple.fr`,
     referentAgentId,
   })),
+  {
+    id: AGENDA_AGENT_ID,
+    role: UserRole.Agent,
+    firstName: 'Inès',
+    lastName: 'Martin',
+    email: 'ines.m@radimf.exemple',
+    staffCode: '63904718K',
+    agentPermissions: [
+      AgentPermission.ManageOtherAgendas,
+      AgentPermission.ReassignAppointments,
+    ],
+  },
+  ...['Hawa', 'Omar', 'Léa'].map((firstName, index) => ({
+    ...FOLLOWED_BENEFICIARY,
+    id: AGENDA_BENEFICIARY_IDS[index],
+    firstName,
+    lastName: 'Traoré',
+    email: `agenda-${index}@exemple.fr`,
+    phoneNumber: `060000005${index}`,
+    referentAgentId: AGENDA_AGENT_ID,
+  })),
   // Non affectés, assez nombreux pour deux pages d'annuaire.
   ...['Adama', 'Bakary', 'Djénéba', 'Kadiatou', 'Lassana', 'Zoé'].map(
     (firstName, index) => ({
@@ -260,6 +289,16 @@ async function resetTestAccounts(dataSource: DataSource): Promise<void> {
     .delete({ userId: userAccountId });
   await dataSource.getRepository(SignInChallenge).delete({ userAccountId });
   await dataSource.getRepository(AccountLink).delete({ userAccountId });
+
+  // Avant les comptes créés pendant les tests : leurs rendez-vous empêcheraient de les supprimer.
+  const appointmentRepository = dataSource.getRepository(Appointment);
+  await appointmentRepository.delete({ agentId: userAccountId });
+  await appointmentRepository.delete({ beneficiaryId: userAccountId });
+  await dataSource.getRepository(Absence).delete({ agentId: userAccountId });
+  await dataSource
+    .getRepository(BlockedSlot)
+    .delete({ agentId: userAccountId });
+  await dataSource.getRepository(WorkWeek).delete({ agentId: userAccountId });
 
   const passwordHash = await new PasswordHasher().hash(TEST_PASSWORD);
   const accountRepository = dataSource.getRepository(UserAccount);
@@ -344,12 +383,9 @@ async function resetTestActivity(dataSource: DataSource): Promise<void> {
   });
 }
 
-/** Rendez-vous d'une heure, deux lundis plus tard : l'un des créneaux est déjà pris chez le nouvel agent. */
+/** Rendez-vous d'une heure, deux lundis plus tard : l'un des créneaux est déjà pris chez le nouvel agent. Le dernier vient d'avoir lieu. */
 async function resetTestAppointments(dataSource: DataSource): Promise<void> {
   const appointmentRepository = dataSource.getRepository(Appointment);
-  await appointmentRepository.delete({
-    beneficiaryId: In(TEST_ACCOUNTS.map(({ id }) => id)),
-  });
   const { id: serviceOfferingId } = await dataSource
     .getRepository(ServiceOffering)
     .findOneOrFail({
@@ -357,21 +393,27 @@ async function resetTestAppointments(dataSource: DataSource): Promise<void> {
       order: { createdAt: 'ASC' },
     });
   const today = getParisToday();
-  const day = addDays(today, 14 - getWeekdayIndex(today));
+  const monday = addDays(today, 14 - getWeekdayIndex(today));
   await appointmentRepository.insert(
     [
       [TRANSFERRED_BENEFICIARY_ID, PREVIOUS_AGENT_ID, '09:00', '10:00'],
       [MOVED_BENEFICIARY_ID, PREVIOUS_AGENT_ID, '10:00', '11:00'],
       [OTHER_BENEFICIARY_ID, NEW_AGENT_ID, '10:00', '11:00'],
       [LEFT_BENEFICIARY_ID, DEPARTED_AGENT_ID, '16:00', '17:00'],
-    ].map(([beneficiaryId, agentId, startTime, endTime]) => ({
-      beneficiaryId,
-      agentId,
-      startTime,
-      endTime,
-      day,
-      serviceOfferingId,
-    })),
+      [AGENDA_BENEFICIARY_IDS[0], AGENDA_AGENT_ID, '09:00', '10:00'],
+      [AGENDA_BENEFICIARY_IDS[1], AGENDA_AGENT_ID, '10:00', '11:00'],
+      [AGENDA_BENEFICIARY_IDS[2], AGENDA_AGENT_ID, '00:00', '01:00', today],
+    ].map(
+      ([beneficiaryId, agentId, startTime, endTime, day = monday], index) => ({
+        id: `00000000-0000-4000-8000-00000000005${index}`,
+        beneficiaryId,
+        agentId,
+        startTime,
+        endTime,
+        day,
+        serviceOfferingId,
+      }),
+    ),
   );
 }
 

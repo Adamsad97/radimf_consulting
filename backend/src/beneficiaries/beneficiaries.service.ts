@@ -371,7 +371,7 @@ export class BeneficiariesService {
   }
 
   /** Référence du dossier ouvert le plus récemment, pour chaque personne qui en a un. */
-  private async findLatestReferences(
+  async findLatestReferences(
     beneficiaryIds: string[],
   ): Promise<Map<string, string>> {
     const caseFiles = await this.dataSource.query<

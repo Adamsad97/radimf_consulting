@@ -1,78 +1,90 @@
 "use client";
 
-import { useState } from "react";
-import EnteteSemaine from "@/components/agenda/EnteteSemaine";
-import FenetreRdvAgent, { type Actions } from "@/components/agenda/FenetreRdvAgent";
-import GrilleSemaine from "@/components/agenda/GrilleSemaine";
-import { VueAgenda } from "@/components/agenda/VueAgenda";
+import { useEffect, useId, useState } from "react";
+import { fetchAgendaWeek, type AgendaWeek } from "@/app/actions/appointments";
+import AppointmentDialog from "@/components/agenda/AppointmentDialog";
+import WeekGrid from "@/components/agenda/WeekGrid";
+import WeekHeader from "@/components/agenda/WeekHeader";
+import Champ from "@/components/ui/Champ";
 import Message from "@/components/ui/Message";
-import { joursSemaine, libellesStatutAgent, nomAgent, rdvsDeLAgent, type RdvAgent } from "@/lib/agenda";
-import { ajouterJours, debutSemaine, depuisDateIso, versDateIso } from "@/lib/dates";
-import { jourLong } from "@/lib/rendez-vous";
-import { finirPhrase } from "@/lib/texte";
+import type { Agent, Appointment } from "@/lib/appointments";
+import { getMonday, getToday, getWeekDays, shiftDay } from "@/lib/calendar";
+import { getFullName } from "@/lib/person";
 
 type Props = {
-  /** Date et heure de la visite (ISO), fournies par le serveur. */
-  maintenant: string;
-  /** Agent dont l'agenda est affiché (par défaut, l'agent connecté). */
-  agentId?: string;
-  /** Affiché dans l'espace administrateur (intervention à la demande d'un agent). */
-  vueAdmin?: boolean;
-  /** Rendez-vous dont la fiche s'ouvre d'emblée (lien depuis le tableau de bord). */
-  rdvOuvert?: string;
+  viewerId: string;
+  isAdministrator: boolean;
+  /** Agents dont la personne connectée peut ouvrir l'agenda ; vide : seulement le sien. */
+  agents: Agent[];
+  /** Agents à qui un rendez-vous peut être confié. */
+  activeAgents: Agent[];
+  canReassign: boolean;
+  /** Jours d'ouverture de l'agence, du lundi au dimanche. */
+  openingDays: boolean[];
+  cancellationReasons: string[];
+  initialAppointment: Appointment | null;
 };
 
-/**
- * Agenda d'un agent : vue semaine et gestion des rendez-vous.
- * Aucun changement réel tant que le back-end n'est pas branché.
- */
-export default function Agenda({ maintenant: maintenantIso, agentId = "moi", vueAdmin = false, rdvOuvert }: Props) {
-  const maintenant = new Date(maintenantIso);
-  const semaineActuelle = debutSemaine(maintenant);
-  // Fiche demandée par le lien : l'agenda s'ouvre sur sa semaine, fiche affichée.
-  const [rdvInitial] = useState(() => rdvsDeLAgent().find((rdv) => rdv.id === rdvOuvert && rdv.agentId === agentId) ?? null);
-  const [lundi, setLundi] = useState(() => (rdvInitial ? debutSemaine(depuisDateIso(rdvInitial.date)) : semaineActuelle));
-  const [rdvs, setRdvs] = useState<RdvAgent[]>(rdvsDeLAgent);
-  const [ouvert, setOuvert] = useState<RdvAgent | null>(rdvInitial);
-  const [retour, setRetour] = useState<string | null>(null);
+/** Agenda d'un agent : semaine lue dans l'API et gestion des rendez-vous. */
+export default function Agenda({ viewerId, isAdministrator, agents, activeAgents, canReassign, openingDays, cancellationReasons, initialAppointment }: Props) {
+  const agentFieldId = useId();
+  const [today] = useState(getToday);
+  const [agentId, setAgentId] = useState(() =>
+    agents.find(({ id }) => id === initialAppointment?.agent.id)?.id ?? (isAdministrator ? agents[0].id : viewerId));
+  const [monday, setMonday] = useState(getMonday(initialAppointment?.day ?? today));
+  const [openedAppointment, setOpenedAppointment] = useState(initialAppointment);
+  const [successText, setSuccessText] = useState<string | null>(null);
+  const [week, setWeek] = useState<{ key: string; content: AgendaWeek } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  /** Change après chaque action : la semaine est alors relue. */
+  const [readCount, setReadCount] = useState(0);
+  const weekKey = `${agentId} ${monday}`;
+  const isOwnAgenda = agentId === viewerId;
+  const content = week?.key === weekKey ? week.content : null;
 
-  // Rendez-vous de l'agent affiché (un rendez-vous réaffecté quitte son agenda).
-  const mesRdvs = rdvs.filter((rdv) => rdv.agentId === agentId);
-  const semaine = new Set(joursSemaine(lundi).map(versDateIso));
-  const nombre = mesRdvs.filter((rdv) => semaine.has(rdv.date) && rdv.statut !== "annule").length;
+  // Relancée aussi au retour sur la page : un rendez-vous a pu être programmé entre-temps.
+  useEffect(() => {
+    let isOutdated = false;
+    fetchAgendaWeek(agentId, isOwnAgenda, monday, shiftDay(monday, 6)).then((result) => {
+      if (isOutdated) return;
+      setError(result.error);
+      if (result.error === null) setWeek({ key: weekKey, content: result.data });
+    });
+    return () => { isOutdated = true; };
+  }, [agentId, isOwnAgenda, monday, weekKey, readCount]);
 
-  function modifier(id: string, changements: Partial<RdvAgent>, message: string) {
-    // TODO : enregistrer la modification via l'API (bénéficiaire et agents notifiés ;
-    // une intervention de l'administrateur est inscrite au journal d'activité).
-    setRdvs((liste) => liste.map((rdv) => (rdv.id === id ? { ...rdv, ...changements } : rdv)));
-    setRetour(message);
-    setOuvert(null);
+  /** Enregistre un changement : la fenêtre se ferme s'il est accepté, et affiche l'erreur sinon. */
+  async function change(action: () => Promise<string | null>, text: string): Promise<string | null> {
+    const actionError = await action();
+    setReadCount((count) => count + 1);
+    if (actionError === null) {
+      setSuccessText(text);
+      setOpenedAppointment(null);
+    }
+    return actionError;
   }
 
-  const actions: Actions = {
-    deplacer: (rdv, jour, heure) =>
-      modifier(rdv.id, { date: versDateIso(jour), heure }, `Rendez-vous avec ${rdv.beneficiaire.nom} déplacé au ${jourLong(jour)} à ${heure}.`),
-    reaffecter: (rdv, agentId) =>
-      modifier(rdv.id, { agentId }, finirPhrase(`Rendez-vous avec ${rdv.beneficiaire.nom} réaffecté à ${nomAgent(agentId, vueAdmin)}`)),
-    annuler: (rdv, motif) =>
-      modifier(rdv.id, { statut: "annule", motifAnnulation: motif }, `Rendez-vous avec ${rdv.beneficiaire.nom} annulé (${motif}).`),
-    statut: (rdv, statut) =>
-      modifier(rdv.id, { statut }, `Rendez-vous avec ${rdv.beneficiaire.nom} marqué « ${libellesStatutAgent[statut].toLowerCase()} ».`),
-  };
+  // L'agent connecté se retrouve en premier, sous le nom « Vous ».
+  const sortedAgents = [...agents].sort((first, second) => Number(second.id === viewerId) - Number(first.id === viewerId));
 
   return (
-    <VueAgenda value={vueAdmin ? "admin" : "agent"}>
-      {retour && <Message type="succes">{retour}</Message>}
-      <EnteteSemaine
-        lundi={lundi}
-        nombre={nombre}
-        onPrecedente={() => setLundi(ajouterJours(lundi, -7))}
-        onActuelle={() => setLundi(semaineActuelle)}
-        onSuivante={() => setLundi(ajouterJours(lundi, 7))}
-        liensAgent={!vueAdmin}
-      />
-      <GrilleSemaine lundi={lundi} aujourdhui={versDateIso(maintenant)} rdvs={mesRdvs} onOuvrir={setOuvert} />
-      <FenetreRdvAgent rdv={ouvert} maintenant={maintenant} actions={actions} onFermer={() => setOuvert(null)} />
-    </VueAgenda>
+    <>
+      {agents.length > 0 && (
+        <Champ id={agentFieldId} label="Agenda de l'agent">
+          <select id={agentFieldId} value={agentId} onChange={(event) => setAgentId(event.target.value)}>
+            {sortedAgents.map((agent) => <option key={agent.id} value={agent.id}>{agent.id === viewerId ? "Vous" : getFullName(agent)}</option>)}
+          </select>
+        </Champ>
+      )}
+      {successText && <Message type="succes">{successText}</Message>}
+      <WeekHeader monday={monday} appointmentCount={content && content.appointments.filter(({ status }) => status !== "cancelled").length}
+        hasAgentLinks={!isAdministrator} onChange={setMonday} currentMonday={getMonday(today)} />
+      {error && <Message type="alerte">{error}</Message>}
+      <WeekGrid today={today} appointments={content?.appointments ?? null} onOpen={setOpenedAppointment}
+        days={getWeekDays(monday).filter((day, index) => openingDays[index] || content?.workDays[index].isOpen
+          || content?.appointments.some((appointment) => appointment.day === day && appointment.status !== "cancelled"))} />
+      <AppointmentDialog appointment={openedAppointment} viewerId={viewerId} activeAgents={activeAgents} canReassign={canReassign}
+        cancellationReasons={cancellationReasons} onChange={change} onClose={() => setOpenedAppointment(null)} />
+    </>
   );
 }

@@ -49,6 +49,6 @@ export default async function AssignmentGroup({ agents, groupId, selectedId }: P
     <BeneficiaryReassignment key={`${groupId}-${selectedId}`} agent={agent} beneficiaries={beneficiaries.data} selectedId={selectedId}
       substitute={agents.find(({ id }) => id === agent?.substituteAccountId) ?? null}
       possibleAgents={agents.filter(({ id, status }) => status === "active" && id !== groupId).map(({ id, firstName, lastName }) => ({ id, firstName, lastName }))}
-      serviceOfferings={serviceOfferings.data.map(({ id, title, durationInMinutes }) => ({ id, title, durationInMinutes }))} />
+      serviceOfferings={serviceOfferings.data} />
   );
 }
