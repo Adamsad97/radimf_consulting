@@ -1,7 +1,7 @@
 import SlotPicker from "@/components/appointments/SlotPicker";
 import Message from "@/components/ui/Message";
-import type { ServiceOffering, SlotChoice, SlotSearch } from "@/lib/appointments";
-import { libelleDuree } from "@/lib/prestations";
+import type { SlotChoice, SlotSearch } from "@/lib/appointments";
+import { formatDuration, type ServiceOffering } from "@/lib/service-offerings";
 
 type Props = {
   serviceOffering: ServiceOffering;
@@ -19,7 +19,7 @@ export default function SlotStep({ serviceOffering: { title, durationInMinutes }
   return (
     <>
       <h2>Jour et créneau</h2>
-      <p className="hint">{title} · {libelleDuree(durationInMinutes)}</p>
+      <p className="hint">{title} · {formatDuration(durationInMinutes)}</p>
       {error && <Message type="alerte">{error}</Message>}
       <SlotPicker search={search} chosenSlot={chosenSlot} onChoose={onChoose} onDayChange={() => onChoose(null)} />
       <div className="booking-actions">

@@ -27,7 +27,8 @@ const signedInPages: [StaffMember | "beneficiary", string][] = [
   ["beneficiary", "/espace-beneficiaire/mes-demarches"], ["beneficiary", getMyCaseFilePath(109)], ["beneficiary", "/espace-beneficiaire/documents"], ["beneficiary", "/espace-beneficiaire/deposer-une-piece"],
   [agendaAgent, "/espace-pro/messagerie"], [agendaAgent, "/espace-pro/notifications"], ["beneficiary", "/espace-beneficiaire/messagerie"], ["beneficiary", "/espace-beneficiaire/notifications"],
   [administrator, "/espace-admin/ateliers"], [agendaAgent, "/espace-pro/ateliers"], ["beneficiary", "/espace-beneficiaire/ateliers"],
-  [administrator, "/espace-admin/satisfaction"], [administrator, "/espace-admin/satisfaction/questionnaire"], [administrator, "/espace-admin/temoignages"], [administrator, "/espace-admin/annonces"], ["beneficiary", "/espace-beneficiaire/avis"],
+  [administrator, "/espace-admin/satisfaction"], [administrator, "/espace-admin/satisfaction/questionnaire"], [administrator, "/espace-admin/temoignages"], [administrator, "/espace-admin/annonces"],
+  [administrator, "/espace-admin/parametrage/agence"], [administrator, "/espace-admin/parametrage/horaires"], [administrator, "/espace-admin/parametrage/fermetures"], [administrator, "/espace-admin/parametrage/tarifs"], ["beneficiary", "/espace-beneficiaire/avis"],
 ];
 
 /** Problèmes d'accessibilité trouvés dans la page affichée (exécuté dans le navigateur). */

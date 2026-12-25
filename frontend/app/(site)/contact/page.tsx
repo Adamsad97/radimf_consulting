@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ContactForm from "@/components/contact/ContactForm";
-import { site } from "@/lib/site";
+import { fetchAgency } from "@/lib/fetch-agency";
 import Bandeau from "@/components/ui/Bandeau";
 
 export const metadata: Metadata = {
@@ -8,7 +8,8 @@ export const metadata: Metadata = {
   description: "Contactez RADIMF par téléphone, par e-mail ou par le formulaire, où que vous soyez en France : présentez votre besoin pour organiser un premier échange.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const agency = await fetchAgency();
   return (
     <>
       <Bandeau surtitre="Échangeons" titre="Contact et rendez-vous">
@@ -23,10 +24,10 @@ export default function ContactPage() {
               <p>
                 <strong>RADIMF Services & Consulting</strong>
               </p>
-              {site.adresse && <p>{site.adresse}</p>}
-              <p>{site.location}</p>
-              <p>{site.phone}</p>
-              <p>{site.email}</p>
+              {agency.postalAddress && <p>{agency.postalAddress}</p>}
+              <p>{agency.serviceArea}</p>
+              <p>{agency.phoneNumber}</p>
+              <p>{agency.email}</p>
               <p className="note">
                 Ne transmettez pas de documents sensibles par ce formulaire.
               </p>

@@ -46,11 +46,6 @@
     @apply mb-2;
   }
 
-  /* Paramétrage : réglage pas encore disponible */
-  .reglage-a-venir {
-    @apply opacity-70;
-  }
-
   /* Paramétrage : délais */
   .delais {
     @apply mb-4 flex flex-col gap-3;
@@ -114,8 +109,8 @@
     @apply cursor-not-allowed opacity-40;
   }
 
-  /* Paramétrage : fermetures (l'avertissement passe sous les dates) */
-  .fermeture {
+  /* Paramétrage : fermeture avec des rendez-vous à déplacer (l'avertissement passe sous les dates) */
+  .file-with-warning {
     @apply items-start;
   }
 
@@ -150,7 +145,7 @@
   }
 
   .apercu-modele-titre {
-    @apply mb-1 block font-bold text-gris;
+    @apply mb-1 block font-bold text-gris-sur-teinte;
   }
 
   .apercu-modele p {

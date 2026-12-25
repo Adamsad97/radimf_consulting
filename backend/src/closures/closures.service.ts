@@ -26,10 +26,27 @@ export class ClosuresService {
     private readonly notificationsService: NotificationsService,
   ) {}
 
-  findAll(): Promise<Closure[]> {
-    return this.dataSource
-      .getRepository(Closure)
-      .find({ order: { firstDay: 'ASC' } });
+  /** En cours ou à venir. `appointmentCount` : rendez-vous déjà pris, à déplacer. */
+  async findUpcoming(): Promise<(Closure & { appointmentCount: number })[]> {
+    const today = getParisToday();
+    const closures = await this.dataSource.getRepository(Closure).find({
+      where: { lastDay: MoreThanOrEqual(today) },
+      order: { firstDay: 'ASC' },
+    });
+    return Promise.all(
+      closures.map(async ({ id, firstDay, lastDay, reason }) => ({
+        id,
+        firstDay,
+        lastDay,
+        reason,
+        appointmentCount: await this.dataSource
+          .getRepository(Appointment)
+          .countBy({
+            day: Between(firstDay > today ? firstDay : today, lastDay),
+            status: AppointmentStatus.Confirmed,
+          }),
+      })),
+    );
   }
 
   /** Jours fermés à venir, sans le motif : il ne concerne que le personnel. */
@@ -58,7 +75,7 @@ export class ClosuresService {
     return addedClosure;
   }
 
-  /** Les jours déjà fermés ne sont pas ajoutés deux fois. */
+  /** Les jours passés ou déjà fermés ne sont pas ajoutés. */
   async addPublicHolidays(year: number): Promise<Closure[]> {
     const addedClosures = await this.dataSource.transaction(async (manager) => {
       // Un double clic ne doit pas ajouter deux fois les mêmes jours.
@@ -67,6 +84,7 @@ export class ClosuresService {
       const newClosures = listFrenchPublicHolidays(year)
         .filter(
           ({ date }) =>
+            date >= getParisToday() &&
             !closures.some(
               ({ firstDay, lastDay }) => firstDay <= date && date <= lastDay,
             ),

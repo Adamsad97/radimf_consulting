@@ -1,9 +1,10 @@
 import AppointmentScheduling from "@/components/scheduling/AppointmentScheduling";
 import ApiFailureMessage from "@/components/ui/ApiFailureMessage";
 import { callApi } from "@/lib/api-client";
-import type { Agent, ServiceOffering } from "@/lib/appointments";
+import type { Agent } from "@/lib/appointments";
 import type { Beneficiary } from "@/lib/beneficiaries";
 import { fetchCurrentAccount } from "@/lib/session";
+import type { ServiceOffering } from "@/lib/service-offerings";
 
 /** Lit ce qu'il faut pour programmer un rendez-vous ; `beneficiaryId` vient de la fiche d'un bénéficiaire. À placer dans <Suspense>. */
 export default async function SchedulingContent({ beneficiaryId }: { beneficiaryId: Promise<string | undefined> }) {

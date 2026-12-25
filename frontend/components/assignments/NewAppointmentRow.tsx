@@ -2,9 +2,9 @@
 
 import { useId } from "react";
 import AgentSlotPicker from "@/components/appointments/AgentSlotPicker";
-import { describeSlot, type OccupiedPeriod, type ServiceOffering, type SlotChoice } from "@/lib/appointments";
+import { describeSlot, type OccupiedPeriod, type SlotChoice } from "@/lib/appointments";
 import { getFullName, type PersonName } from "@/lib/person";
-import { libelleDuree } from "@/lib/prestations";
+import { formatDuration, type ServiceOffering } from "@/lib/service-offerings";
 
 type Beneficiary = PersonName & { id: string };
 /** Premier rendez-vous avec le nouvel agent, en préparation. */
@@ -51,7 +51,7 @@ export default function NewAppointmentRow({ beneficiary, newAppointment, newAgen
           <label htmlFor={serviceFieldId} className="recherche-label">Type de consultation</label>
           <select id={serviceFieldId} className="new-appointment-service" value={newAppointment.serviceOffering.id}
             onChange={(event) => chooseService(serviceOfferings.find(({ id }) => id === event.target.value))}>
-            {serviceOfferings.map(({ id, title, durationInMinutes }) => <option key={id} value={id}>{title} ({libelleDuree(durationInMinutes)})</option>)}
+            {serviceOfferings.map(({ id, title, durationInMinutes }) => <option key={id} value={id}>{title} ({formatDuration(durationInMinutes)})</option>)}
           </select>
           <AgentSlotPicker key={newAppointment.serviceOffering.id} search={{ agentId: newAgentId, serviceOfferingId: newAppointment.serviceOffering.id }}
             agentName={newAgentName} durationInMinutes={newAppointment.serviceOffering.durationInMinutes} chosenSlot={newAppointment.chosenSlot}

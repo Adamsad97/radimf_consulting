@@ -1,19 +1,8 @@
-/**
- * Coordonnées de l'agence : source unique (en-tête, pied de page, page Contact,
- * messages automatiques…), définie par l'administrateur (Paramétrage › Coordonnées de l'agence).
- * TODO : récupérées via l'API une fois le back-end branché.
- */
+/** Identité du site ; les coordonnées de l'agence, réglables, sont dans lib/agency.ts. */
 export const site = {
-  name: "RADIMF",
   tagline: "SERVICES & CONSULTING",
-  slogan: "Le bon chemin ensemble.",
   /** Adresse publique du site (liens du sitemap, aperçus de partage). TODO : nom de domaine à définir (variable SITE_URL). */
   url: process.env.SITE_URL ?? "http://localhost:3000",
-  /** Adresse postale (affichée seulement si elle est renseignée). TODO : adresse à fournir. */
-  adresse: "",
-  location: "Poitiers · partout en France",
-  phone: "06 58 00 79 28",
-  email: "radimf.conseils@outlook.com",
 };
 
 /**

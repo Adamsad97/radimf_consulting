@@ -27,6 +27,7 @@ import {
 } from './insert-test-messages.js';
 import { insertTestAnnouncements } from './insert-test-announcements.js';
 import { insertTestSatisfaction } from './insert-test-satisfaction.js';
+import { insertTestSettings } from './insert-test-settings.js';
 import { insertTestWorkshops } from './insert-test-workshops.js';
 import {
   addDays,
@@ -483,6 +484,7 @@ try {
     environment.DOCUMENTS_DIRECTORY,
   );
   await resetTestAppointments(dataSource);
+  await insertTestSettings(dataSource);
 } finally {
   await dataSource.destroy();
 }

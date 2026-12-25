@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import LigneInfo from "@/components/ui/LigneInfo";
 import Message from "@/components/ui/Message";
-import type { ServiceOffering, SlotChoice } from "@/lib/appointments";
+import type { SlotChoice } from "@/lib/appointments";
 import { formatLongDay, formatTime } from "@/lib/format-date-time";
 import { formatPhoneNumber, getFullName, type PersonName } from "@/lib/person";
-import { libelleDuree, libellePrix } from "@/lib/prestations";
+import { formatDuration, formatPrice, type ServiceOffering } from "@/lib/service-offerings";
 
 type Props = {
   serviceOffering: ServiceOffering;
@@ -26,7 +26,7 @@ export default function SummaryStep({ serviceOffering: { title, durationInMinute
     <>
       <h2>Récapitulatif</h2>
       <LigneInfo label="Consultation"><strong>{title}</strong></LigneInfo>
-      <LigneInfo label="Durée · tarif"><strong>{libelleDuree(durationInMinutes)} · {libellePrix(priceInCents && priceInCents / 100)}</strong></LigneInfo>
+      <LigneInfo label="Durée · tarif"><strong>{formatDuration(durationInMinutes)} · {formatPrice(priceInCents)}</strong></LigneInfo>
       <LigneInfo label="Date"><strong>{formatLongDay(slot.day)}</strong></LigneInfo>
       <LigneInfo label="Heure"><strong>{formatTime(slot.startTime)}</strong></LigneInfo>
       <LigneInfo label="Nom"><strong>{getFullName(person)}</strong></LigneInfo>

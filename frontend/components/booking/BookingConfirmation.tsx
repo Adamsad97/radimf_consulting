@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { describeSlot, type ServiceOffering, type SlotChoice } from "@/lib/appointments";
+import { describeSlot, type SlotChoice } from "@/lib/appointments";
+import type { ServiceOffering } from "@/lib/service-offerings";
 
 type Props = {
   serviceOffering: ServiceOffering;

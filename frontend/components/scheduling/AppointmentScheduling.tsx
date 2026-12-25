@@ -11,10 +11,11 @@ import { useContactDetailsForm } from "@/components/forms/useContactDetailsForm"
 import PersonStep from "@/components/scheduling/PersonStep";
 import SchedulingConfirmation from "@/components/scheduling/SchedulingConfirmation";
 import LigneInfo from "@/components/ui/LigneInfo";
-import type { Agent, ServiceOffering, SlotChoice } from "@/lib/appointments";
+import type { Agent, SlotChoice } from "@/lib/appointments";
 import type { Beneficiary } from "@/lib/beneficiaries";
 import { aucuneInvitation, invitationValide, type Invitation } from "@/lib/invitation";
 import { getFullName } from "@/lib/person";
+import type { ServiceOffering } from "@/lib/service-offerings";
 
 const steps = ["Personne", "Consultation", "Créneau", "Confirmation"];
 

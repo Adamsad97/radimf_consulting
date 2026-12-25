@@ -5,7 +5,7 @@
  * Données fictives tant que le back-end n'est pas branché.
  */
 
-import { site } from "@/lib/site";
+import { defaultAgency } from "@/lib/agency";
 
 type Variable = { cle: string; description: string; exemple: string };
 
@@ -18,8 +18,8 @@ export const variables: Variable[] = [
   { cle: "pièce", description: "Document demandé", exemple: "Justificatif de domicile" },
   { cle: "motif", description: "Motif du refus d'une pièce", exemple: "document illisible" },
   { cle: "lien", description: "Lien personnel (activation, mot de passe, dépôt)", exemple: "radimf.fr/l/Ab3x9" },
-  { cle: "agence", description: "Nom de l'agence", exemple: site.name },
-  { cle: "téléphone", description: "Téléphone de l'agence", exemple: site.phone },
+  { cle: "agence", description: "Nom de l'agence", exemple: defaultAgency.name },
+  { cle: "téléphone", description: "Téléphone de l'agence", exemple: defaultAgency.phoneNumber },
 ];
 
 export type ModeleMessage = {

@@ -5,7 +5,7 @@ import LigneInfo from "@/components/ui/LigneInfo";
 import Message from "@/components/ui/Message";
 import { appointmentStatusLabels, describeSlot, getDurationInMinutes, hasStarted, type Appointment, type Attendance } from "@/lib/appointments";
 import { formatPhoneNumber, getFullName } from "@/lib/person";
-import { libelleDuree } from "@/lib/prestations";
+import { formatDuration } from "@/lib/service-offerings";
 import { majuscule } from "@/lib/texte";
 
 export type AppointmentAction = "move" | "reassign" | "cancel";
@@ -31,7 +31,7 @@ export default function AppointmentDetails({ appointment, titleId, viewerId, can
     <>
       <h2 id={titleId}>{majuscule(describeSlot(appointment))}</h2>
       <LigneInfo label="Consultation">
-        <strong>{serviceOffering.title} · {libelleDuree(getDurationInMinutes(appointment))}</strong>
+        <strong>{serviceOffering.title} · {formatDuration(getDurationInMinutes(appointment))}</strong>
       </LigneInfo>
       <LigneInfo label="Bénéficiaire">
         <strong>

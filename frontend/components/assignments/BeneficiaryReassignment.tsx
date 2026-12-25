@@ -7,10 +7,11 @@ import ReassignmentBar from "@/components/assignments/ReassignmentBar";
 import ReassignmentDialog from "@/components/assignments/ReassignmentDialog";
 import LienRetour from "@/components/ui/LienRetour";
 import Message from "@/components/ui/Message";
-import type { ServiceOffering, TransferableAppointment } from "@/lib/appointments";
+import type { TransferableAppointment } from "@/lib/appointments";
 import type { AssignedBeneficiary } from "@/lib/assignments";
 import { getFullName, type PersonName } from "@/lib/person";
 import type { StaffAccount } from "@/lib/staff-accounts";
+import type { ServiceOffering } from "@/lib/service-offerings";
 
 type Props = {
   /** Agent qui suit ces bénéficiaires ; null : non affectés. */

@@ -12,8 +12,6 @@ export type SlotSearch = AgentSlotSearch | { serviceOfferingId: string } | { own
 /** Créneau et durée, pour comparer deux rendez-vous. */
 export type OccupiedPeriod = SlotChoice & { durationInMinutes: number };
 
-/** `priceInCents` : null si la prestation est gratuite. */
-export type ServiceOffering = { id: string; title: string; durationInMinutes: number; priceInCents: number | null; description: string; isBookableOnline: boolean };
 
 export type Agent = PersonName & { id: string };
 export type Attendance = "completed" | "absent";

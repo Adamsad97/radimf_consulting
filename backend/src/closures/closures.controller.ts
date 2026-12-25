@@ -39,8 +39,8 @@ export class ClosuresController {
 
   @AllowRoles(UserRole.Agent, UserRole.Administrator)
   @Get('closures')
-  findAll() {
-    return this.closuresService.findAll();
+  findUpcoming() {
+    return this.closuresService.findUpcoming();
   }
 
   @AllowRoles(UserRole.Administrator)

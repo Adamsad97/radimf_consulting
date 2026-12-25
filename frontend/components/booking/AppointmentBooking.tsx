@@ -10,8 +10,9 @@ import BookingConfirmation from "@/components/booking/BookingConfirmation";
 import BookingDetailsStep from "@/components/booking/BookingDetailsStep";
 import { useContactDetailsForm } from "@/components/forms/useContactDetailsForm";
 import Message from "@/components/ui/Message";
-import type { ServiceOffering, SlotChoice } from "@/lib/appointments";
+import type { SlotChoice } from "@/lib/appointments";
 import type { PersonName } from "@/lib/person";
+import type { ServiceOffering } from "@/lib/service-offerings";
 
 type Props = {
   serviceOfferings: ServiceOffering[];

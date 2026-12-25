@@ -45,11 +45,12 @@ for (const path of ["/espace-pro/agendas", "/espace-pro/agendas/disponibilites",
   });
 }
 
-for (const [person, path] of [[caseFileAgent, "/espace-pro/dossiers"], [caseFileAgent, getCaseFilePath(103)], [administrator, "/espace-admin/dossiers"], [administrator, "/espace-admin/ateliers"], [administrator, "/espace-admin/satisfaction"], [administrator, "/espace-admin/satisfaction/questionnaire"], [administrator, "/espace-admin/temoignages"], [administrator, "/espace-admin/annonces"]] as const) {
+for (const [person, path] of [[caseFileAgent, "/espace-pro/dossiers"], [caseFileAgent, getCaseFilePath(103)], [administrator, "/espace-admin/dossiers"], [administrator, "/espace-admin/ateliers"], [administrator, "/espace-admin/satisfaction"], [administrator, "/espace-admin/satisfaction/questionnaire"], [administrator, "/espace-admin/temoignages"], [administrator, "/espace-admin/annonces"],
+  [administrator, "/espace-admin/parametrage/agence"], [administrator, "/espace-admin/parametrage/horaires"], [administrator, "/espace-admin/parametrage/fermetures"], [administrator, "/espace-admin/parametrage/tarifs"]] as const) {
   test(`pas de débordement horizontal, listes : ${path}`, async ({ page }) => {
     test.slow();
     await signInAsStaff(page, person, path);
-    await expect(page.locator(".case-file-card, .piece, .demande, .workshop").first()).toBeVisible();
+    await expect(page.locator(".case-file-card, .piece, .demande, .workshop, .apercu-modele, .week-day, .file").first()).toBeVisible();
     await expectNoOverflow(page);
   });
 }

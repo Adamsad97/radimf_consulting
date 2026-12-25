@@ -6,12 +6,18 @@ import { etatCompte, type EtatCompte, libellesEtat, listeComptes, nomCompte } fr
 import { ajouterJours, depuisDateIso, versDateIso } from "@/lib/dates";
 import { tousLesDossiers } from "@/lib/dossiers-agent";
 import { listeEnvois } from "@/lib/envois";
-import { listeFermetures } from "@/lib/fermetures";
 import { lireJournal, publicDe } from "@/lib/journal";
 import { jourLong } from "@/lib/rendez-vous";
 import { initiales, nombre } from "@/lib/texte";
 import { listeBeneficiaires } from "@/lib/beneficiaires";
+import { enDatesDemo } from "@/lib/dates-demo";
 import { parSemaine, evolution, semaineEnCours, type Alerte, type EntreeActivite } from "@/lib/tableau-de-bord";
+
+/** Fermetures fictives, tant que le tableau de bord ne lit pas l'API. */
+const fermetures = enDatesDemo([
+  { id: "f-1", du: "2026-12-04", au: "2026-12-04", motif: "Formation de toute l'équipe" },
+  { id: "f-2", du: "2026-12-25", au: "2026-12-25", motif: "Travaux dans les locaux" },
+]);
 
 /** Bénéficiaires : ceux qui ont un compte en ligne (inscrits), et ceux suivis sans compte (à l'agence). */
 function beneficiairesInscrits() {
@@ -106,7 +112,7 @@ export function donneesAdmin(maintenant: Date) {
           lien: { href: `/espace-admin/affectations/${NON_AFFECTES}`, libelle: "Affecter" },
         }]
       : []),
-    ...listeFermetures()
+    ...fermetures
       .filter((fermeture) => fermeture.au >= aujourdhui)
       .map((fermeture) => ({
         fermeture,

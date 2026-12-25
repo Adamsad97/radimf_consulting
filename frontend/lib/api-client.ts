@@ -51,7 +51,8 @@ async function requestApi(method: Method, path: string, body?: object, { visitor
   } catch (error) {
     // Préchargement interrompu par Next.js : ce n'est pas une panne de l'API.
     unstable_rethrow(error);
-    console.error(`API injoignable : ${method} ${path}`, error);
+    const isInterruptedByNext = error instanceof Error && error.name === "AbortError" && !controller.signal.aborted;
+    if (!isInterruptedByNext) console.error(`API injoignable : ${method} ${path}`, error);
     return null;
   } finally {
     clearTimeout(timer);

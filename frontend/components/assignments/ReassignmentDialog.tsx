@@ -8,10 +8,11 @@ import ScheduledAppointments from "@/components/assignments/ScheduledAppointment
 import TransferRow, { type Transfer } from "@/components/assignments/TransferRow";
 import Fenetre from "@/components/ui/Fenetre";
 import Message from "@/components/ui/Message";
-import { getDurationInMinutes, isSameSlot, type OccupiedPeriod, type ServiceOffering, type TransferableAppointment } from "@/lib/appointments";
+import { getDurationInMinutes, isSameSlot, type OccupiedPeriod, type TransferableAppointment } from "@/lib/appointments";
 import { rememberOutcome, type AssignedBeneficiary, type ScheduledAppointment } from "@/lib/assignments";
 import { getFullName, type PersonName } from "@/lib/person";
 import { nombre } from "@/lib/texte";
+import type { ServiceOffering } from "@/lib/service-offerings";
 
 /** Au-delà, les bénéficiaires sans rendez-vous sont résumés en une ligne (réaffectation groupée). */
 const MAXIMUM_UNSCHEDULED_ROWS = 5;

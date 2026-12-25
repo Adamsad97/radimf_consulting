@@ -3,7 +3,7 @@ import ChoosePasswordForm from "@/components/authentication/ChoosePasswordForm";
 import Message from "@/components/ui/Message";
 import { accountLinkLifetimes, checkAccountLink, type AccountLinkPurpose } from "@/lib/account-links";
 import { describeApiFailure } from "@/lib/api-client";
-import { site } from "@/lib/site";
+import { fetchAgency } from "@/lib/fetch-agency";
 import { finirPhrase } from "@/lib/texte";
 
 type Props = {
@@ -21,6 +21,7 @@ export default async function AccountLinkContent({ purpose, token }: Props) {
   const isInvitation = purpose === "invitation";
 
   if (link.data.status !== "valid") {
+    const { phoneNumber } = await fetchAgency();
     const isExpired = link.data.status === "expired";
     return (
       <>
@@ -32,7 +33,7 @@ export default async function AccountLinkContent({ purpose, token }: Props) {
         </p>
         {isInvitation ? (
           <p>
-            Demandez une nouvelle invitation à votre agent RADIMF, ou appelez le <strong>{site.phone}</strong>.
+            Demandez une nouvelle invitation à votre agent RADIMF, ou appelez le <strong>{phoneNumber}</strong>.
           </p>
         ) : (
           <p>Vous pouvez demander un nouveau lien.</p>

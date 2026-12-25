@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Bandeau from "@/components/ui/Bandeau";
 import { mentionsLegales as m, ouACompleter } from "@/lib/mentions-legales";
-import { site } from "@/lib/site";
+import { fetchAgency } from "@/lib/fetch-agency";
 
 export const metadata: Metadata = {
   title: "Confidentialité",
@@ -12,7 +12,8 @@ export const metadata: Metadata = {
  * Politique de confidentialité, décrite d'après ce que fait réellement la plateforme.
  * TODO : à faire relire et valider avant la mise en ligne.
  */
-export default function ConfidentialitePage() {
+export default async function ConfidentialitePage() {
+  const agency = await fetchAgency();
   return (
     <>
       <Bandeau surtitre="Vos données" titre="Confidentialité">
@@ -22,8 +23,8 @@ export default function ConfidentialitePage() {
         <div className="wrap texte-legal">
           <h2>Responsable du traitement</h2>
           <p>
-            {ouACompleter(m.raisonSociale)} ({site.name}), {ouACompleter(m.adresseSiege || site.adresse)}. Contact :{" "}
-            {site.email}.
+            {ouACompleter(m.raisonSociale)} ({agency.name}), {ouACompleter(m.adresseSiege || agency.postalAddress)}. Contact :{" "}
+            {agency.email}.
           </p>
 
           <h2>Les informations recueillies</h2>
@@ -53,7 +54,7 @@ export default function ConfidentialitePage() {
           <h2>Vos droits</h2>
           <p>
             Vous pouvez demander à consulter, corriger ou supprimer vos informations, ou vous opposer à leur
-            utilisation, en écrivant à {site.email} ou en le demandant à l&apos;agence. Vous pouvez aussi adresser une
+            utilisation, en écrivant à {agency.email} ou en le demandant à l&apos;agence. Vous pouvez aussi adresser une
             réclamation à la CNIL (cnil.fr).
           </p>
 

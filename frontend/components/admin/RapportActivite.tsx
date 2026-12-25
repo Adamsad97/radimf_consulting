@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAgency } from "@/components/layout/AgencyProvider";
 import IconeTelechargement from "@/components/icones/IconeTelechargement";
 import { libellesEtat } from "@/lib/comptes";
 import { telechargerCsv } from "@/lib/telechargement";
@@ -16,6 +17,7 @@ const themes = { rendezVous: "Rendez-vous", beneficiairesDossiers: "Bénéficiai
  * `maintenant` (ISO) est fourni par la page : il date le rapport et nomme la période.
  */
 export default function RapportActivite({ maintenant }: { maintenant: string }) {
+  const agency = useAgency();
   const [periode, setPeriode] = useState<Periode>("mois");
   const jour = new Date(maintenant);
   const titrePeriode = libellePeriodeRapport(periode, jour);
@@ -63,10 +65,10 @@ export default function RapportActivite({ maintenant }: { maintenant: string }) 
 
       <article className="rapport" aria-labelledby="rapport-titre">
         <header className="rapport-entete">
-          <p className="rapport-marque">{site.name}<small>{site.tagline}</small></p>
+          <p className="rapport-marque">{agency.name}<small>{site.tagline}</small></p>
           <h3 id="rapport-titre">Rapport d&apos;activité</h3>
           <p className="rapport-periode">{titrePeriode}</p>
-          <p className="file-meta">Établi le {formatDateLongue.format(jour)} · {site.location}</p>
+          <p className="file-meta">Établi le {formatDateLongue.format(jour)} · {agency.serviceArea}</p>
         </header>
 
         {(Object.keys(themes) as (keyof typeof themes)[]).map((theme) => (

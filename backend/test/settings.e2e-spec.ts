@@ -5,6 +5,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { DataSource, In } from 'typeorm';
 import { ActivityLogEntry } from '../src/activity-log/activity-log-entry.entity.js';
+import { Appointment } from '../src/appointments/appointment.entity.js';
 import { CaseFileType } from '../src/case-file-types/case-file-type.entity.js';
 import { Closure } from '../src/closures/closure.entity.js';
 import { MessageTemplate } from '../src/message-templates/message-template.entity.js';
@@ -352,9 +353,26 @@ describe('Settings', () => {
       lastDay: closure.lastDay,
     });
     expect(publicClosures.text).not.toContain(testName);
-    expect(
-      (await send('get', '/closures', agentCookie).expect(200)).text,
-    ).toContain(testName);
+    const appointmentRepository = dataSource.getRepository(Appointment);
+    const { id: serviceOfferingId } = await dataSource
+      .getRepository(ServiceOffering)
+      .findOneByOrFail({});
+    const appointment = await appointmentRepository.save({
+      beneficiaryId: administratorId,
+      agentId: administratorId,
+      serviceOfferingId,
+      day: closure.lastDay,
+      startTime: '09:00',
+      endTime: '10:00',
+    });
+    const staffClosures = await send('get', '/closures', agentCookie).expect(
+      200,
+    );
+    await appointmentRepository.delete({ id: appointment.id });
+    expect(staffClosures.body).toContainEqual({
+      ...body,
+      appointmentCount: 1,
+    });
     await send('delete', `/closures/${body.id}`, administratorCookie).expect(
       204,
     );
@@ -390,6 +408,14 @@ describe('Settings', () => {
       .delete({ id: In([holidays.id, ...addedClosures.map(({ id }) => id)]) });
     // 11 jours fériés, moins Noël déjà compris dans la fermeture.
     expect(addedClosures).toHaveLength(10);
+    // Une année passée n'a plus rien à fermer.
+    const pastHolidays = await send(
+      'post',
+      '/closures/public-holidays',
+      administratorCookie,
+      { year: 2025 },
+    ).expect(201);
+    expect(pastHolidays.body).toEqual([]);
   });
 
   it('manages the service offerings and keeps a removed one in the database', async () => {

@@ -3,7 +3,9 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import CleAnimee from "@/components/maintenance/CleAnimee";
 import IllustrationOrdinateur from "@/components/maintenance/IllustrationOrdinateur";
+import { getPhoneLink } from "@/lib/agency";
 import { retourPrevu } from "@/lib/maintenance";
+import { fetchAgency } from "@/lib/fetch-agency";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -23,11 +25,12 @@ async function Retour() {
  * Page de maintenance (voir lib/maintenance.ts) : hors de la mise en page du site,
  * dont tous les liens mèneraient ici. Les coordonnées de l'agence restent accessibles.
  */
-export default function Maintenance() {
+export default async function Maintenance() {
+  const agency = await fetchAgency();
   return (
     <main className="maintenance">
       <p className="maintenance-marque">
-        {site.name}
+        {agency.name}
         <small>{site.tagline}</small>
       </p>
       <div className="maintenance-grille">
@@ -60,9 +63,9 @@ export default function Maintenance() {
 
           <p className="maintenance-contact">
             Besoin de nous joindre ?{" "}
-            <a href={`tel:${site.phone.replaceAll(" ", "")}`}>{site.phone}</a>
+            <a href={getPhoneLink(agency.phoneNumber)}>{agency.phoneNumber}</a>
             {" · "}
-            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a href={`mailto:${agency.email}`}>{agency.email}</a>
           </p>
         </div>
 

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { getPhoneLink } from "@/lib/agency";
 import { libellesReseaux, mentionsLegales } from "@/lib/mentions-legales";
-import { site } from "@/lib/site";
+import { fetchAgency } from "@/lib/fetch-agency";
 
-export default function Footer() {
+export default async function Footer() {
+  const agency = await fetchAgency();
   // Un réseau social n'apparaît que si son lien est renseigné.
   const reseaux = (Object.keys(mentionsLegales.reseaux) as (keyof typeof mentionsLegales.reseaux)[]).filter(
     (reseau) => mentionsLegales.reseaux[reseau],
@@ -11,8 +13,8 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="foot">
         <div>
-          <strong>{site.name}</strong>
-          <p>Services & Consulting · {site.slogan}</p>
+          <strong>{agency.name}</strong>
+          <p>Services & Consulting · {agency.slogan}</p>
         </div>
         <div className="foot-contact">
           <div>
@@ -22,9 +24,9 @@ export default function Footer() {
               </Link>
             </strong>
             <p>
-              {site.adresse ? `${site.adresse} · ` : ""}
-              {site.location} · <a href={`mailto:${site.email}`}>{site.email}</a> ·{" "}
-              <a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>
+              {agency.postalAddress ? `${agency.postalAddress} · ` : ""}
+              {agency.serviceArea} · <a href={`mailto:${agency.email}`}>{agency.email}</a> ·{" "}
+              <a href={getPhoneLink(agency.phoneNumber)}>{agency.phoneNumber}</a>
             </p>
           </div>
           <Link href="/rendez-vous" className="btn">

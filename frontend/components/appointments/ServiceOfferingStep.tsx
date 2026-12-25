@@ -1,5 +1,4 @@
-import type { ServiceOffering } from "@/lib/appointments";
-import { libelleDuree, libellePrix } from "@/lib/prestations";
+import { formatDuration, formatPrice, type ServiceOffering } from "@/lib/service-offerings";
 
 type Props = {
   serviceOfferings: ServiceOffering[];
@@ -20,7 +19,7 @@ export default function ServiceOfferingStep({ serviceOfferings, chosenOffering, 
           return (
             <button key={id} type="button" className={isChosen ? "choice choice-selected" : "choice"} aria-pressed={isChosen} onClick={() => onChoose(serviceOffering)}>
               <span className="choice-title">{title}</span>
-              <span className="choice-meta">{libelleDuree(durationInMinutes)} · {libellePrix(priceInCents && priceInCents / 100)}</span>
+              <span className="choice-meta">{formatDuration(durationInMinutes)} · {formatPrice(priceInCents)}</span>
               <span className="choice-text">{description}</span>
             </button>
           );

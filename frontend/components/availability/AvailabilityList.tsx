@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import BoutonRetirer from "@/components/ui/BoutonRetirer";
 import BoutonTri from "@/components/ui/BoutonTri";
 import Pagination from "@/components/ui/Pagination";
@@ -16,6 +17,7 @@ type AvailabilityItem = {
   detail: string;
   /** « l'absence du… » : complète « Retirer ». */
   removalLabel: string;
+  warning?: ReactNode;
 };
 
 type Props = {
@@ -25,7 +27,7 @@ type Props = {
   onRemove: (id: string) => void;
 };
 
-/** Absences ou créneaux bloqués à venir, du plus proche au plus lointain. */
+/** Absences, créneaux bloqués ou fermetures à venir, du plus proche au plus lointain. */
 export default function AvailabilityList({ items, emptyText, paginationLabel, onRemove }: Props) {
   const list = useListe(items, { parPage: PAGE_SIZE, dateDe: ({ startsAt }) => startsAt, aVenir: true });
   return (
@@ -33,11 +35,12 @@ export default function AvailabilityList({ items, emptyText, paginationLabel, on
       <BoutonTri {...list.tri} />
       {list.visibles.length > 0 ? (
         <ul key={list.cle} className="files liste-paginee">
-          {list.visibles.map(({ id, title, detail, removalLabel }) => (
-            <li key={id} className="file">
+          {list.visibles.map(({ id, title, detail, removalLabel, warning }) => (
+            <li key={id} className={warning ? "file file-with-warning" : "file"}>
               <span className="file-infos">
                 <span className="file-name">{title}</span>
                 <span className="file-meta">{detail}</span>
+                {warning && <span className="piece-motif">{warning}</span>}
               </span>
               <BoutonRetirer description={removalLabel} onClick={() => onRemove(id)} />
             </li>

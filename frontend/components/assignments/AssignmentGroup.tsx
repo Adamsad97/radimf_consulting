@@ -2,10 +2,10 @@ import Link from "next/link";
 import BeneficiaryReassignment from "@/components/assignments/BeneficiaryReassignment";
 import ApiFailureMessage from "@/components/ui/ApiFailureMessage";
 import { callApi, type ApiResult } from "@/lib/api-client";
-import type { ServiceOffering } from "@/lib/appointments";
 import { UNASSIGNED_GROUP, type AssignedBeneficiary } from "@/lib/assignments";
 import { getBeneficiariesPath, UNASSIGNED, type BeneficiaryPage } from "@/lib/beneficiaries";
 import type { StaffAccount } from "@/lib/staff-accounts";
+import type { ServiceOffering } from "@/lib/service-offerings";
 
 const MAXIMUM_PAGE_SIZE = 100;
 

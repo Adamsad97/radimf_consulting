@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Message from "@/components/ui/Message";
-import { describeSlot, type ServiceOffering, type SlotChoice } from "@/lib/appointments";
+import { describeSlot, type SlotChoice } from "@/lib/appointments";
 import { getFullName, type PersonName } from "@/lib/person";
+import type { ServiceOffering } from "@/lib/service-offerings";
 
 type Props = {
   person: PersonName & { email: string | null };

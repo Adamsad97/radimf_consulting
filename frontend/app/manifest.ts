@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { fetchAgency } from "@/lib/fetch-agency";
 
 /** Ajout du site à l'écran d'accueil d'un téléphone, comme une application. */
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const agency = await fetchAgency();
   return {
     name: "RADIMF — Services & Consulting",
-    short_name: site.name,
-    description: site.slogan,
+    short_name: agency.name,
+    description: agency.slogan,
     lang: "fr",
     start_url: "/",
     display: "standalone",

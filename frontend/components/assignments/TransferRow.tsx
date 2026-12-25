@@ -4,7 +4,7 @@ import { useState } from "react";
 import AgentSlotPicker from "@/components/appointments/AgentSlotPicker";
 import { describeSlot, getDurationInMinutes, type OccupiedPeriod, type SlotChoice, type TransferableAppointment } from "@/lib/appointments";
 import { getFullName } from "@/lib/person";
-import { libelleDuree } from "@/lib/prestations";
+import { formatDuration } from "@/lib/service-offerings";
 
 /** `chosenSlot` : le même créneau s'il est libre chez le nouvel agent, sinon à choisir. */
 export type Transfer = { appointment: TransferableAppointment; chosenSlot: SlotChoice | null };
@@ -29,7 +29,7 @@ export default function TransferRow({ transfer: { appointment, chosenSlot }, new
       <span className="file-infos">
         <span className="file-name">{getFullName(appointment.beneficiary)}</span>
         <span className="file-meta">
-          {appointment.serviceOffering.title} ({libelleDuree(durationInMinutes)}) · rendez-vous actuel : {describeSlot(appointment)}
+          {appointment.serviceOffering.title} ({formatDuration(durationInMinutes)}) · rendez-vous actuel : {describeSlot(appointment)}
         </span>
         {!appointment.isSlotFree && <span className="piece-motif">Ce créneau est déjà pris chez {newAgentName}.</span>}
         {chosenSlot ? (

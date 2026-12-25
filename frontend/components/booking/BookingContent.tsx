@@ -1,9 +1,9 @@
 import AppointmentBooking from "@/components/booking/AppointmentBooking";
 import ApiFailureMessage from "@/components/ui/ApiFailureMessage";
 import { callApi } from "@/lib/api-client";
-import type { ServiceOffering } from "@/lib/appointments";
 import type { PublicSettings } from "@/lib/public-settings";
 import { fetchCurrentAccount } from "@/lib/session";
+import type { ServiceOffering } from "@/lib/service-offerings";
 
 /** Prise de rendez-vous en ligne, ouverte à tous : à placer dans <Suspense>. */
 export default async function BookingContent() {

@@ -1,6 +1,6 @@
 import type { MyAppointmentAction } from "@/components/my-appointments/MyAppointmentDialog";
 import { appointmentStatusLabels, describeSlot, getDurationInMinutes, type MyAppointment } from "@/lib/appointments";
-import { libelleDuree } from "@/lib/prestations";
+import { formatDuration } from "@/lib/service-offerings";
 
 type Props = {
   appointment: MyAppointment;
@@ -16,7 +16,7 @@ export default function MyAppointmentCard({ appointment, onOpen }: Props) {
     <li className="my-appointment">
       <div className="my-appointment-details">
         <p className="my-appointment-date">{describeSlot(appointment)}</p>
-        <p className="my-appointment-meta">{appointment.serviceOffering.title} · {libelleDuree(getDurationInMinutes(appointment))}</p>
+        <p className="my-appointment-meta">{appointment.serviceOffering.title} · {formatDuration(getDurationInMinutes(appointment))}</p>
         <span className={onOpen ? "pill" : "pill pill-neutre"}>{statusLabel}</span>
       </div>
       {onOpen && (
