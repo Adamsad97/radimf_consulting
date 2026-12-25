@@ -1,26 +1,19 @@
 import type { Metadata } from "next";
-import CarteDossier from "@/components/demarches/CarteDossier";
-import Vide from "@/components/ui/Vide";
-import { mesDossiers } from "@/lib/mes-dossiers";
+import { Suspense } from "react";
+import MyCaseFileListContent from "@/components/my-case-files/MyCaseFileListContent";
+import Message from "@/components/ui/Message";
 
 export const metadata: Metadata = {
   title: "Mes démarches",
 };
 
-export default function MesDemarchesPage() {
-  const dossiers = mesDossiers();
+export default function MyCaseFilesPage() {
   return (
     <>
       <h2>Mes démarches</h2>
-      {dossiers.length > 0 ? (
-        <ul className="dossiers">
-          {dossiers.map((dossier) => (
-            <CarteDossier key={dossier.id} dossier={dossier} />
-          ))}
-        </ul>
-      ) : (
-        <Vide>Aucune démarche en cours.</Vide>
-      )}
+      <Suspense fallback={<Message type="info">Chargement de vos démarches…</Message>}>
+        <MyCaseFileListContent />
+      </Suspense>
     </>
   );
 }

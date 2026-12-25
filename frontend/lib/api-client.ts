@@ -15,15 +15,20 @@ const UPLOAD_TIMEOUT_IN_MILLISECONDS = 60_000;
 export const SESSION_COOKIE_NAME = "__Host-sid";
 
 /** Requête du visiteur ; proxy.ts passe la sienne, ailleurs Next.js la fournit. */
-type VisitorRequest = { headers: Pick<Headers, "get">; cookies: { get(name: string): { value: string } | undefined } };
+export type VisitorRequest = { headers: Pick<Headers, "get">; cookies: { get(name: string): { value: string } | undefined } };
 
 export type ApiFailure = { isSuccess: false; /** Code HTTP ; 0 si l'API ne répond pas. */ status: number };
 export type ApiResult<Data> = { isSuccess: true; data: Data; setCookies: string[] } | ApiFailure;
 
+type ApiCallOptions = {
+  visitorRequest?: VisitorRequest;
+  /** Accès donné par le code d'un lien d'envoi sécurisé, sans compte. */
+  uploadAccessToken?: string;
+};
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 
 /** Réponse de l'API au nom du visiteur, ou null si elle est injoignable. Un formulaire (`FormData`) transporte un fichier. */
-async function requestApi(method: Method, path: string, body?: object, visitorRequest?: VisitorRequest): Promise<Response | null> {
+async function requestApi(method: Method, path: string, body?: object, { visitorRequest, uploadAccessToken }: ApiCallOptions = {}): Promise<Response | null> {
   const visitor = visitorRequest ?? { headers: await headers(), cookies: await cookies() };
   const isForm = body instanceof FormData;
   const requestHeaders = new Headers(body && !isForm ? { "Content-Type": "application/json" } : undefined);
@@ -32,6 +37,7 @@ async function requestApi(method: Method, path: string, body?: object, visitorRe
     if (value) requestHeaders.set(name, value);
   }
   const sessionToken = visitor.cookies.get(SESSION_COOKIE_NAME)?.value;
+  if (uploadAccessToken) requestHeaders.set("X-Upload-Access", uploadAccessToken);
   if (sessionToken) requestHeaders.set("Cookie", `${SESSION_COOKIE_NAME}=${encodeURIComponent(sessionToken)}`);
 
   // Le délai porte sur le début de la réponse : un long téléchargement n'est pas interrompu.
@@ -52,8 +58,8 @@ async function requestApi(method: Method, path: string, body?: object, visitorRe
   }
 }
 
-export async function callApi<Data = undefined>(method: Method, path: string, body?: object, visitorRequest?: VisitorRequest): Promise<ApiResult<Data>> {
-  const response = await requestApi(method, path, body, visitorRequest);
+export async function callApi<Data = undefined>(method: Method, path: string, body?: object, options?: ApiCallOptions): Promise<ApiResult<Data>> {
+  const response = await requestApi(method, path, body, options);
   if (!response?.ok) return { isSuccess: false, status: response?.status ?? 0 };
   const text = await response.text();
   return { isSuccess: true, data: (text ? JSON.parse(text) : undefined) as Data, setCookies: response.headers.getSetCookie() };

@@ -1,12 +1,9 @@
-/**
- * Dossiers (démarches) du bénéficiaire connecté.
- * Données fictives tant que le back-end n'est pas branché.
- */
+/** Démarches fictives : ne servent plus qu'aux tableaux de bord, tant qu'ils ne sont pas branchés sur l'API. */
 
 import { enDatesDemo } from "@/lib/dates-demo";
 
 export type EtatEtape = "faite" | "en-cours" | "a-venir";
-export type EtatDocument = "a-envoyer" | "recu" | "verifie";
+type EtatDocument = "a-envoyer" | "recu" | "verifie";
 
 export type Dossier = {
   id: string;
@@ -25,12 +22,6 @@ export type Dossier = {
   /** Observations de RADIMF, visibles par le bénéficiaire. */
   observations: { date: string; texte: string }[];
   comptesRendus: { date: string; titre: string; contenu: string }[];
-};
-
-export const libellesEtatDocument: Record<EtatDocument, string> = {
-  "a-envoyer": "À envoyer",
-  recu: "Reçu",
-  verifie: "Vérifié",
 };
 
 const dossiers: Dossier[] = enDatesDemo([
@@ -104,30 +95,6 @@ const dossiers: Dossier[] = enDatesDemo([
 export function mesDossiers(): Dossier[] {
   // TODO : récupérer les dossiers du bénéficiaire connecté via l'API.
   return dossiers;
-}
-
-export function trouverDossier(id: string): Dossier | undefined {
-  // TODO : vérifier côté API que le dossier appartient bien au bénéficiaire connecté.
-  return dossiers.find((dossier) => dossier.id === id);
-}
-
-/**
- * Document demandé envoyé par le bénéficiaire : il passe « Reçu », en attente de vérification.
- * TODO : envoi réel via l'API (fichier rattaché au dossier, agent prévenu).
- */
-export function marquerEnvoye(dossierId: string, nom: string): void {
-  const dossier = dossiers.find((dossierDeLaListe) => dossierDeLaListe.id === dossierId);
-  const document = dossier?.documents.find((documentDeLaListe) => documentDeLaListe.nom === nom);
-  if (document) document.etat = "recu";
-}
-
-/**
- * Document complémentaire envoyé par le bénéficiaire (facultatif, non demandé).
- * TODO : envoi réel via l'API (fichier rattaché au dossier, agent prévenu).
- */
-export function ajouterComplementaire(dossierId: string, document: { nom: string; envoyeLe: string }): void {
-  const dossier = dossiers.find((dossierDeLaListe) => dossierDeLaListe.id === dossierId);
-  if (dossier) dossier.complementaires = [...(dossier.complementaires ?? []), document];
 }
 
 /** Étape en cours (ou dernière étape si le dossier est clôturé). */

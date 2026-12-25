@@ -24,3 +24,11 @@ export function getFileError(file: File, rules: AcceptedDocuments): string | nul
   if (file.size > rules.maximumSizeInMegabytes * 1024 * 1024) return `« ${file.name} » est trop lourd. ${describeAcceptedDocuments(rules)}`;
   return null;
 }
+
+/** Formats que le navigateur sait afficher ; les autres (Word, HEIC) se téléchargent. */
+export const isPreviewable = (mediaType: string) => ["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(mediaType);
+
+/** « 340 Ko », « 2,4 Mo ». */
+export const formatFileSize = (sizeInBytes: number) => sizeInBytes < 1024 * 1024
+  ? `${Math.max(1, Math.round(sizeInBytes / 1024))} Ko`
+  : `${(sizeInBytes / (1024 * 1024)).toFixed(1).replace(".", ",")} Mo`;

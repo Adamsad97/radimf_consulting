@@ -86,11 +86,11 @@
     @apply max-w-60 text-center text-intro tracking-surtitre;
   }
 
-  .pieces {
+  .requested-names {
     @apply mt-0 mb-5 flex flex-col gap-2 pl-5;
   }
 
-  .pieces li {
+  .requested-names li {
     @apply list-disc;
   }
 

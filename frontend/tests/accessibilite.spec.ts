@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { administrator, agent, caseFileAgent, getCaseFilePath, signInAsBeneficiary, signInAsStaff, type StaffMember } from "./sign-in";
+import { administrator, agent, caseFileAgent, getCaseFilePath, getMyCaseFilePath, signInAsBeneficiary, signInAsStaff, type StaffMember } from "./sign-in";
 
 /**
  * Audit d'accessibilité écrit à la main (aucune librairie) : les règles essentielles des
@@ -8,10 +8,10 @@ import { administrator, agent, caseFileAgent, getCaseFilePath, signInAsBeneficia
 const pages = [
   "/", "/qui-sommes-nous", "/services", "/nos-publics", "/ateliers", "/tarifs", "/contact", "/rendez-vous",
   "/mentions-legales", "/confidentialite", "/connexion", "/connexion-pro", "/mot-de-passe-oublie",
-  "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous", "/espace-beneficiaire/mes-demarches/RAD-2026-0142",
+  "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous",
   "/espace-beneficiaire/messagerie", "/espace-pro", "/espace-pro/agendas",
   "/espace-pro/beneficiaires", "/espace-admin", "/espace-admin/parametrage",
-  "/espace-admin/journal", "/espace-admin/statistiques", "/espace-admin/rapports", "/espace-admin/annonces", "/espace-admin/beneficiaires", "/espace-admin/envois", "/espace-admin/satisfaction", "/espace-admin/satisfaction/questionnaire", "/espace-admin/temoignages", "/espace-beneficiaire/avis", "/avis/AVIS-DEMO", "/espace-admin/parametrage/conservation", "/espace-admin/securite", "/espace-beneficiaire/securite", "/espace-pro/securite", "/espace-admin/ateliers", "/espace-beneficiaire/ateliers", "/espace-pro/ateliers", "/depot/DEMO-2026", "/maintenance", "/page-qui-n-existe-pas",
+  "/espace-admin/journal", "/espace-admin/statistiques", "/espace-admin/rapports", "/espace-admin/annonces", "/espace-admin/beneficiaires", "/espace-admin/envois", "/espace-admin/satisfaction", "/espace-admin/satisfaction/questionnaire", "/espace-admin/temoignages", "/espace-beneficiaire/avis", "/avis/AVIS-DEMO", "/espace-admin/parametrage/conservation", "/espace-admin/securite", "/espace-beneficiaire/securite", "/espace-pro/securite", "/espace-admin/ateliers", "/espace-beneficiaire/ateliers", "/espace-pro/ateliers", "/depot/lien-de-test-consultation", "/maintenance", "/page-qui-n-existe-pas",
 ];
 
 /** Pages lues dans l'API : vérifiées avec une session. */
@@ -24,6 +24,7 @@ const signedInPages: [StaffMember | "beneficiary", string][] = [
   [agent, "/espace-pro/agendas"], [agent, "/espace-pro/agendas/disponibilites"], [agent, "/espace-pro/agendas/programmer"],
   [caseFileAgent, "/espace-pro/dossiers"], [caseFileAgent, getCaseFilePath(103)], [administrator, "/espace-admin/dossiers"],
   [administrator, "/espace-admin/agendas"], ["beneficiary", "/espace-beneficiaire/rendez-vous"], ["beneficiary", "/rendez-vous"],
+  ["beneficiary", "/espace-beneficiaire/mes-demarches"], ["beneficiary", getMyCaseFilePath(109)], ["beneficiary", "/espace-beneficiaire/documents"], ["beneficiary", "/espace-beneficiaire/deposer-une-piece"],
 ];
 
 /** Problèmes d'accessibilité trouvés dans la page affichée (exécuté dans le navigateur). */

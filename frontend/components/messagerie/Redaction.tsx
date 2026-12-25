@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import ApercuDocument from "@/components/depot/ApercuDocument";
+import DocumentPreview from "@/components/documents/DocumentPreview";
 import PieceJointeChoisie from "@/components/messagerie/PieceJointeChoisie";
 import Message from "@/components/ui/Message";
 import { ACCEPT_FICHIERS, erreurFichier, messageRefus, versDocumentLocal, type DocumentLocal } from "@/lib/fichiers";
@@ -92,7 +92,7 @@ export default function Redaction({ onEnvoyer, pieceJointe }: Props) {
           pourrez plus l&apos;ouvrir.
         </p>
       )}
-      <ApercuDocument document={apercu ? document : null} onFermer={() => setApercu(false)} />
+      <DocumentPreview document={apercu ? document : null} onClose={() => setApercu(false)} />
     </form>
   );
 }

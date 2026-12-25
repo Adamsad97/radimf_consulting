@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import ApercuDocument from "@/components/depot/ApercuDocument";
+import DocumentPreview from "@/components/documents/DocumentPreview";
 import IconeOeil from "@/components/icones/IconeOeil";
 import { documentEnLigne } from "@/lib/fichiers";
 
@@ -14,7 +14,7 @@ export default function BoutonApercu({ nom, url }: { nom: string; url: string })
         <IconeOeil />
         <span className="file-action-label">Voir</span>
       </button>
-      <ApercuDocument document={ouvert ? documentEnLigne(nom, url) : null} onFermer={() => setOuvert(false)} />
+      <DocumentPreview document={ouvert ? documentEnLigne(nom, url) : null} onClose={() => setOuvert(false)} />
     </>
   );
 }

@@ -12,6 +12,7 @@ import BoutonRetirer from "@/components/ui/BoutonRetirer";
 import Message from "@/components/ui/Message";
 import type { AcceptedDocuments } from "@/lib/accepted-documents";
 import { getDocumentUrl, type RequestedDocument } from "@/lib/case-files";
+import { createDocumentForm } from "@/lib/document-draft";
 import { formatDate, formatDay } from "@/lib/format-date-time";
 
 const statusLabels = {
@@ -35,10 +36,8 @@ export default function RequestedDocumentItem({ caseFile, isEditable, feedback, 
     if (await feedback.run(action, successText)) setOpenedForm(null);
   }
   function saveCopy(file: File) {
-    const form = new FormData();
-    form.append("file", file);
     setFileError(null);
-    return run(() => saveAgencyCopy(caseFile.id, requestId, receivedDocument !== null, form), receivedDocument
+    return run(() => saveAgencyCopy(caseFile.id, requestId, receivedDocument !== null, createDocumentForm(file)), receivedDocument
       ? `Copie de « ${name} » remplacée par « ${file.name} ».`
       : `« ${name} » enregistrée comme reçue à l'agence. Vérifiez-la pour la valider.`);
   }

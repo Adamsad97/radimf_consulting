@@ -7,7 +7,7 @@ import FilConversation from "@/components/messagerie/FilConversation";
 import ListeConversations from "@/components/messagerie/ListeConversations";
 import Message from "@/components/ui/Message";
 import Vide from "@/components/ui/Vide";
-import { formatTaille } from "@/lib/fichiers";
+import { formatFileSize } from "@/lib/accepted-documents";
 import { maintenantFormate, type Conversation, type MessageConversation } from "@/lib/messagerie";
 
 type Props = {
@@ -46,7 +46,7 @@ export default function Messagerie({ conversationsInitiales, agent = false }: Pr
       texte,
       pieceJointe: fichier && {
         nom: fichier.name,
-        taille: formatTaille(fichier.size),
+        taille: formatFileSize(fichier.size),
         // Bénéficiaire : le document part au dossier et n'est plus consultable (aucune adresse gardée).
         url: agent ? URL.createObjectURL(fichier) : "",
         confidentielle: !agent,

@@ -3,7 +3,8 @@
 import { useId } from "react";
 import IconeOeil from "@/components/icones/IconeOeil";
 import BoutonRetirer from "@/components/ui/BoutonRetirer";
-import { formatTaille, type DocumentLocal } from "@/lib/fichiers";
+import { formatFileSize } from "@/lib/accepted-documents";
+import type { DocumentLocal } from "@/lib/fichiers";
 import IconeTrombone from "@/components/icones/IconeTrombone";
 
 type Props = {
@@ -24,7 +25,7 @@ export default function PieceJointeChoisie({ document, confidentiel, verifie, on
       <div className="file">
         <span className="file-infos">
           <span className="file-name"><IconeTrombone className="icon icon-en-ligne" />{document.fichier.name}</span>
-          <span className="file-meta">{formatTaille(document.fichier.size)}</span>
+          <span className="file-meta">{formatFileSize(document.fichier.size)}</span>
         </span>
         {confidentiel && (
           <button type="button" className="file-action" aria-label={`Voir ${document.fichier.name}`} onClick={onVoir}>

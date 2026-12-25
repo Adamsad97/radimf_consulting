@@ -3,15 +3,20 @@ import { join } from 'node:path';
 import type { DataSource } from 'typeorm';
 import { CaseFileType } from '../case-file-types/case-file-type.entity.js';
 import {
+  CaseFileEntry,
+  CaseFileEntryKind,
   CaseFileStep,
   CaseFileTransfer,
 } from '../case-files/case-file-contents.entity.js';
 import {
   CaseFileDocument,
   DocumentChannel,
+  DocumentStatus,
   RequestedDocument,
 } from '../case-files/case-file-document.entity.js';
 import { CaseFile, SharingMode } from '../case-files/case-file.entity.js';
+import { UploadLink } from '../case-files/upload-link.entity.js';
+import { hashSecret } from '../authentication/secret-token.js';
 import {
   AgentPermission,
   UserRole,
@@ -24,6 +29,10 @@ const AGENT_ID = '00000000-0000-4000-8000-000000000060';
 const SUSPENDED_AGENT_ID = '00000000-0000-4000-8000-000000000061';
 const BENEFICIARY_ID = '00000000-0000-4000-8000-000000000062';
 const ASSOCIATED_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000063';
+/** Sans compte, avec une adresse e-mail : ses liens d'envoi sécurisé. */
+const LINK_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000064';
+/** Nina Faye (prepare-test-database.ts) : ses démarches, vues depuis son espace. */
+const ONLINE_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000044';
 /** Inès Martin (prepare-test-database.ts) : consultée pour avis. */
 const COLLEAGUE_ID = '00000000-0000-4000-8000-000000000040';
 
@@ -68,9 +77,21 @@ export const TEST_CASE_FILE_ACCOUNTS: Partial<UserAccount>[] = [
     phoneNumber: '0600000071',
     referentAgentId: AGENT_ID,
   },
+  {
+    id: LINK_BENEFICIARY_ID,
+    role: UserRole.Beneficiary,
+    status: UserAccountStatus.Invited,
+    firstName: 'Awa',
+    lastName: 'Sow',
+    email: 'awa.sow@exemple.fr',
+    phoneNumber: '0600000072',
+    referentAgentId: AGENT_ID,
+  },
 ];
 
 type TestCaseFile = {
+  beneficiaryId?: string;
+  isClosed?: boolean;
   agentId?: string;
   sharingMode?: SharingMode;
   hasTransfer?: boolean;
@@ -93,6 +114,19 @@ const TEST_CASE_FILES: TestCaseFile[] = [
   {},
   // 108 : réaffectation par l'administrateur.
   { agentId: SUSPENDED_AGENT_ID },
+  // 109 à 111, vus par le bénéficiaire : consultation et envois, « Déposer une pièce », démarche terminée.
+  { beneficiaryId: ONLINE_BENEFICIARY_ID, hasTransfer: true },
+  { beneficiaryId: ONLINE_BENEFICIARY_ID },
+  { beneficiaryId: ONLINE_BENEFICIARY_ID, isClosed: true },
+  // 112 : liens d'envoi sécurisé.
+  { beneficiaryId: LINK_BENEFICIARY_ID },
+];
+/** `lifetimeInDays` négatif : lien expiré. */
+const TEST_UPLOAD_LINKS = [
+  { token: 'lien-de-test-consultation', lifetimeInDays: 7, usedAt: null },
+  { token: 'lien-de-test-envoi', lifetimeInDays: 7, usedAt: null },
+  { token: 'lien-de-test-expire', lifetimeInDays: -1, usedAt: null },
+  { token: 'lien-de-test-utilise', lifetimeInDays: 7, usedAt: new Date() },
 ];
 const RECEIVED_DOCUMENT_NAMES = ['Justificatif de domicile', 'Titre de séjour'];
 const AWAITED_DOCUMENT_NAME = "Photos d'identité";
@@ -121,6 +155,8 @@ export async function insertTestCaseFiles(
   for (const [
     index,
     {
+      beneficiaryId = BENEFICIARY_ID,
+      isClosed = false,
       agentId = AGENT_ID,
       sharingMode = SharingMode.Private,
       hasTransfer = false,
@@ -139,7 +175,7 @@ export async function insertTestCaseFiles(
     await dataSource.getRepository(CaseFile).save({
       id: caseFileId,
       reference: `RAD-2026-9${number}`,
-      beneficiaryId: BENEFICIARY_ID,
+      beneficiaryId,
       caseFileTypeId,
       title,
       agentId,
@@ -152,6 +188,7 @@ export async function insertTestCaseFiles(
       associatedBeneficiaries:
         number === 107 ? [{ id: ASSOCIATED_BENEFICIARY_ID }] : [],
       openedAt: new Date(Date.now() - (index + 1) * DAY_IN_MILLISECONDS),
+      closedAt: isClosed ? new Date() : null,
     });
     const [firstStepId, secondStepId] = [
       createId(number * 10),
@@ -206,6 +243,13 @@ export async function insertTestCaseFiles(
         storageKey: storageKeys[0],
         channel: DocumentChannel.UploadLink,
       });
+    if (beneficiaryId === ONLINE_BENEFICIARY_ID)
+      await insertContentsSeenOnline(
+        dataSource,
+        caseFileId,
+        requests[2].id,
+        storageKeys[0],
+      );
     if (hasTransfer)
       await dataSource.getRepository(CaseFileTransfer).insert({
         caseFileId,
@@ -216,4 +260,58 @@ export async function insertTestCaseFiles(
         isBeneficiaryInformed: true,
       });
   }
+  await dataSource.getRepository(UploadLink).insert(
+    TEST_UPLOAD_LINKS.map(({ token, lifetimeInDays, usedAt }) => ({
+      tokenHash: hashSecret(token),
+      caseFileId: createId(112),
+      expiresAt: new Date(Date.now() + lifetimeInDays * DAY_IN_MILLISECONDS),
+      usedAt,
+    })),
+  );
+}
+
+/** Une pièce refusée, un document remis par l'agence, un compte rendu et une observation interne, que la personne ne doit pas voir. */
+async function insertContentsSeenOnline(
+  dataSource: DataSource,
+  caseFileId: string,
+  refusedRequestId: string,
+  storageKey: string,
+): Promise<void> {
+  const document = {
+    caseFileId,
+    mediaType: 'application/pdf',
+    sizeInBytes: PDF.length,
+  };
+  await dataSource.getRepository(CaseFileDocument).insert([
+    {
+      ...document,
+      requestedDocumentId: refusedRequestId,
+      name: 'photo-floue.pdf',
+      storageKey: null,
+      channel: DocumentChannel.Online,
+      status: DocumentStatus.Refused,
+      refusalReason: 'Document illisible',
+    },
+    {
+      ...document,
+      name: 'Récépissé de dépôt.pdf',
+      storageKey,
+      channel: DocumentChannel.ProvidedByAgency,
+    },
+  ]);
+  const entry = { caseFileId, authorId: AGENT_ID };
+  await dataSource.getRepository(CaseFileEntry).insert([
+    {
+      ...entry,
+      kind: CaseFileEntryKind.Report,
+      title: 'Premier rendez-vous',
+      text: 'Liste des pièces à réunir remise.',
+    },
+    {
+      ...entry,
+      kind: CaseFileEntryKind.InternalNote,
+      title: '',
+      text: 'Observation réservée aux agents.',
+    },
+  ]);
 }

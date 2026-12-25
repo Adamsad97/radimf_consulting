@@ -1,0 +1,178 @@
+/* Mes démarches (espace bénéficiaire) */
+
+@layer components {
+  /* Liste des dossiers */
+  .case-file-list {
+    @apply mt-0 mb-0 flex list-none flex-col gap-3 p-0;
+  }
+
+  .case-file-card {
+    @apply flex flex-col items-start gap-1 rounded-xl border border-solid border-bordure bg-surface p-5 text-encre no-underline;
+  }
+
+  .case-file-card:hover {
+    @apply border-sable;
+  }
+
+  .case-file-title {
+    @apply text-h3 font-bold text-titre;
+  }
+
+  .case-file-details {
+    @apply text-petit text-gris;
+  }
+
+  /* Lien de retour */
+  .retour {
+    @apply mb-3 inline-block text-petit font-bold text-titre no-underline;
+  }
+
+  .retour:hover {
+    @apply underline;
+  }
+
+  .section-titre {
+    @apply mt-7;
+  }
+
+  /* Frise des étapes */
+  .timeline {
+    @apply mt-0 mb-4 list-none border-l-2 border-solid border-ligne p-0 pl-6;
+  }
+
+  .timeline-step {
+    @apply relative flex flex-col pb-4;
+  }
+
+  /* Pastille de l'étape sur la ligne verticale */
+  .timeline-step::before {
+    content: "";
+    @apply absolute top-1.5 -left-7.75 size-3 rounded-full border-2 border-solid border-ligne bg-surface;
+  }
+
+  .timeline-done::before {
+    @apply border-titre bg-titre;
+  }
+
+  .timeline-current::before {
+    @apply border-sable bg-sable;
+  }
+
+  .timeline-title {
+    @apply font-bold text-encre;
+  }
+
+  .timeline-upcoming .timeline-title {
+    @apply font-normal text-gris;
+  }
+
+  .timeline-details {
+    @apply text-petit text-gris;
+  }
+
+  .timeline-current .timeline-details {
+    @apply font-bold text-brun;
+  }
+
+  /* Documents demandés */
+  .demandes {
+    @apply mt-0 mb-4 flex list-none flex-col gap-2 p-0;
+  }
+
+  .demande {
+    @apply flex flex-wrap items-center justify-between gap-3 rounded-md border border-solid border-ligne bg-surface px-4 py-3;
+  }
+
+  /* Documents d'une démarche : une carte, lignes séparées par un filet, icône selon l'état */
+  .grouped-rows {
+    @apply gap-0 overflow-hidden rounded-xl border border-solid border-ligne bg-surface;
+  }
+
+  .grouped-rows .demande {
+    @apply rounded-none border-0 bg-transparent px-4 py-3.5 transition-colors;
+  }
+
+  .grouped-rows .demande + .demande {
+    @apply border-0 border-t border-solid border-ligne;
+  }
+
+  .grouped-rows .demande:hover {
+    @apply bg-fond;
+  }
+
+  .document-icon {
+    @apply flex size-9 shrink-0 items-center justify-center rounded-lg;
+  }
+
+  .document-icon-image {
+    @apply size-4.5;
+  }
+
+  .document-icon-verified {
+    @apply bg-pastille text-titre;
+  }
+
+  .document-icon-received {
+    @apply bg-note text-brun;
+  }
+
+  .document-icon-awaited {
+    @apply bg-creme text-brun;
+  }
+
+  /* Ligne d'ajout en pied de carte */
+  .grouped-rows .added-row {
+    @apply justify-start bg-fond;
+  }
+
+  .added-row .file-infos:empty {
+    @apply hidden;
+  }
+
+  /* Sur écran étroit, le texte garde sa largeur : pastilles et boutons passent à la ligne */
+  .demande .file-infos {
+    @apply basis-56;
+  }
+
+  .demande .file-name {
+    @apply max-mobile:whitespace-normal;
+  }
+
+  .pill-a-faire {
+    @apply bg-note text-brun;
+  }
+
+  /* Observations (de RADIMF, des agents, avis) : liste de notes datées */
+  .observations {
+    @apply mt-0 mb-4 flex list-none flex-col gap-2 p-0;
+  }
+
+  .observation-date {
+    @apply block font-bold text-brun;
+  }
+
+  /* Comptes rendus dépliables */
+  .reports {
+    @apply flex flex-col gap-2;
+  }
+
+  .report {
+    @apply rounded-md border border-solid border-ligne bg-surface;
+  }
+
+  .report summary {
+    @apply flex cursor-pointer flex-wrap justify-between gap-2 px-4 py-3;
+  }
+
+  .report-title {
+    @apply font-bold text-titre;
+  }
+
+  .report-date {
+    @apply text-petit text-gris;
+  }
+
+  .report p {
+    @apply mb-0 border-t border-solid border-ligne px-4 py-3;
+  }
+}

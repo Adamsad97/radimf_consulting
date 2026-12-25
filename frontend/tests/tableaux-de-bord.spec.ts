@@ -30,12 +30,6 @@ test("un prochain rendez-vous mène à sa fiche dans l'agenda", async ({ page })
   await expect(page).toHaveURL(/\/espace-pro\/agendas\?rdv=/);
 });
 
-test("le bénéficiaire voit son agent et le changement d'agent", async ({ page }) => {
-  await page.goto("/espace-beneficiaire/mes-demarches/RAD-2026-0142");
-  await expect(page.getByText(/votre dossier est suivi par Aïcha D\. \(auparavant Fatou S\.\)/)).toBeVisible();
-  await expect(page.locator(".mockrow", { hasText: "Votre agent" })).toContainText("Aïcha D.");
-});
-
 test("les bénéficiaires par agent s'affichent 5 par 5", async ({ page }) => {
   await page.goto("/espace-admin");
   await page.waitForLoadState("networkidle");

@@ -74,6 +74,32 @@
     @apply object-cover;
   }
 
+  /* Sur écran étroit, le nom reste entier : pastille et boutons passent à la ligne */
+  .files .file:has(.file-infos) {
+    @apply max-mobile:flex-wrap;
+  }
+
+  .files .file-infos {
+    @apply max-mobile:basis-40;
+  }
+
+  .files .file-infos .file-name {
+    @apply max-mobile:whitespace-normal;
+  }
+
+  /* Document envoyé par lien : la pièce correspondante se choisit sous le nom */
+  .file-with-field {
+    @apply flex-wrap;
+  }
+
+  .file-field {
+    @apply basis-full;
+  }
+
+  .file-field select {
+    @apply h-9.5 w-full rounded-champ border border-solid border-bordure-champ bg-surface px-2.5;
+  }
+
   /* Boutons « Voir », « Retirer », « Fermer » */
   .file-action {
     @apply inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-solid border-bordure-champ bg-surface px-3 py-1 text-petit text-titre no-underline;

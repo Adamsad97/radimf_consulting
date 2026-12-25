@@ -50,7 +50,7 @@ export default function CaseFileList() {
       {!page && !error && <Message type="info">Chargement…</Message>}
       {page && (page.caseFiles.length > 0 ? (
         <>
-          <ul key={`${filters.order}-${filters.page}`} className="dossiers agent-case-files liste-paginee">
+          <ul key={`${filters.order}-${filters.page}`} className="case-file-list agent-case-files liste-paginee">
             {page.caseFiles.map((caseFile) => <CaseFileCard key={caseFile.id} caseFile={caseFile} />)}
           </ul>
           <Pagination page={filters.page} parPage={CASE_FILES_PER_PAGE} total={page.totalCount} libelle="dossiers"

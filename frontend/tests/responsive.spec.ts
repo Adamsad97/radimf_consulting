@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { administrator, agendaAgent, caseFileAgent, getCaseFilePath, signInAsBeneficiary, signInAsStaff } from "./sign-in";
+import { administrator, agendaAgent, caseFileAgent, getCaseFilePath, getMyCaseFilePath, signInAsBeneficiary, signInAsStaff } from "./sign-in";
 
 /** Aucun débordement horizontal sur les pages des espaces (lancé aussi en mobile). */
 
@@ -22,7 +22,8 @@ for (const chemin of pages) {
   });
 }
 
-for (const path of ["/espace-pro/agendas", "/espace-pro/agendas/disponibilites", "/espace-pro/agendas/programmer", "/espace-beneficiaire/rendez-vous"]) {
+for (const path of ["/espace-pro/agendas", "/espace-pro/agendas/disponibilites", "/espace-pro/agendas/programmer", "/espace-beneficiaire/rendez-vous",
+  getMyCaseFilePath(109), "/espace-beneficiaire/documents", "/espace-beneficiaire/deposer-une-piece"]) {
   test(`pas de débordement horizontal, connecté : ${path}`, async ({ page }) => {
     test.slow();
     await (path.startsWith("/espace-pro") ? signInAsStaff(page, agendaAgent, path) : signInAsBeneficiary(page, path));
@@ -37,7 +38,7 @@ for (const [person, path] of [[caseFileAgent, "/espace-pro/dossiers"], [caseFile
   test(`pas de débordement horizontal, dossiers : ${path}`, async ({ page }) => {
     test.slow();
     await signInAsStaff(page, person, path);
-    await expect(page.locator(".dossier, .piece, .demande").first()).toBeVisible();
+    await expect(page.locator(".case-file-card, .piece, .demande").first()).toBeVisible();
     await expectNoOverflow(page);
   });
 }

@@ -1,5 +1,7 @@
-/** Outils pour les documents déposés (formats, doublons, taille, aperçu). */
+/** Outils pour les pièces jointes de la messagerie, tant qu'elle n'est pas branchée sur l'API. */
 
+import type { PreviewedDocument } from "@/components/documents/DocumentPreview";
+import { formatFileSize } from "@/lib/accepted-documents";
 import { formatsPossibles, lireDocumentsAcceptes } from "@/lib/documents-acceptes";
 
 // Formats et taille maximale définis par l'administrateur (Paramétrage › Documents acceptés).
@@ -15,17 +17,14 @@ const TAILLE_MAX_OCTETS = reglages.tailleMaxMo * 1024 * 1024;
 export const ACCEPT_FICHIERS = [...EXTENSIONS_ACCEPTEES, ...TYPES_ACCEPTES].join(",");
 
 /** « PDF, JPG, PNG · 10 Mo maximum par fichier » (rappel affiché près des champs de fichier). */
-export const RAPPEL_FICHIERS = `Formats acceptés : ${formats.map((format) => format.libelle).join(", ")} · ${reglages.tailleMaxMo} Mo maximum par fichier.`;
-
-/** Document affichable dans l'aperçu : nom, adresse, image ou non. */
-export type DocumentAffiche = { nom: string; url: string; estImage: boolean };
+const RAPPEL_FICHIERS = `Formats acceptés : ${formats.map((format) => format.libelle).join(", ")} · ${reglages.tailleMaxMo} Mo maximum par fichier.`;
 
 /** Un document ajouté, avec son adresse locale pour l'aperçu. */
-export type DocumentLocal = DocumentAffiche & { cle: string; fichier: File };
+export type DocumentLocal = PreviewedDocument & { cle: string; fichier: File };
 
 /** Document déjà enregistré (pièce d'un dossier…), à partir de son adresse. */
-export const documentEnLigne = (nom: string, url: string): DocumentAffiche =>
-  ({ nom, url, estImage: /\.(png|jpe?g|webp|gif|heic)$/i.test(url) });
+export const documentEnLigne = (nom: string, url: string): PreviewedDocument =>
+  ({ name: nom, url, isImage: /\.(png|jpe?g|webp|gif|heic)$/i.test(url) });
 
 function estAccepte(fichier: File): boolean {
   const nom = fichier.name.toLowerCase();
@@ -38,7 +37,7 @@ function estAccepte(fichier: File): boolean {
 /** Raison du refus d'un fichier (format refusé ou trop lourd), ou null s'il est accepté. */
 export function erreurFichier(fichier: File): string | null {
   if (!estAccepte(fichier)) return `« ${fichier.name} » : format non accepté`;
-  if (fichier.size > TAILLE_MAX_OCTETS) return `« ${fichier.name} » est trop lourd (${formatTaille(fichier.size)})`;
+  if (fichier.size > TAILLE_MAX_OCTETS) return `« ${fichier.name} » est trop lourd (${formatFileSize(fichier.size)})`;
   return null;
 }
 
@@ -60,14 +59,9 @@ function estImage(fichier: File): boolean {
 export function versDocumentLocal(fichier: File): DocumentLocal {
   return {
     cle: cleDe(fichier),
-    nom: fichier.name,
+    name: fichier.name,
     fichier,
     url: URL.createObjectURL(fichier),
-    estImage: estImage(fichier),
+    isImage: estImage(fichier),
   };
-}
-
-export function formatTaille(octets: number): string {
-  if (octets < 1024 * 1024) return `${Math.max(1, Math.round(octets / 1024))} Ko`;
-  return `${(octets / (1024 * 1024)).toFixed(1).replace(".", ",")} Mo`;
 }

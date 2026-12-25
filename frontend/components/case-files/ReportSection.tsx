@@ -2,12 +2,11 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { publishReport } from "@/app/actions/case-files";
+import ReportList from "@/components/case-files/ReportList";
 import type { CaseFileSectionProps } from "@/components/case-files/section-props";
 import Champ from "@/components/ui/Champ";
 import Message from "@/components/ui/Message";
 import Section from "@/components/ui/Section";
-import Vide from "@/components/ui/Vide";
-import { formatDate } from "@/lib/format-date-time";
 
 /** Comptes rendus : rédigés par l'agent, visibles par le bénéficiaire. */
 export default function ReportSection({ caseFile: { id, reports }, isEditable, feedback }: CaseFileSectionProps) {
@@ -29,21 +28,7 @@ export default function ReportSection({ caseFile: { id, reports }, isEditable, f
 
   return (
     <Section titre="Comptes rendus" aide="Visibles par le bénéficiaire.">
-      {reports.length > 0 ? (
-        <div className="comptes-rendus">
-          {reports.map((report) => (
-            <details key={report.id} className="compte-rendu">
-              <summary>
-                <span className="compte-rendu-titre">{report.title}</span>
-                <span className="compte-rendu-date">{formatDate(report.createdAt)}</span>
-              </summary>
-              <p>{report.text}</p>
-            </details>
-          ))}
-        </div>
-      ) : (
-        <Vide>Aucun compte rendu pour le moment.</Vide>
-      )}
+      <ReportList reports={reports} />
       {isEditable && !isFormOpen && (
         <button type="button" className="btn btn-outline" onClick={() => setIsFormOpen(true)}>
           Rédiger un compte rendu

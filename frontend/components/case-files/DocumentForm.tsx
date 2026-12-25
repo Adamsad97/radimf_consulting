@@ -5,8 +5,7 @@ import FileButton from "@/components/documents/FileButton";
 import IconeTrombone from "@/components/icones/IconeTrombone";
 import Pictogramme from "@/components/icones/Pictogramme";
 import Message from "@/components/ui/Message";
-import type { AcceptedDocuments } from "@/lib/accepted-documents";
-import { formatTaille } from "@/lib/fichiers";
+import { formatFileSize, type AcceptedDocuments } from "@/lib/accepted-documents";
 
 type Props = {
   hint: string;
@@ -30,7 +29,7 @@ export default function DocumentForm({ hint, chooseText, saveText, rules, isSavi
         <span className="file document-form-file">
           <span className="file-infos">
             <span className="file-name"><IconeTrombone className="icon icon-en-ligne" />{file.name}</span>
-            <span className="file-meta">{formatTaille(file.size)}</span>
+            <span className="file-meta">{formatFileSize(file.size)}</span>
           </span>
         </span>
       )}

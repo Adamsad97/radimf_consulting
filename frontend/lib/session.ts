@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { callApi, SESSION_COOKIE_NAME, type ApiResult } from "@/lib/api-client";
+import { callApi, SESSION_COOKIE_NAME, type ApiResult, type VisitorRequest } from "@/lib/api-client";
 import type { AgentPermission } from "@/lib/staff-accounts";
 
 /** Session de connexion : délivrée et vérifiée par l'API ; le site ne fait que garder son cookie. */
@@ -20,10 +20,10 @@ export const spacePaths: Record<Role, string> = {
 };
 
 /** Compte connecté, relu à chaque fois : une suspension ou une déconnexion à distance prend effet aussitôt. */
-export async function fetchCurrentAccount(visitorRequest?: Parameters<typeof callApi>[3]): Promise<ApiResult<CurrentAccount>> {
+export async function fetchCurrentAccount(visitorRequest?: VisitorRequest): Promise<ApiResult<CurrentAccount>> {
   const visitorCookies = visitorRequest?.cookies ?? (await cookies());
   if (!visitorCookies.get(SESSION_COOKIE_NAME)) return { isSuccess: false, status: 401 };
-  return callApi("GET", "/authentication/me", undefined, visitorRequest);
+  return callApi("GET", "/authentication/me", undefined, { visitorRequest });
 }
 
 /** Recommandations de Next.js ; « secure » est exigé par le préfixe « __Host- » (localhost est accepté en HTTP). */

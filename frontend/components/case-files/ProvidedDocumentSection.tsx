@@ -10,6 +10,7 @@ import Section from "@/components/ui/Section";
 import Vide from "@/components/ui/Vide";
 import type { AcceptedDocuments } from "@/lib/accepted-documents";
 import { getDocumentUrl } from "@/lib/case-files";
+import { createDocumentForm } from "@/lib/document-draft";
 import { formatDate } from "@/lib/format-date-time";
 
 /** Documents remis par l'agence (attestation, courrier…), que le bénéficiaire télécharge dans son espace. */
@@ -17,9 +18,7 @@ export default function ProvidedDocumentSection({ caseFile: { id, beneficiary, p
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   async function provide(file: File) {
-    const form = new FormData();
-    form.append("file", file);
-    if (await feedback.run(() => provideDocument(id, form), `« ${file.name} » remis au bénéficiaire.`)) setIsFormOpen(false);
+    if (await feedback.run(() => provideDocument(id, createDocumentForm(file)), `« ${file.name} » remis au bénéficiaire.`)) setIsFormOpen(false);
   }
 
   return (

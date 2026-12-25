@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { agendaAgent, caseFileAgent, getCaseFilePath, signInAsBeneficiary, signInAsStaff } from "./sign-in";
+import { agendaAgent, caseFileAgent, getCaseFilePath, getMyCaseFilePath, signInAsBeneficiary, signInAsStaff } from "./sign-in";
 
 /** Thème : préférence du système, choix gardé ; contrastes lisibles (WCAG AA) en mode clair et en mode sombre. */
 
@@ -76,7 +76,7 @@ function contrastesInsuffisants(): string[] {
 
 const pagesContraste = [
   "/", "/services", "/rendez-vous", "/contact", "/connexion", "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous",
-  "/espace-beneficiaire/mes-demarches/RAD-2026-0142", "/espace-beneficiaire/messagerie", "/espace-pro",
+  "/depot/lien-de-test-consultation", "/espace-beneficiaire/messagerie", "/espace-pro",
   "/espace-admin", "/espace-admin/comptes", "/espace-admin/journal", "/espace-admin/statistiques",
   "/espace-admin/ateliers", "/espace-admin/envois", "/espace-admin/securite", "/espace-admin/satisfaction", "/espace-admin/temoignages", "/espace-admin/parametrage",
 ];
@@ -103,6 +103,16 @@ for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as c
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await signInAsStaff(page, caseFileAgent, getCaseFilePath(103));
     await expect(page.locator(".piece").first()).toBeVisible();
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+  });
+  test(`contrastes en mode ${theme}, connecté : démarche et documents du bénéficiaire`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await signInAsBeneficiary(page, getMyCaseFilePath(109));
+    await expect(page.locator(".demande").first()).toBeVisible();
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+    await page.goto("/espace-beneficiaire/documents");
+    await expect(page.locator(".file:visible").first()).toBeVisible();
     expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
   });
   test(`contrastes en mode ${theme}, connecté : /espace-beneficiaire/rendez-vous`, async ({ page }) => {

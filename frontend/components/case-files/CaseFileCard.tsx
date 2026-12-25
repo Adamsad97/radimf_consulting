@@ -9,21 +9,21 @@ export default function CaseFileCard({ caseFile }: { caseFile: CaseFileSummary }
   const { access, agent, closedAt, currentStepTitle, documentToVerifyCount } = caseFile;
   return (
     <li>
-      <Link href={`/espace-pro/dossiers/${caseFile.id}`} className="dossier">
+      <Link href={`/espace-pro/dossiers/${caseFile.id}`} className="case-file-card">
         <span className="conversation-haut">
-          <span className="dossier-titre">{caseFile.title}</span>
+          <span className="case-file-title">{caseFile.title}</span>
           {access === "invited" && <span className="pill pill-a-faire">Avis demandé</span>}
           {access === "substitute" && <span className="pill pill-neutre">Suppléance</span>}
           {access !== "invited" && documentToVerifyCount > 0 && (
             <span className="pill pill-a-faire">{nombre(documentToVerifyCount, "pièce")} à vérifier</span>
           )}
         </span>
-        <span className="dossier-meta">
+        <span className="case-file-details">
           {caseFile.reference} · {getFullName(caseFile.beneficiary)} · ouvert le {formatDate(caseFile.openedAt)}
         </span>
-        {access === "invited" && <span className="dossier-meta">Suivi par {getFullName(agent)}</span>}
-        {access === "substitute" && <span className="dossier-meta">Repris pendant la suspension de {getFullName(agent)}</span>}
-        <span className="dossier-meta">
+        {access === "invited" && <span className="case-file-details">Suivi par {getFullName(agent)}</span>}
+        {access === "substitute" && <span className="case-file-details">Repris pendant la suspension de {getFullName(agent)}</span>}
+        <span className="case-file-details">
           {closedAt ? `Clôturé le ${formatDate(closedAt)}` : currentStepTitle ? `Étape en cours : ${currentStepTitle}` : "Toutes les étapes sont terminées"}
         </span>
       </Link>

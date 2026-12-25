@@ -12,6 +12,8 @@ export const agendaAgent: StaffMember = { staffCode: "63904718K" };
 export const caseFileAgent: StaffMember = { staffCode: "70382645P" };
 /** `number` : 101 pour RAD-2026-9101. */
 export const getCaseFilePath = (number: number) => `/espace-pro/dossiers/00000000-0000-4000-8000-000000000${number}`;
+/** Démarches de Nina Faye : 109 à 111. */
+export const getMyCaseFilePath = (number: number) => `/espace-beneficiaire/mes-demarches/00000000-0000-4000-8000-000000000${number}`;
 
 /** Une adresse IP par test : l'API limite les connexions et les réservations par adresse. */
 export const setOwnIpAddress = (page: Page) =>

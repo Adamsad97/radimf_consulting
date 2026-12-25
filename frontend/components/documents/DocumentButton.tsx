@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import ApercuDocument from "@/components/depot/ApercuDocument";
+import DocumentPreview from "@/components/documents/DocumentPreview";
 import IconeOeil from "@/components/icones/IconeOeil";
-
-/** Formats que le navigateur sait afficher ; les autres (Word, HEIC) se téléchargent. */
-const previewableMediaTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+import { isPreviewable } from "@/lib/accepted-documents";
 
 type Props = {
   name: string;
@@ -19,14 +17,14 @@ type Props = {
 export default function DocumentButton({ name, url, mediaType, actions }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
-  if (!previewableMediaTypes.includes(mediaType)) return <a href={url} download className="file-action" aria-label={`Télécharger ${name}`}>Télécharger</a>;
+  if (!isPreviewable(mediaType)) return <a href={url} download className="file-action" aria-label={`Télécharger ${name}`}>Télécharger</a>;
   return (
     <>
       <button type="button" className="file-action" onClick={() => setIsOpen(true)} aria-label={`Voir ${name}`}>
         <IconeOeil />
         <span className="file-action-label">Voir</span>
       </button>
-      <ApercuDocument document={isOpen ? { nom: name, url, estImage: mediaType.startsWith("image/") } : null} actions={actions?.(close)} onFermer={close} />
+      <DocumentPreview document={isOpen ? { name, url, isImage: mediaType.startsWith("image/") } : null} actions={actions?.(close)} onClose={close} />
     </>
   );
 }
