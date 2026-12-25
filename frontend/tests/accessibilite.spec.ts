@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { administrator, agent, signInAsBeneficiary, signInAsStaff, type StaffMember } from "./sign-in";
+import { administrator, agent, caseFileAgent, getCaseFilePath, signInAsBeneficiary, signInAsStaff, type StaffMember } from "./sign-in";
 
 /**
  * Audit d'accessibilité écrit à la main (aucune librairie) : les règles essentielles des
@@ -9,7 +9,7 @@ const pages = [
   "/", "/qui-sommes-nous", "/services", "/nos-publics", "/ateliers", "/tarifs", "/contact", "/rendez-vous",
   "/mentions-legales", "/confidentialite", "/connexion", "/connexion-pro", "/mot-de-passe-oublie",
   "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous", "/espace-beneficiaire/mes-demarches/RAD-2026-0142",
-  "/espace-beneficiaire/messagerie", "/espace-pro", "/espace-pro/agendas", "/espace-pro/dossiers/RAD-2026-0142",
+  "/espace-beneficiaire/messagerie", "/espace-pro", "/espace-pro/agendas",
   "/espace-pro/beneficiaires", "/espace-admin", "/espace-admin/parametrage",
   "/espace-admin/journal", "/espace-admin/statistiques", "/espace-admin/rapports", "/espace-admin/annonces", "/espace-admin/beneficiaires", "/espace-admin/envois", "/espace-admin/satisfaction", "/espace-admin/satisfaction/questionnaire", "/espace-admin/temoignages", "/espace-beneficiaire/avis", "/avis/AVIS-DEMO", "/espace-admin/parametrage/conservation", "/espace-admin/securite", "/espace-beneficiaire/securite", "/espace-pro/securite", "/espace-admin/ateliers", "/espace-beneficiaire/ateliers", "/espace-pro/ateliers", "/depot/DEMO-2026", "/maintenance", "/page-qui-n-existe-pas",
 ];
@@ -22,6 +22,7 @@ const signedInPages: [StaffMember | "beneficiary", string][] = [
   [agent, "/espace-pro/beneficiaires"], [agent, "/espace-pro/beneficiaires/nouveau"],
   [agent, "/espace-pro/beneficiaires/00000000-0000-4000-8000-000000000012"],
   [agent, "/espace-pro/agendas"], [agent, "/espace-pro/agendas/disponibilites"], [agent, "/espace-pro/agendas/programmer"],
+  [caseFileAgent, "/espace-pro/dossiers"], [caseFileAgent, getCaseFilePath(103)], [administrator, "/espace-admin/dossiers"],
   [administrator, "/espace-admin/agendas"], ["beneficiary", "/espace-beneficiaire/rendez-vous"], ["beneficiary", "/rendez-vous"],
 ];
 

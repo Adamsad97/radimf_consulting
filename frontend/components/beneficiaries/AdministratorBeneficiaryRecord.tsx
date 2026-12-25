@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import BeneficiaryContactDetails from "@/components/beneficiaries/BeneficiaryContactDetails";
-import CaseFileStatus from "@/components/beneficiaries/CaseFileStatus";
+import CaseFileStatus from "@/components/case-files/CaseFileStatus";
 import PersonalData from "@/components/beneficiaries/PersonalData";
 import SupportHistory from "@/components/beneficiaries/SupportHistory";
 import LienRetour from "@/components/ui/LienRetour";
@@ -10,7 +10,8 @@ import LigneInfo from "@/components/ui/LigneInfo";
 import { useActionFeedback } from "@/components/ui/useActionFeedback";
 import Vide from "@/components/ui/Vide";
 import { getAssignmentPath } from "@/lib/assignments";
-import type { Beneficiary, CaseFileSummary, RegisteredWorkshop, SupportEvent } from "@/lib/beneficiaries";
+import type { Beneficiary, RegisteredWorkshop, SupportEvent } from "@/lib/beneficiaries";
+import type { CaseFileSummary } from "@/lib/case-files";
 import { formatTimeSlot } from "@/lib/format-date-time";
 import { getFullName } from "@/lib/person";
 

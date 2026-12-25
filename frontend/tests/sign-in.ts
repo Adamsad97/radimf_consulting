@@ -8,6 +8,11 @@ export const agent: StaffMember = { staffCode: "27319485B" };
 /** Gère aussi les agendas de ses collègues. */
 export const agendaAgent: StaffMember = { staffCode: "63904718K" };
 
+/** Dossiers de test : backend/src/commands/insert-test-case-files.ts. */
+export const caseFileAgent: StaffMember = { staffCode: "70382645P" };
+/** `number` : 101 pour RAD-2026-9101. */
+export const getCaseFilePath = (number: number) => `/espace-pro/dossiers/00000000-0000-4000-8000-000000000${number}`;
+
 /** Une adresse IP par test : l'API limite les connexions et les réservations par adresse. */
 export const setOwnIpAddress = (page: Page) =>
   page.context().setExtraHTTPHeaders({ "X-Forwarded-For": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` });

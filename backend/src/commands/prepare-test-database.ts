@@ -18,6 +18,10 @@ import { CaseFile } from '../case-files/case-file.entity.js';
 import { validateEnvironment } from '../config/environment.js';
 import { createDatabaseOptions } from '../database/database-options.js';
 import {
+  insertTestCaseFiles,
+  TEST_CASE_FILE_ACCOUNTS,
+} from './insert-test-case-files.js';
+import {
   addDays,
   getParisToday,
   getWeekdayIndex,
@@ -238,6 +242,7 @@ const TEST_ACCOUNTS: Partial<UserAccount>[] = [
     phoneNumber: '0600000060',
     referentAgentId: AGENDA_AGENT_ID,
   },
+  ...TEST_CASE_FILE_ACCOUNTS,
   // Non affectés, assez nombreux pour deux pages d'annuaire.
   ...['Adama', 'Bakary', 'Djénéba', 'Kadiatou', 'Lassana', 'Zoé'].map(
     (firstName, index) => ({
@@ -457,6 +462,7 @@ try {
   await dataSource.runMigrations();
   await resetTestAccounts(dataSource);
   await resetTestActivity(dataSource);
+  await insertTestCaseFiles(dataSource, environment.DOCUMENTS_DIRECTORY);
   await resetTestAppointments(dataSource);
 } finally {
   await dataSource.destroy();

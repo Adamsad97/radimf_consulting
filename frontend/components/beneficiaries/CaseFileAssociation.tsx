@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CaseFileAssociationForm from "@/components/beneficiaries/CaseFileAssociationForm";
-import CaseFileStatus from "@/components/beneficiaries/CaseFileStatus";
+import CaseFileStatus from "@/components/case-files/CaseFileStatus";
 import Vide from "@/components/ui/Vide";
-import type { CaseFileSummary, CaseFileType } from "@/lib/beneficiaries";
+import type { CaseFileType } from "@/lib/beneficiaries";
+import type { CaseFileSummary } from "@/lib/case-files";
 
 export type CaseFileAssociationProps = {
   beneficiaryId: string;
@@ -26,7 +28,7 @@ export default function CaseFileAssociation({ caseFiles, openCaseFiles, onAssoci
           {caseFiles.map((caseFile) => (
             <li key={caseFile.id} className="demande">
               <span>
-                <strong>{caseFile.reference}</strong> · {caseFile.title}
+                <Link href={`/espace-pro/dossiers/${caseFile.id}`} className="strong-link">{caseFile.reference}</Link> · {caseFile.title}
               </span>
               <CaseFileStatus caseFile={caseFile} />
             </li>

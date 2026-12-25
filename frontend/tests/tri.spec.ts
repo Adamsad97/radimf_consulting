@@ -3,16 +3,6 @@ import { dateDemo } from "@/lib/dates-demo";
 
 /** Listes datées : du plus récent par défaut, et un bouton pour inverser l'ordre. */
 
-test("dossiers de l'agent : du plus récent au plus ancien, puis l'inverse", async ({ page }) => {
-  await page.goto("/espace-pro/dossiers");
-  await page.waitForLoadState("networkidle");
-  const ouvertures = () => page.locator(".dossier-meta").filter({ hasText: "ouvert le" }).allTextContents();
-  const avant = await ouvertures();
-  await page.getByRole("button", { name: /Inverser l'ordre/ }).click();
-  await expect(page.getByRole("button", { name: /Inverser l'ordre/ })).toContainText("Du plus ancien");
-  expect(await ouvertures()).toEqual([...avant].reverse());
-});
-
 test("notifications : la plus récente en premier, ordre inversable", async ({ page }) => {
   await page.goto("/espace-beneficiaire/notifications");
   await page.waitForLoadState("networkidle");

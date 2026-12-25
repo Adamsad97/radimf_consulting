@@ -3,7 +3,8 @@ import AdministratorBeneficiaryRecord from "@/components/beneficiaries/Administr
 import AgentBeneficiaryRecord from "@/components/beneficiaries/AgentBeneficiaryRecord";
 import ApiFailureMessage from "@/components/ui/ApiFailureMessage";
 import { callApi, type ApiResult } from "@/lib/api-client";
-import type { Beneficiary, CaseFilePage, CaseFileType, RegisteredWorkshop, SupportEvent } from "@/lib/beneficiaries";
+import type { Beneficiary, CaseFileType, RegisteredWorkshop, SupportEvent } from "@/lib/beneficiaries";
+import type { CaseFilePage } from "@/lib/case-files";
 import { fetchCurrentAccount } from "@/lib/session";
 
 /** Le plus grand nombre de dossiers que l'API renvoie en une fois. */

@@ -1,13 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { agendaAgent, signInAsBeneficiary, signInAsStaff } from "./sign-in";
+import { administrator, agendaAgent, caseFileAgent, getCaseFilePath, signInAsBeneficiary, signInAsStaff } from "./sign-in";
 
 /** Aucun débordement horizontal sur les pages des espaces (lancé aussi en mobile). */
 
 const pages = [
   "/espace-admin",
-  "/espace-admin/dossiers",
   "/espace-pro",
-  "/espace-pro/dossiers/RAD-2026-0142",
   "/espace-beneficiaire",
   "/rendez-vous",
 ];
@@ -31,6 +29,15 @@ for (const path of ["/espace-pro/agendas", "/espace-pro/agendas/disponibilites",
     await page.reload();
     await expect(page.getByText("Chargement")).toHaveCount(0);
     await page.waitForLoadState("networkidle");
+    await expectNoOverflow(page);
+  });
+}
+
+for (const [person, path] of [[caseFileAgent, "/espace-pro/dossiers"], [caseFileAgent, getCaseFilePath(103)], [administrator, "/espace-admin/dossiers"]] as const) {
+  test(`pas de débordement horizontal, dossiers : ${path}`, async ({ page }) => {
+    test.slow();
+    await signInAsStaff(page, person, path);
+    await expect(page.locator(".dossier, .piece, .demande").first()).toBeVisible();
     await expectNoOverflow(page);
   });
 }

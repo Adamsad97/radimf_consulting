@@ -48,15 +48,6 @@ export function getBeneficiariesPath({ search, page, pageSize, ...filters }: Ben
   })}`;
 }
 
-export type CaseFileSummary = {
-  id: string;
-  reference: string;
-  title: string;
-  agent: PersonName;
-  closedAt: string | null;
-  archivedAt: string | null;
-};
-export type CaseFilePage = { caseFiles: CaseFileSummary[]; totalCount: number };
 export type CaseFileType = { id: string; name: string };
 
 /** `occurredAt` : heure de l'agence, « 2027-01-05 09:30 ». `agentName` est nul pour un document reçu. */

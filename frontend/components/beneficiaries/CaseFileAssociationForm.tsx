@@ -5,7 +5,7 @@ import { associateWithCaseFile, openCaseFile } from "@/app/actions/beneficiaries
 import type { CaseFileAssociationProps } from "@/components/beneficiaries/CaseFileAssociation";
 import Champ from "@/components/ui/Champ";
 import Message from "@/components/ui/Message";
-import type { CaseFileSummary } from "@/lib/beneficiaries";
+import type { CaseFileSummary } from "@/lib/case-files";
 
 type Props = Pick<CaseFileAssociationProps, "beneficiaryId" | "caseFileTypes" | "onAssociated"> & {
   availableCaseFiles: CaseFileSummary[];

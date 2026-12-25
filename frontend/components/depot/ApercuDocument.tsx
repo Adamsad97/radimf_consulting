@@ -28,8 +28,9 @@ export default function ApercuDocument({ document, actions, onFermer }: Props) {
             </span>
           </div>
           <div className="preview-body">
+            {/* « unoptimized » : une pièce privée se lit avec la session du visiteur, que l'optimiseur d'images n'a pas. */}
             {document.estImage ? (
-              <Image src={document.url} alt={`Aperçu de ${document.nom}`} fill sizes="(max-width: 850px) 100vw, 900px" className="preview-image" />
+              <Image src={document.url} alt={`Aperçu de ${document.nom}`} fill unoptimized className="preview-image" />
             ) : (
               <iframe src={document.url} title={`Aperçu de ${document.nom}`} className="preview-frame" />
             )}

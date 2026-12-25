@@ -9,6 +9,8 @@ import { unstable_rethrow } from "next/navigation";
  */
 const API_URL = process.env.API_URL ?? "http://localhost:3001";
 const TIMEOUT_IN_MILLISECONDS = 15_000;
+/** Envoi d'un document : jusqu'à 50 Mo. */
+const UPLOAD_TIMEOUT_IN_MILLISECONDS = 60_000;
 /** Cookie de session de l'API : réservé à HTTPS (et localhost), illisible par les scripts de la page. */
 export const SESSION_COOKIE_NAME = "__Host-sid";
 
@@ -18,11 +20,13 @@ type VisitorRequest = { headers: Pick<Headers, "get">; cookies: { get(name: stri
 export type ApiFailure = { isSuccess: false; /** Code HTTP ; 0 si l'API ne répond pas. */ status: number };
 export type ApiResult<Data> = { isSuccess: true; data: Data; setCookies: string[] } | ApiFailure;
 
-export async function callApi<Data = undefined>(
-  method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: object, visitorRequest?: VisitorRequest,
-): Promise<ApiResult<Data>> {
+type Method = "GET" | "POST" | "PUT" | "DELETE";
+
+/** Réponse de l'API au nom du visiteur, ou null si elle est injoignable. Un formulaire (`FormData`) transporte un fichier. */
+async function requestApi(method: Method, path: string, body?: object, visitorRequest?: VisitorRequest): Promise<Response | null> {
   const visitor = visitorRequest ?? { headers: await headers(), cookies: await cookies() };
-  const requestHeaders = new Headers(body && { "Content-Type": "application/json" });
+  const isForm = body instanceof FormData;
+  const requestHeaders = new Headers(body && !isForm ? { "Content-Type": "application/json" } : undefined);
   for (const name of ["User-Agent", "X-Forwarded-For"]) {
     const value = visitor.headers.get(name);
     if (value) requestHeaders.set(name, value);
@@ -30,19 +34,41 @@ export async function callApi<Data = undefined>(
   const sessionToken = visitor.cookies.get(SESSION_COOKIE_NAME)?.value;
   if (sessionToken) requestHeaders.set("Cookie", `${SESSION_COOKIE_NAME}=${encodeURIComponent(sessionToken)}`);
 
+  // Le délai porte sur le début de la réponse : un long téléchargement n'est pas interrompu.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), isForm ? UPLOAD_TIMEOUT_IN_MILLISECONDS : TIMEOUT_IN_MILLISECONDS);
   try {
-    const response = await fetch(new URL(path, API_URL), {
-      method, headers: requestHeaders, body: body && JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_IN_MILLISECONDS),
+    return await fetch(new URL(path, API_URL), {
+      method, headers: requestHeaders, body: isForm ? body : body && JSON.stringify(body), cache: "no-store",
+      signal: controller.signal,
     });
-    if (!response.ok) return { isSuccess: false, status: response.status };
-    const text = await response.text();
-    return { isSuccess: true, data: (text ? JSON.parse(text) : undefined) as Data, setCookies: response.headers.getSetCookie() };
   } catch (error) {
     // Préchargement interrompu par Next.js : ce n'est pas une panne de l'API.
     unstable_rethrow(error);
     console.error(`API injoignable : ${method} ${path}`, error);
-    return { isSuccess: false, status: 0 };
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+export async function callApi<Data = undefined>(method: Method, path: string, body?: object, visitorRequest?: VisitorRequest): Promise<ApiResult<Data>> {
+  const response = await requestApi(method, path, body, visitorRequest);
+  if (!response?.ok) return { isSuccess: false, status: response?.status ?? 0 };
+  const text = await response.text();
+  return { isSuccess: true, data: (text ? JSON.parse(text) : undefined) as Data, setCookies: response.headers.getSetCookie() };
+}
+
+/** Fichier privé, transmis tel quel au navigateur sans être gardé en mémoire ni en cache. */
+export async function openApiDocument(path: string): Promise<Response> {
+  const response = await requestApi("GET", path);
+  if (!response?.ok) return new Response("Ce document n'est pas accessible.", { status: response?.status ?? 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  const documentHeaders = new Headers({ "Cache-Control": "private, no-store" });
+  for (const name of ["Content-Type", "Content-Length", "Content-Disposition"]) {
+    const value = response.headers.get(name);
+    if (value) documentHeaders.set(name, value);
+  }
+  return new Response(response.body, { headers: documentHeaders });
 }
 
 /** Message affiché quand l'API refuse ou ne répond pas, sauf cas propre à l'écran. */

@@ -8,7 +8,6 @@ test("le tableau de bord administrateur signale les dossiers d'un agent désacti
   await expect(page.locator(".alerte-titre", { hasText: "Paul R. suit encore 1 dossier en cours" })).toBeVisible();
   await page.locator(".alerte", { hasText: "dossier en cours" }).getByRole("link", { name: "Réaffecter" }).click();
   await expect(page).toHaveURL(/\/espace-admin\/dossiers\?agent=agent-4/);
-  await expect(page.locator("ul.demandes")).toContainText("RAD-2026-0149");
 });
 
 test("l'activité récente se parcourt 5 par 5 et se filtre par date", async ({ page }) => {

@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Documents envoyés : la limite réglée par l'administrateur, 50 Mo au plus, est vérifiée par l'API ; 1 Mo de marge pour le formulaire.
+  experimental: { serverActions: { bodySizeLimit: "51mb" }, proxyClientMaxBodySize: "51mb" },
   headers: async () => [{ source: "/(.*)", headers: enTetesSecurite }],
   turbopack: {
     rules: {
