@@ -4,8 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import Champ from "@/components/ui/Champ";
 import Fenetre from "@/components/ui/Fenetre";
 import Message from "@/components/ui/Message";
-import { inscrits, nomParticipant, quandSession } from "@/lib/ateliers";
-import { useSessions } from "@/lib/ateliers-memoire";
+import { inscrits, nomParticipant, quandSession, sessionsAteliers } from "@/lib/ateliers";
 import { listeBeneficiaires, nomComplet } from "@/lib/beneficiaires";
 import { emailMasque } from "@/lib/comptes";
 import { maintenantIso, versDateIso } from "@/lib/dates";
@@ -40,7 +39,7 @@ export default function EnvoiEnquete({ onEnvoye }: { onEnvoye: (message: string)
 function Formulaire({ titreId, onFermer, onEnvoye }: { titreId: string; onFermer: () => void; onEnvoye: (message: string) => void }) {
   const ids = { cible: useId(), atelier: useId(), beneficiaire: useId(), suggestions: useId() };
   const modele = useModelesMessages().find((modeleDeLaListe) => modeleDeLaListe.id === "satisfaction");
-  const ateliers = useSessions().filter((session) => !session.annulee && session.date <= versDateIso(new Date()));
+  const ateliers = sessionsAteliers.filter((session) => !session.annulee && session.date <= versDateIso(new Date()));
   const avecEmail = listeBeneficiaires().filter((beneficiaire) => beneficiaire.email);
   const [cible, setCible] = useState<Cible>("atelier");
   const [atelierId, setAtelierId] = useState(ateliers[0]?.id ?? "");

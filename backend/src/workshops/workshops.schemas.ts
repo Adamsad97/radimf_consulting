@@ -12,7 +12,6 @@ import {
   readPagination,
   readTrimmedText,
   readUuid,
-  type Pagination,
   type SortedPagination,
 } from '../validation/readers.js';
 import { WorkshopAttendance, type WorkshopSession } from './workshop.entity.js';
@@ -47,7 +46,13 @@ const readSpecialNeeds = (fields: Record<string, unknown>): SpecialNeeds => ({
   specialNeeds: readOptionalText(fields, 'specialNeeds'),
 });
 
-export const upcomingPageSchema = createInputSchema<Pagination>(readPagination);
+/** Page publique : la prochaine session d'abord. */
+export const upcomingPageSchema = createInputSchema<SortedPagination>(
+  (fields) => ({
+    ...readPagination(fields),
+    order: fields.order === 'newest' ? 'DESC' : 'ASC',
+  }),
+);
 /** La prochaine session d'abord ; pour les sessions passées, la dernière. */
 export const sessionSearchSchema = createInputSchema<SessionSearch>(
   (fields) => {

@@ -133,7 +133,7 @@
   --grid-template-columns-maintenance: 1fr 1.15fr;
   /* Cartes de chiffres : autant de colonnes que la largeur le permet (9 rem minimum chacune) */
   --grid-template-columns-chiffres: repeat(auto-fit, minmax(9rem, 1fr));
-  --grid-template-columns-atelier: auto 1fr;
+  --grid-template-columns-workshop: auto 1fr;
   --text-titre-maintenance: clamp(40px, 6vw, 68px);
   --shadow-lueur: 0 0 22px #d1a47759;
   --background-image-barre: linear-gradient(90deg, var(--color-sable), #ecd0ad);

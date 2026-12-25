@@ -178,10 +178,30 @@ describe('Workshops', () => {
       registeredCount: 1,
       waitingCount: 1,
       facilitatorName: `Aïcha ${people.lastName[0]}.`,
+      isOpen: true,
     });
     expect(JSON.stringify(session)).not.toMatch(
       /Ibrahim|facilitatorId|lastManualReminder/,
     );
+  });
+
+  it('lists the next session first, or the last one on request', async () => {
+    const nextId = await schedule();
+    const lastId = await schedule({ day: addDays(day, 1) });
+    for (const [order, expectedIds] of [
+      ['', [nextId, lastId]],
+      ['&order=newest', [lastId, nextId]],
+    ] as const) {
+      const { body } = await send(
+        'get',
+        `/public-workshops?pageSize=100${order}`,
+      ).expect(200);
+      expect(
+        body.sessions
+          .map(({ id }: { id: string }) => id)
+          .filter((id: string) => [nextId, lastId].includes(id)),
+      ).toEqual(expectedIds);
+    }
   });
 
   it('does not tell a visitor that an address is already registered', async () => {
@@ -440,7 +460,8 @@ describe('Workshops', () => {
     await dataSource
       .getRepository(WorkshopSession)
       .update({ id }, { day: addDays(getParisToday(), -1) });
-    const { registrations } = await readSession(id, agent);
+    const { registrations, ...session } = await readSession(id, agent);
+    expect(session).toMatchObject({ isOpen: false, isAttendanceOpen: true });
     const recordAttendance = (registration: Registration) =>
       send(
         'put',

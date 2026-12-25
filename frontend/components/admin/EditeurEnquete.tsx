@@ -45,7 +45,7 @@ export default function EditeurEnquete() {
         <ol className="demandes">
           {questions.map((question, index) => (
             <li key={question.id} className="demande">
-              <span className="participant-rang">{index + 1}</span>
+              <span className="participant-rank">{index + 1}</span>
               <span className="file-infos">
                 <span className="file-name">{question.intitule}</span>
                 <span className="file-meta">

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ProchainesSessions from "@/components/ateliers/ProchainesSessions";
 import Bandeau from "@/components/ui/Bandeau";
+import UpcomingSessions from "@/components/workshops/UpcomingSessions";
 
 export const metadata: Metadata = {
   title: "Ateliers et ressources",
   description: "Ateliers accessibles avec exemples concrets, exercices et cahiers de notes, pour gagner en autonomie dans ses démarches.",
 };
 
-const etapes = [
+const steps = [
   {
     number: "01",
     title: "Je comprends",
@@ -26,7 +26,7 @@ const etapes = [
   },
 ];
 
-export default function AteliersPage() {
+export default function WorkshopsPage() {
   return (
     <>
       <Bandeau surtitre="Transmission & autonomie" titre="Ateliers et ressources">
@@ -38,7 +38,7 @@ export default function AteliersPage() {
           {/* Titre pour les lecteurs d'écran : relie le titre de la page aux titres des cartes. */}
           <h2 className="texte-masque">Nos ateliers</h2>
           <div className="cards cards-3">
-            {etapes.map((item) => (
+            {steps.map((item) => (
               <div key={item.number} className="card">
                 <span className="pill">{item.number}</span>
                 <h3 className="pill-title">{item.title}</h3>
@@ -52,8 +52,8 @@ export default function AteliersPage() {
             protection des informations personnelles.
           </p>
 
-          <h2 className="ateliers-section-titre">Prochaines sessions</h2>
-          <ProchainesSessions />
+          <h2 className="workshops-section-title">Prochaines sessions</h2>
+          <UpcomingSessions />
           <p className="text-after-cards">
             Vous avez un compte ? Inscrivez-vous depuis <Link href="/espace-beneficiaire/ateliers">votre espace</Link> : vos coordonnées sont déjà remplies.
             Vous pouvez aussi vous inscrire par téléphone ou à l&apos;accueil de l&apos;agence.

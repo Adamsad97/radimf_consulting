@@ -37,12 +37,15 @@ export const describeSession = ({
   `« ${title} » : ${formatLongDay(day)}, ${formatTime(startTime)} – ${formatTime(endTime)}, ${location}.`;
 
 /** Une session se modifie, et reçoit des inscriptions, jusqu'à son début. */
-export function requireOpen({
+export const isOpen = ({
   cancelledAt,
   day,
   startTime,
-}: WorkshopSession): void {
-  if (cancelledAt || `${day} ${startTime}` <= toParisDateTime(new Date()))
+}: WorkshopSession): boolean =>
+  !cancelledAt && `${day} ${startTime}` > toParisDateTime(new Date());
+
+export function requireOpen(session: WorkshopSession): void {
+  if (!isOpen(session))
     throw new ConflictException('This workshop session is no longer open');
 }
 

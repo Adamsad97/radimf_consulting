@@ -29,9 +29,10 @@ import {
   type UserAccount,
 } from '../user-accounts/user-account.entity.js';
 import { UserAccountsService } from '../user-accounts/user-accounts.service.js';
-import type { Pagination } from '../validation/readers.js';
+import type { SortedPagination } from '../validation/readers.js';
 import {
   describeSession,
+  isOpen,
   requireOpen,
   WorkshopRegistrationsService,
   type RegistrationResult,
@@ -55,6 +56,10 @@ const REVEAL_ACTIONS: Record<ParticipantField, string> = {
 };
 const IS_UPCOMING = `session.cancelledAt IS NULL AND session.day >= :today`;
 
+/** Les présences se notent à partir du jour de l'atelier. */
+const isAttendanceOpen = ({ cancelledAt, day }: WorkshopSession): boolean =>
+  !cancelledAt && day <= getParisToday();
+
 /** Un changement de titre ou de programme n'oblige personne à modifier son agenda. */
 const isMoved = (session: WorkshopSession, details: SessionDetails): boolean =>
   (['day', 'startTime', 'endTime', 'location'] as const).some(
@@ -74,11 +79,11 @@ export class WorkshopsService {
   ) {}
 
   /** Page publique : aucune information sur les participants. */
-  async findUpcoming({ page, pageSize }: Pagination) {
+  async findUpcoming({ page, pageSize, order }: SortedPagination) {
     const [sessions, totalCount] = await this.createQuery()
       .where(IS_UPCOMING, { today: getParisToday() })
-      .orderBy('session.day')
-      .addOrderBy('session.startTime')
+      .orderBy('session.day', order)
+      .addOrderBy('session.startTime', order)
       .offset((page - 1) * pageSize)
       .limit(pageSize)
       .getManyAndCount();
@@ -367,7 +372,7 @@ export class WorkshopsService {
     await this.dataSource.transaction(async (manager) => {
       const session = await this.registrationsService.lockSession(id, manager);
       this.requireAccess(session);
-      if (session.cancelledAt || session.day > getParisToday())
+      if (!isAttendanceOpen(session))
         throw new ConflictException(
           'Attendance is recorded from the day of the workshop',
         );
@@ -497,29 +502,33 @@ export class WorkshopsService {
       .where({ sessionId: In(sessions.map(({ id }) => id)) })
       .groupBy('registration.sessionId')
       .getRawMany<{ sessionId: string; personCount: number }>();
-    return sessions.map(
-      ({
+    return sessions.map((session) => {
+      const {
         facilitator,
         facilitatorId,
         lastManualReminder,
         cancelledAt,
-        ...session
-      }) => {
-        const personCount =
-          counts.find(({ sessionId }) => sessionId === session.id)
-            ?.personCount ?? 0;
-        return {
-          ...session,
-          facilitatorName: isForStaff
-            ? getFullName(facilitator)
-            : getShortName(facilitator),
-          isCancelled: cancelledAt !== null,
-          registeredCount: Math.min(personCount, session.capacity),
-          waitingCount: Math.max(0, personCount - session.capacity),
-          ...(isForStaff && { facilitatorId, lastManualReminder }),
-        };
-      },
-    );
+        ...details
+      } = session;
+      const personCount =
+        counts.find(({ sessionId }) => sessionId === session.id)?.personCount ??
+        0;
+      return {
+        ...details,
+        facilitatorName: isForStaff
+          ? getFullName(facilitator)
+          : getShortName(facilitator),
+        isCancelled: cancelledAt !== null,
+        isOpen: isOpen(session),
+        registeredCount: Math.min(personCount, session.capacity),
+        waitingCount: Math.max(0, personCount - session.capacity),
+        ...(isForStaff && {
+          facilitatorId,
+          lastManualReminder,
+          isAttendanceOpen: isAttendanceOpen(session),
+        }),
+      };
+    });
   }
 
   private informFacilitator(

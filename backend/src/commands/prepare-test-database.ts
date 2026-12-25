@@ -25,6 +25,7 @@ import {
   resetTestMessages,
   TEST_MESSAGING_ACCOUNTS,
 } from './insert-test-messages.js';
+import { insertTestWorkshops } from './insert-test-workshops.js';
 import {
   addDays,
   getParisToday,
@@ -376,9 +377,12 @@ async function resetTestActivity(dataSource: DataSource): Promise<void> {
         caseFile.beneficiaryId === PAST_BENEFICIARY_ID ? new Date() : null,
     })),
   );
+  // Toutes, y compris celles programmées pendant les tests.
   await dataSource
     .getRepository(WorkshopSession)
-    .delete({ id: PAST_WORKSHOP_ID });
+    .createQueryBuilder()
+    .delete()
+    .execute();
   await dataSource.getRepository(WorkshopSession).insert({
     id: PAST_WORKSHOP_ID,
     title: 'Créer ses comptes en ligne',
@@ -467,6 +471,7 @@ try {
   await dataSource.runMigrations();
   await resetTestAccounts(dataSource);
   await resetTestActivity(dataSource);
+  await insertTestWorkshops(dataSource);
   await insertTestCaseFiles(dataSource, environment.DOCUMENTS_DIRECTORY);
   await resetTestMessages(
     dataSource,

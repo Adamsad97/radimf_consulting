@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { agendaAgent, caseFileAgent, getCaseFilePath, getMyCaseFilePath, signInAsBeneficiary, signInAsStaff } from "./sign-in";
+import { administrator, agendaAgent, caseFileAgent, getCaseFilePath, getMyCaseFilePath, signInAsBeneficiary, signInAsStaff } from "./sign-in";
 
 /** Thème : préférence du système, choix gardé ; contrastes lisibles (WCAG AA) en mode clair et en mode sombre. */
 
@@ -78,7 +78,7 @@ const pagesContraste = [
   "/", "/services", "/rendez-vous", "/contact", "/connexion", "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous",
   "/depot/lien-de-test-consultation", "/espace-pro",
   "/espace-admin", "/espace-admin/comptes", "/espace-admin/journal", "/espace-admin/statistiques",
-  "/espace-admin/ateliers", "/espace-admin/envois", "/espace-admin/securite", "/espace-admin/satisfaction", "/espace-admin/temoignages", "/espace-admin/parametrage",
+  "/espace-admin/envois", "/espace-admin/securite", "/espace-admin/satisfaction", "/espace-admin/temoignages", "/espace-admin/parametrage",
 ];
 
 for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as const) for (const chemin of pagesContraste) {
@@ -128,6 +128,17 @@ for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as c
     await signInAsStaff(page, agendaAgent, "/espace-pro/messagerie");
     await page.locator(".conversation", { hasText: "Pièces à fournir" }).click();
     await expect(page.locator(".message-bubble").first()).toBeVisible();
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+  });
+  test(`contrastes en mode ${theme}, connecté : ateliers et présences`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await signInAsStaff(page, administrator, "/espace-admin/ateliers");
+    await expect(page.locator(".workshop").first()).toBeVisible();
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+    await page.getByRole("tab", { name: /Terminées et annulées/ }).click();
+    await page.locator(".workshop", { hasText: "Préparer son rendez-vous" }).getByRole("button", { name: /^Présences/ }).click();
+    await expect(page.locator(".participant").first()).toBeVisible();
     expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
   });
   test(`contrastes en mode ${theme}, connecté : /espace-beneficiaire/rendez-vous`, async ({ page }) => {

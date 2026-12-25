@@ -1,74 +1,74 @@
 /* Ateliers : cartes de session (site public, espace bénéficiaire, administration) et participants */
 
 @layer components {
-  .ateliers {
+  .workshops {
     @apply m-0 flex list-none flex-col gap-3 p-0;
   }
 
-  .atelier {
-    @apply grid grid-cols-atelier items-start gap-x-4 gap-y-3 rounded-md border border-solid border-ligne bg-surface p-4 transition-shadow hover:shadow-md;
+  .workshop {
+    @apply grid grid-cols-workshop items-start gap-x-4 gap-y-3 rounded-md border border-solid border-ligne bg-surface p-4 transition-shadow hover:shadow-md;
   }
 
-  .atelier-annule {
+  .workshop-cancelled {
     @apply bg-fond opacity-75;
   }
 
-  .atelier-annule .atelier-titre {
+  .workshop-cancelled .workshop-title {
     @apply line-through decoration-gris;
   }
 
   /* Pastille de date façon calendrier */
-  .atelier-date {
+  .workshop-date {
     @apply flex w-16 shrink-0 flex-col items-center rounded-md bg-vert py-2 text-legende font-bold text-white uppercase;
   }
 
-  .atelier-jour {
+  .workshop-day {
     @apply text-h2 leading-none text-sable;
   }
 
-  .atelier-infos {
+  .workshop-infos {
     @apply min-w-0 flex-1;
   }
 
-  .atelier-titre {
+  .workshop-title {
     @apply m-0 mb-1 text-base text-titre;
   }
 
-  .atelier-meta {
+  .workshop-details {
     @apply m-0 text-petit text-gris;
   }
 
-  .modal .atelier-meta {
+  .modal .workshop-details {
     @apply mb-5;
   }
 
-  .atelier-places {
+  .workshop-places {
     @apply m-0 mt-2 flex items-center gap-2 text-legende font-semibold text-encre;
   }
 
-  .atelier-jauge {
+  .workshop-gauge {
     @apply relative h-1.5 w-24 overflow-hidden rounded-full bg-ligne;
   }
 
-  .atelier-jauge-remplie {
+  .workshop-gauge-filled {
     @apply absolute inset-y-0 left-0 w-(--part) rounded-full bg-sable;
   }
 
-  .atelier-actions {
+  .workshop-actions {
     @apply col-start-2 flex flex-wrap items-center gap-2;
     @apply max-mobile:col-span-2 max-mobile:col-start-1;
   }
 
-  .ateliers-section-titre {
+  .workshops-section-title {
     @apply mt-12;
   }
 
   /* Participants d'une session */
-  .participants-titre {
+  .participants-title {
     @apply mt-5 mb-2 flex flex-wrap items-baseline gap-x-3 text-base;
   }
 
-  .participants-bilan {
+  .participants-summary {
     @apply text-petit font-normal text-gris;
   }
 
@@ -84,15 +84,15 @@
     @apply border-0 border-t border-solid border-ligne;
   }
 
-  .participant-rang {
+  .participant-rank {
     @apply inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-pastille text-legende font-bold text-titre;
   }
 
-  .participant-nom {
+  .participant-name {
     @apply flex flex-1 flex-col font-semibold;
   }
 
-  .participant-origine {
+  .participant-origin {
     @apply text-legende font-normal text-gris;
   }
 
@@ -100,7 +100,7 @@
     @apply mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-petit font-normal text-gris;
   }
 
-  .participant-donnee {
+  .participant-detail {
     @apply inline-flex items-center gap-1;
   }
 
@@ -108,35 +108,35 @@
     @apply font-semibold text-encre;
   }
 
-  .participant-besoin {
+  .participant-needs {
     @apply mt-1 self-start rounded-pastille bg-note px-2.5 py-0.5 text-legende font-semibold text-brun;
   }
 
-  .participant-presence {
+  .participant-attendance {
     @apply inline-flex overflow-hidden rounded-champ border border-solid border-bordure-champ;
   }
 
-  .presence {
+  .attendance {
     @apply cursor-pointer border-0 bg-surface px-3 py-1.5 text-petit font-semibold text-gris transition-colors hover:bg-fond;
   }
 
-  .presence + .presence {
+  .attendance + .attendance {
     @apply border-0 border-l border-solid border-bordure-champ;
   }
 
-  .presence-present[aria-pressed="true"] {
+  .attendance-present[aria-pressed="true"] {
     @apply bg-vert text-white dark:bg-titre dark:text-fond;
   }
 
-  .presence-absent[aria-pressed="true"] {
+  .attendance-absent[aria-pressed="true"] {
     @apply bg-brun text-white;
   }
 
-  .participants-ajout {
+  .new-participant {
     @apply mt-6 rounded-md border border-dashed border-bordure-champ bg-fond p-4;
   }
 
-  .participants-ajout .participants-titre {
+  .new-participant .participants-title {
     @apply mt-0;
   }
 }

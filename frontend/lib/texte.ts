@@ -26,9 +26,6 @@ export function finirPhrase(texte: string): string {
   return texte.endsWith(".") ? texte : `${texte}.`;
 }
 
-/** « 06 12 34 56 14 » → « •• •• •• •• 14 » : seuls les deux derniers chiffres restent visibles. */
-export const telephoneMasque = (telephone: string) => telephone.replace(/\d(?=(?:\D*\d){2})/g, "•");
-
 /** « de » devant un groupe nominal, avec la contraction : « le motif » → « du motif », « les pièces » → « des pièces », « la plage » → « de la plage ». */
 export const precedeDe = (groupe: string) => groupe.replace(/^(le|les) /, (article) => (article === "le " ? "du " : "des ")).replace(/^(?!du |des )/, "de ");
 

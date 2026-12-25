@@ -17,7 +17,7 @@ import {
   UserRole,
   type UserAccount,
 } from '../user-accounts/user-account.entity.js';
-import type { Pagination } from '../validation/readers.js';
+import type { SortedPagination } from '../validation/readers.js';
 import { WorkshopRegistrationsService } from './workshop-registrations.service.js';
 import {
   participantSchema,
@@ -38,7 +38,7 @@ export class PublicWorkshopsController {
   ) {}
 
   @Get()
-  findUpcoming(@Query({ schema: upcomingPageSchema }) page: Pagination) {
+  findUpcoming(@Query({ schema: upcomingPageSchema }) page: SortedPagination) {
     return this.workshopsService.findUpcoming(page);
   }
 
