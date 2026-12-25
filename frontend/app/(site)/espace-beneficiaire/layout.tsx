@@ -11,8 +11,8 @@ export default function EspaceBeneficiaireLayout({
 }: LayoutProps<"/espace-beneficiaire">) {
   return (
     <Espace
-      surtitre="Mon espace"
-      titre="Espace bénéficiaire"
+      surtitre="Bénéficiaire"
+      titre="Mon espace"
       menu={menuBeneficiaire}
     >
       {children}

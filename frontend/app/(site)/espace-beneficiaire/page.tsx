@@ -9,7 +9,7 @@ import { dateDuJour } from "@/lib/tableau-de-bord";
 import { donneesBeneficiaire } from "@/lib/tableau-de-bord-beneficiaire";
 
 export const metadata: Metadata = {
-  title: "Espace bénéficiaire",
+  title: "Mon espace",
 };
 
 export default function EspaceBeneficiairePage() {

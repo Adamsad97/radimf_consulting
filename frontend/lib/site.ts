@@ -18,7 +18,7 @@ export const menuPrincipal: (LienMenu | GroupeMenu)[] = [
   { label: "À propos", liens: [{ href: "/qui-sommes-nous", label: "Qui sommes-nous" }, { href: "/nos-publics", label: "Nos publics" }] },
   { label: "Nos services", liens: [{ href: "/services", label: "Services" }, { href: "/ateliers", label: "Ateliers" }, { href: "/tarifs", label: "Tarifs" }] },
   { href: "/contact", label: "Contact" },
-  { href: "/espace-beneficiaire", label: "Espace bénéficiaire" },
+  { href: "/espace-beneficiaire", label: "Mon espace" },
   { href: "/rendez-vous", label: "Prendre rendez-vous", misEnAvant: true },
 ];
 

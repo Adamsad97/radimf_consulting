@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function SignInPage() {
   return (
     <>
-      <Bandeau surtitre="Espace bénéficiaire" titre="Connexion à mon espace">
+      <Bandeau surtitre="Bénéficiaire" titre="Connexion à mon espace">
         Suivez vos rendez-vous, vos démarches et vos échanges avec RADIMF.
       </Bandeau>
       <div className="section">

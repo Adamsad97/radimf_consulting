@@ -41,7 +41,7 @@ test("mobile : le menu « burger » montre tous les liens à plat, sans sous-men
   await page.getByRole("button", { name: "Ouvrir le menu" }).click();
   const menu = page.getByRole("navigation", { name: "Menu principal" });
   await expect(menu.getByRole("button", { name: "Nos services" })).toBeHidden();
-  for (const lien of ["Accueil", "Qui sommes-nous", "Nos publics", "Services", "Ateliers", "Tarifs", "Contact", "Espace bénéficiaire"]) {
+  for (const lien of ["Accueil", "Qui sommes-nous", "Nos publics", "Services", "Ateliers", "Tarifs", "Contact", "Mon espace"]) {
     await expect(menu.getByRole("link", { name: lien, exact: true })).toBeVisible();
   }
 });
