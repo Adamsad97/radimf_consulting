@@ -1,70 +1,70 @@
 /* Annonces : bandeau sous l'en-tête, et leur gestion dans l'espace administrateur */
 
 @layer components {
-  .annonces {
+  .announcements {
     @apply flex flex-col;
   }
 
-  .annonce {
+  .announcement {
     @apply border-0 border-b border-solid px-6 py-2.5 animate-apparition-2 motion-reduce:animate-none;
     @apply max-mobile:px-4.5;
   }
 
-  .annonce-info {
+  .announcement-information {
     @apply border-bordure-bouton bg-pastille text-titre;
   }
 
-  .annonce-important {
+  .announcement-important {
     @apply border-sable bg-note text-brun;
   }
 
-  .annonce-contenu {
+  .announcement-content {
     @apply mx-auto flex max-w-contenu items-center gap-3;
   }
 
-  .annonce-icone {
+  .announcement-icon {
     @apply size-5 shrink-0;
   }
 
-  .annonce-texte {
+  .announcement-text {
     @apply m-0 flex-1 text-petit font-semibold;
   }
 
-  .annonce-lien {
+  .announcement-link {
     @apply font-bold whitespace-nowrap text-inherit underline underline-offset-2 hover:no-underline;
   }
 
-  .annonce-fermer {
+  .announcement-close {
     @apply inline-flex shrink-0 cursor-pointer items-center rounded-full border-0 bg-transparent p-1.5 text-inherit transition-colors hover:bg-surface/60;
   }
 
-  .annonce-fermer .icon {
+  .announcement-close .icon {
     @apply size-4;
   }
 
   /* Liste de l'administrateur : un liseré rappelle le niveau de l'annonce */
-  .annonce-ligne {
+  .announcement-row {
     @apply border-l-4;
   }
 
-  .annonce-ligne-info {
+  .announcement-row-information {
     @apply border-l-titre;
   }
 
-  .annonce-ligne-important {
+  .announcement-row-important {
     @apply border-l-sable;
   }
 
-  /* Aperçu dans le formulaire */
-  .annonce-apercu {
+  /* Aperçu dans un formulaire : annonce, e-mail, témoignage */
+  .preview-box {
     @apply mt-2 mb-3 overflow-hidden rounded-md border border-solid border-ligne;
   }
 
-  .annonce-apercu .recherche-label {
+  .preview-box .recherche-label {
     @apply m-0 bg-fond px-3 py-1.5;
   }
 
-  .annonce-apercu .annonce {
+  .preview-box .announcement {
     @apply animate-none border-b-0;
   }
 }

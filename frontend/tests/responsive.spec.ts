@@ -45,7 +45,7 @@ for (const path of ["/espace-pro/agendas", "/espace-pro/agendas/disponibilites",
   });
 }
 
-for (const [person, path] of [[caseFileAgent, "/espace-pro/dossiers"], [caseFileAgent, getCaseFilePath(103)], [administrator, "/espace-admin/dossiers"], [administrator, "/espace-admin/ateliers"], [administrator, "/espace-admin/satisfaction"], [administrator, "/espace-admin/satisfaction/questionnaire"], [administrator, "/espace-admin/temoignages"]] as const) {
+for (const [person, path] of [[caseFileAgent, "/espace-pro/dossiers"], [caseFileAgent, getCaseFilePath(103)], [administrator, "/espace-admin/dossiers"], [administrator, "/espace-admin/ateliers"], [administrator, "/espace-admin/satisfaction"], [administrator, "/espace-admin/satisfaction/questionnaire"], [administrator, "/espace-admin/temoignages"], [administrator, "/espace-admin/annonces"]] as const) {
   test(`pas de débordement horizontal, listes : ${path}`, async ({ page }) => {
     test.slow();
     await signInAsStaff(page, person, path);

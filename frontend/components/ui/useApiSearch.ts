@@ -28,12 +28,20 @@ export function useApiSearch<Filters extends { search: string; page: number }, P
     return () => { isOutdated = true; clearTimeout(timer); };
   }, [fetchPage, filters, isSearching, readCount]);
 
+  /** Un changement de filtre ramène à la première page. */
+  const change = (changes: Partial<Filters>) => setFilters((previousFilters) => ({ ...previousFilters, page: 1, ...changes }));
+  /** Relit la page affichée, après une action. */
+  const reload = () => setReadCount((count) => count + 1);
+
   return {
     filters,
-    /** Un changement de filtre ramène à la première page. */
-    change: (changes: Partial<Filters>) => setFilters((previousFilters) => ({ ...previousFilters, page: 1, ...changes })),
-    /** Relit la page affichée, après une action. */
-    reload: () => setReadCount((count) => count + 1),
+    change,
+    reload,
+    /** Après un retrait : la page précédente si celle-ci n'affichait plus qu'un élément. */
+    reloadAfterRemoval: (displayedCount: number) => {
+      if (displayedCount === 1 && filters.page > 1) setFilters({ ...filters, page: filters.page - 1 });
+      reload();
+    },
     /** Dernière page reçue ; elle reste affichée pendant la recherche suivante. */
     page: isSearching ? (answer?.page ?? null) : null,
     error: isSearching ? (answer?.error ?? null) : null,

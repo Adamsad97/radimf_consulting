@@ -25,6 +25,7 @@ import {
   resetTestMessages,
   TEST_MESSAGING_ACCOUNTS,
 } from './insert-test-messages.js';
+import { insertTestAnnouncements } from './insert-test-announcements.js';
 import { insertTestSatisfaction } from './insert-test-satisfaction.js';
 import { insertTestWorkshops } from './insert-test-workshops.js';
 import {
@@ -474,6 +475,7 @@ try {
   await resetTestActivity(dataSource);
   await insertTestWorkshops(dataSource);
   await insertTestSatisfaction(dataSource);
+  await insertTestAnnouncements(dataSource);
   await insertTestCaseFiles(dataSource, environment.DOCUMENTS_DIRECTORY);
   await resetTestMessages(
     dataSource,

@@ -141,7 +141,7 @@ for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as c
     await expect(page.locator(".participant").first()).toBeVisible();
     expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
   });
-  test(`contrastes en mode ${theme}, connecté : satisfaction et témoignages`, async ({ page }) => {
+  test(`contrastes en mode ${theme}, connecté : satisfaction, témoignages et annonces`, async ({ page }) => {
     test.slow();
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await signInAsStaff(page, administrator, "/espace-admin/satisfaction");
@@ -150,6 +150,10 @@ for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as c
     expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
     await page.goto("/espace-admin/temoignages");
     await expect(page.locator(".testimonial-row").first()).toBeVisible();
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+    await page.goto("/espace-admin/annonces");
+    await expect(page.locator(".announcement-row").first()).toBeVisible();
+    await expect(page.locator(".announcements .announcement-text").first()).toBeVisible();
     expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
   });
   test(`contrastes en mode ${theme}, connecté : /espace-beneficiaire/rendez-vous`, async ({ page }) => {

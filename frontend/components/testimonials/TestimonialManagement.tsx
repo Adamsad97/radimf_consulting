@@ -22,15 +22,23 @@ const initialFilters: TestimonialFilters = { tab: "all", search: "", order: "new
 
 /** Témoignages (administration) : rendre visible ou non sur le site, corriger l'orthographe, photo facultative, ajouter, retirer. */
 export default function TestimonialManagement() {
-  const { filters, change, page, error, reload } = useApiSearch(fetchTestimonials, initialFilters);
+  const { filters, change, page, error, reload, reloadAfterRemoval } = useApiSearch(fetchTestimonials, initialFilters);
   const [editedTestimonial, setEditedTestimonial] = useState<StaffTestimonial | "new" | null>(null);
   const feedback = useActionFeedback();
   const confirmation = useConfirmation();
   const counts: Record<TestimonialTab, number> | null = page && { all: page.visibleCount + page.hiddenCount, visible: page.visibleCount, hidden: page.hiddenCount };
 
-  async function run(action: () => Promise<string | null>, successText: string) {
-    await feedback.run(action, successText);
-    reload();
+  async function changeVisibility(testimonialId: string, isVisible: boolean) {
+    await feedback.run(() => changeTestimonialVisibility(testimonialId, isVisible),
+      isVisible ? "Le témoignage est visible sur le site." : "Le témoignage n'est plus visible sur le site.");
+    // Dans l'onglet « Visibles » ou « Non visibles », il quitte la liste.
+    if (filters.tab === "all") reload();
+    else reloadAfterRemoval(page?.testimonials.length ?? 0);
+  }
+
+  async function remove(testimonialId: string) {
+    await feedback.run(() => removeTestimonial(testimonialId), "Le témoignage a été supprimé.");
+    reloadAfterRemoval(page?.testimonials.length ?? 0);
   }
 
   const askToChangeVisibility = (testimonial: StaffTestimonial, isVisible: boolean) => confirmation.demander({
@@ -39,8 +47,7 @@ export default function TestimonialManagement() {
     libelleConfirmer: isVisible ? "Rendre visible" : "Masquer",
     caseAConfirmer: isVisible ? "Je confirme la publication de ce témoignage" : "Je confirme le masquage de ce témoignage",
     danger: !isVisible,
-    action: () => void run(() => changeTestimonialVisibility(testimonial.id, isVisible),
-      isVisible ? "Le témoignage est visible sur le site." : "Le témoignage n'est plus visible sur le site."),
+    action: () => void changeVisibility(testimonial.id, isVisible),
   });
 
   return (
@@ -79,7 +86,7 @@ export default function TestimonialManagement() {
                 <span className="piece-actions">
                   <button type="button" className="file-action" onClick={() => setEditedTestimonial(testimonial)}>Corriger</button>
                   <BoutonRetirer description="ce témoignage" consequence="Il sera supprimé définitivement et ne pourra plus être publié."
-                    onClick={() => run(() => removeTestimonial(id), "Le témoignage a été supprimé.")} />
+                    onClick={() => remove(id)} />
                 </span>
               </li>
             );

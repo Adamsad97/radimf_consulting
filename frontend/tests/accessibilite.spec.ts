@@ -11,7 +11,7 @@ const pages = [
   "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous",
   "/espace-pro", "/espace-pro/agendas",
   "/espace-pro/beneficiaires", "/espace-admin", "/espace-admin/parametrage",
-  "/espace-admin/journal", "/espace-admin/statistiques", "/espace-admin/rapports", "/espace-admin/annonces", "/espace-admin/beneficiaires", "/espace-admin/envois", "/avis/avis-de-test-consultation", "/espace-admin/parametrage/conservation", "/espace-admin/securite", "/espace-beneficiaire/securite", "/espace-pro/securite", "/depot/lien-de-test-consultation", "/maintenance", "/page-qui-n-existe-pas",
+  "/espace-admin/journal", "/espace-admin/statistiques", "/espace-admin/rapports", "/espace-admin/beneficiaires", "/espace-admin/envois", "/avis/avis-de-test-consultation", "/espace-admin/parametrage/conservation", "/espace-admin/securite", "/espace-beneficiaire/securite", "/espace-pro/securite", "/depot/lien-de-test-consultation", "/maintenance", "/page-qui-n-existe-pas",
 ];
 
 /** Pages lues dans l'API : vérifiées avec une session. */
@@ -27,7 +27,7 @@ const signedInPages: [StaffMember | "beneficiary", string][] = [
   ["beneficiary", "/espace-beneficiaire/mes-demarches"], ["beneficiary", getMyCaseFilePath(109)], ["beneficiary", "/espace-beneficiaire/documents"], ["beneficiary", "/espace-beneficiaire/deposer-une-piece"],
   [agendaAgent, "/espace-pro/messagerie"], [agendaAgent, "/espace-pro/notifications"], ["beneficiary", "/espace-beneficiaire/messagerie"], ["beneficiary", "/espace-beneficiaire/notifications"],
   [administrator, "/espace-admin/ateliers"], [agendaAgent, "/espace-pro/ateliers"], ["beneficiary", "/espace-beneficiaire/ateliers"],
-  [administrator, "/espace-admin/satisfaction"], [administrator, "/espace-admin/satisfaction/questionnaire"], [administrator, "/espace-admin/temoignages"], ["beneficiary", "/espace-beneficiaire/avis"],
+  [administrator, "/espace-admin/satisfaction"], [administrator, "/espace-admin/satisfaction/questionnaire"], [administrator, "/espace-admin/temoignages"], [administrator, "/espace-admin/annonces"], ["beneficiary", "/espace-beneficiaire/avis"],
 ];
 
 /** Problèmes d'accessibilité trouvés dans la page affichée (exécuté dans le navigateur). */

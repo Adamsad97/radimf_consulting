@@ -124,8 +124,8 @@ test("l'administrateur envoie le questionnaire par e-mail aux présents d'un ate
   await dialog.getByLabel("Un bénéficiaire").check();
   await dialog.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(dialog).toContainText("Choisissez un bénéficiaire qui a une adresse e-mail.");
-  await dialog.getByRole("searchbox").fill("Ibrahim Diop");
-  await dialog.getByRole("button", { name: /Ibrahim Diop/ }).click();
+  await dialog.getByRole("searchbox").fill("Mory Kouyaté");
+  await dialog.getByRole("button", { name: /Mory Kouyaté/ }).click();
   await expect(dialog).toContainText("1 personne recevra l'e-mail.");
   await dialog.getByRole("button", { name: "Envoyer à 1 personne" }).click();
   await expect(page.getByText("Questionnaire envoyé par e-mail à 1 personne.")).toBeVisible();

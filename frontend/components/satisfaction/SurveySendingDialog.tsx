@@ -88,7 +88,7 @@ function SurveySendingForm({ titleId, workshops, message, onClose, onSent }: Pro
         {recipientCount > 0 ? `${nombre(recipientCount, "personne recevra", "personnes recevront")} l'e-mail.`
           : beneficiary && recipientType === "beneficiary" ? `${getFullName(beneficiary)} n'a pas d'adresse e-mail.` : "Aucun destinataire pour le moment."}
       </p>
-      <div className="annonce-apercu">
+      <div className="preview-box">
         <p className="recherche-label">E-mail envoyé (modifiable dans Paramétrage › Messages automatiques)</p>
         <div className="envoi-corps">
           <strong>{apercu(message.subject)}</strong>

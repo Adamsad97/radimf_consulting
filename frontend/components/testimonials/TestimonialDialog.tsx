@@ -88,7 +88,7 @@ function TestimonialForm({ testimonial, titleId, onClose, onSaved }: Omit<Props,
           <textarea id={`${fieldId}-text`} rows={4} maxLength={500} value={text} onChange={(event) => { setText(event.target.value); setError(null); }} />
         </Champ>
         {testimonial && testimonial.originalText !== text && (
-          <div className="annonce-apercu testimonial-original">
+          <div className="preview-box testimonial-original">
             <p className="recherche-label">Texte d&apos;origine</p>
             <p className="envoi-corps">{testimonial.originalText}</p>
             <button type="button" className="file-action" onClick={() => confirmation.demander({
