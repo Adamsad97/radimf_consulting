@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
-import { io } from "next/cache";
 import { Suspense } from "react";
-import MesRendezVous from "@/components/rendez-vous/MesRendezVous";
+import MyAppointmentsContent from "@/components/my-appointments/MyAppointmentsContent";
+import Message from "@/components/ui/Message";
 
 export const metadata: Metadata = {
   title: "Mes rendez-vous",
 };
 
-/** Next.js 16 (Cache Components) : `await io()` avant `new Date()`, dans <Suspense>. */
-async function RendezVousDuMoment() {
-  await io();
-  return <MesRendezVous maintenant={new Date().toISOString()} />;
-}
-
-export default function MesRendezVousPage() {
+export default function MyAppointmentsPage() {
   return (
     <>
       <h2>Mes rendez-vous</h2>
-      <Suspense>
-        <RendezVousDuMoment />
+      <Suspense fallback={<Message type="info">Chargement…</Message>}>
+        <MyAppointmentsContent />
       </Suspense>
     </>
   );

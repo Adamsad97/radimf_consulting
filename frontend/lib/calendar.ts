@@ -6,8 +6,8 @@ const parisDateTimeFormat = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
 export const getToday = () => parisDayFormat.format(new Date());
-/** Heure de l'agence, « 2027-01-05 09:30 » : ce format se compare directement, comme du texte. */
-export const getCurrentDateTime = () => parisDateTimeFormat.format(new Date());
+/** Heure de l'agence, « 2027-01-05 09:30 » : ce format se compare directement, comme du texte. `hoursAhead` : dans combien d'heures. */
+export const getCurrentDateTime = (hoursAhead = 0) => parisDateTimeFormat.format(new Date(Date.now() + hoursAhead * 60 * 60 * 1000));
 
 /** `dayCount` : 7 pour la semaine suivante, -7 pour la précédente. */
 export const shiftDay = (day: string, dayCount: number) =>

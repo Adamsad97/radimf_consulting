@@ -3,7 +3,7 @@ import ApiFailureMessage from "@/components/ui/ApiFailureMessage";
 import Message from "@/components/ui/Message";
 import { callApi } from "@/lib/api-client";
 import type { Agent, Appointment } from "@/lib/appointments";
-import type { WeekDay } from "@/lib/availability";
+import type { PublicSettings } from "@/lib/public-settings";
 import { fetchCurrentAccount } from "@/lib/session";
 import type { StaffAccount } from "@/lib/staff-accounts";
 
@@ -22,7 +22,7 @@ export default async function AgendaContent({ openedAppointmentId }: Props) {
   const canManageOtherAgendas = isAdministrator || agentPermissions.includes("manage_other_agendas");
 
   const [settings, reasons, activeAgents, staffAccounts, openedAppointment] = await Promise.all([
-    callApi<{ openingHours: { days: WeekDay[] } }>("GET", "/public-settings"),
+    callApi<PublicSettings>("GET", "/public-settings"),
     callApi<{ value: { reasons: string[] } }>("GET", "/settings/appointment-cancellation-reasons"),
     callApi<Agent[]>("GET", "/appointments/agents"),
     isAdministrator ? callApi<StaffAccount[]>("GET", "/staff-accounts") : null,

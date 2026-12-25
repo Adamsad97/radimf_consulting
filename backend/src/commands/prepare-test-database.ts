@@ -59,6 +59,8 @@ const AGENDA_AGENT_ID = '00000000-0000-4000-8000-000000000040';
 const AGENDA_BENEFICIARY_IDS = [41, 42, 43].map(
   (number) => `00000000-0000-4000-8000-0000000000${number}`,
 );
+/** Tests de « Mes rendez-vous » : une bénéficiaire qui se connecte, avec des rendez-vous à venir, imminent et passé. */
+const BOOKING_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000044';
 const LEFT_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000030';
 const OTHER_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000031';
 const FOLLOWED_BENEFICIARY = {
@@ -227,6 +229,15 @@ const TEST_ACCOUNTS: Partial<UserAccount>[] = [
     phoneNumber: `060000005${index}`,
     referentAgentId: AGENDA_AGENT_ID,
   })),
+  {
+    id: BOOKING_BENEFICIARY_ID,
+    role: UserRole.Beneficiary,
+    firstName: 'Nina',
+    lastName: 'Faye',
+    email: 'nina@exemple.fr',
+    phoneNumber: '0600000060',
+    referentAgentId: AGENDA_AGENT_ID,
+  },
   // Non affectés, assez nombreux pour deux pages d'annuaire.
   ...['Adama', 'Bakary', 'Djénéba', 'Kadiatou', 'Lassana', 'Zoé'].map(
     (firstName, index) => ({
@@ -403,6 +414,27 @@ async function resetTestAppointments(dataSource: DataSource): Promise<void> {
       [AGENDA_BENEFICIARY_IDS[0], AGENDA_AGENT_ID, '09:00', '10:00'],
       [AGENDA_BENEFICIARY_IDS[1], AGENDA_AGENT_ID, '10:00', '11:00'],
       [AGENDA_BENEFICIARY_IDS[2], AGENDA_AGENT_ID, '00:00', '01:00', today],
+      [
+        BOOKING_BENEFICIARY_ID,
+        FOLLOWING_AGENT_ID,
+        '14:00',
+        '15:00',
+        addDays(monday, 1),
+      ],
+      [
+        BOOKING_BENEFICIARY_ID,
+        FOLLOWING_AGENT_ID,
+        '00:00',
+        '01:00',
+        addDays(today, 1),
+      ],
+      [
+        BOOKING_BENEFICIARY_ID,
+        FOLLOWING_AGENT_ID,
+        '10:00',
+        '11:00',
+        addDays(today, -2),
+      ],
     ].map(
       ([beneficiaryId, agentId, startTime, endTime, day = monday], index) => ({
         id: `00000000-0000-4000-8000-00000000005${index}`,

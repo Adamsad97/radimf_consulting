@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchAgentSlots } from "@/app/actions/appointments";
+import { fetchSlots } from "@/app/actions/appointments";
 import Message from "@/components/ui/Message";
-import { isSameSlot, type AgentSlotSearch, type DaySlots, type SlotChoice } from "@/lib/appointments";
+import { isSameSlot, type DaySlots, type SlotChoice, type SlotSearch } from "@/lib/appointments";
 import { countEmptyCells, formatMonth, getFirstBookingMonth, getMonthDays, shiftMonth, weekdayLabels } from "@/lib/calendar";
 import { formatLongDay, formatTime } from "@/lib/format-date-time";
 
 type Props = {
-  search: AgentSlotSearch;
+  search: SlotSearch;
   chosenSlot: SlotChoice | null;
   /** Un clic sur un créneau libre le retient aussitôt (utile au téléphone avec le bénéficiaire). */
   onChoose: (slot: SlotChoice) => void;
@@ -31,7 +31,7 @@ export default function SlotPicker({ search, chosenSlot, onChoose, onDayChange, 
 
   useEffect(() => {
     let isOutdated = false;
-    fetchAgentSlots(JSON.parse(searchText), `${month}-01`, lastDay).then((result) => {
+    fetchSlots(JSON.parse(searchText), `${month}-01`, lastDay).then((result) => {
       if (isOutdated) return;
       setError(result.error);
       if (result.error === null) setSlotsByMonth((previousSlots) => ({ ...previousSlots, [month]: result.data }));

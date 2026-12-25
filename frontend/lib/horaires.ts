@@ -1,23 +1,7 @@
-/**
- * Horaires d'ouverture de l'agence : source unique, définie par l'administrateur.
- * Ils fixent les jours et heures proposés à la prise de rendez-vous, et le cadre
- * dans lequel chaque agent place ses disponibilités.
- * Données fictives tant que le back-end n'est pas branché.
- */
+/** Horaires d'ouverture fictifs du paramétrage, tant que cet écran ne lit pas l'API. */
 
-import { estFerme } from "@/lib/fermetures";
-
-export type Plage = { id: string; debut: string; fin: string }; // « HH:MM »
-export type JourTravail = { jour: string; actif: boolean; plages: Plage[] };
-
-/** Jours de la semaine, dans l'ordre de getDay() (0 = dimanche). */
-const NOMS_JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-
-/** « HH:MM » → minutes depuis minuit. */
-export function enMinutes(heure: string): number {
-  const [heures, minutes] = heure.split(":").map(Number);
-  return heures * 60 + minutes;
-}
+type Plage = { id: string; debut: string; fin: string }; // « HH:MM »
+type JourTravail = { jour: string; actif: boolean; plages: Plage[] };
 
 const matin = (jour: string): Plage => ({ id: `${jour}-1`, debut: "09:00", fin: "12:00" });
 const apresMidi = (jour: string): Plage => ({ id: `${jour}-2`, debut: "14:00", fin: "17:00" });
@@ -31,14 +15,4 @@ const horaires: JourTravail[] = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendred
 export function horairesOuverture(): JourTravail[] {
   // TODO : récupérer les horaires d'ouverture via l'API.
   return horaires;
-}
-
-/** Plages d'ouverture d'une date, en minutes depuis minuit (vide si l'agence est fermée). */
-export function plagesDuJour(date: Date): Array<[number, number]> {
-  const jour = horaires.find((jourTravail) => jourTravail.jour === NOMS_JOURS[date.getDay()]);
-  if (!jour?.actif) return [];
-  // Fermeture exceptionnelle (jour férié, fermeture ponctuelle).
-  const dateIso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-  if (estFerme(dateIso)) return [];
-  return jour.plages.map((plage) => [enMinutes(plage.debut), enMinutes(plage.fin)]);
 }

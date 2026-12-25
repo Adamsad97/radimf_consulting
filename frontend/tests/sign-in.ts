@@ -8,13 +8,24 @@ export const agent: StaffMember = { staffCode: "27319485B" };
 /** Gère aussi les agendas de ses collègues. */
 export const agendaAgent: StaffMember = { staffCode: "63904718K" };
 
+/** Une adresse IP par test : l'API limite les connexions et les réservations par adresse. */
+export const setOwnIpAddress = (page: Page) =>
+  page.context().setExtraHTTPHeaders({ "X-Forwarded-For": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` });
+
 /** Ouvre une session, puis la page demandée. */
-export async function signInAsStaff(page: Page, { staffCode }: StaffMember, path: string) {
-  // Une adresse IP par test : l'API limite les essais de connexion par compte et par adresse.
-  await page.context().setExtraHTTPHeaders({ "X-Forwarded-For": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` });
-  await page.goto(`/connexion-pro?suite=${path}`);
+export const signInAsStaff = (page: Page, { staffCode }: StaffMember, path: string) => signIn(page, "/connexion-pro", staffCode, path);
+/** Nina Faye : des rendez-vous à venir, imminent et passé. La connexion ramène toujours dans son espace, d'où la seconde ouverture. */
+export async function signInAsBeneficiary(page: Page, path: string) {
+  await signIn(page, "/connexion", "nina@exemple.fr", "/espace-beneficiaire/rendez-vous");
+  await page.goto(path);
   await page.waitForLoadState("networkidle");
-  await page.locator('input[name="identifier"]').fill(staffCode);
+}
+
+async function signIn(page: Page, signInPath: string, identifier: string, path: string) {
+  await setOwnIpAddress(page);
+  await page.goto(`${signInPath}?suite=${path}`);
+  await page.waitForLoadState("networkidle");
+  await page.locator('input[name="identifier"]').fill(identifier);
   await page.locator('input[name="password"]').fill("Radimf2026!");
   await page.getByRole("button", { name: "Se connecter" }).click();
   // L'adresse de connexion contient aussi la page demandée : comparer le chemin seul.

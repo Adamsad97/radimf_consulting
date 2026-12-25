@@ -9,7 +9,8 @@ type Options = {
   /** Début de l'identifiant des champs dans la page. */
   fieldPrefix: string;
   initialValues?: Partial<ContactDetails>;
-  optionalField: "email" | "phoneNumber";
+  /** Sans lui, tous les champs sont obligatoires. */
+  optionalField?: "email" | "phoneNumber";
   /** Message affiché s'il manque un champ obligatoire. */
   missingText: string;
   examples?: Partial<Coordonnees>;
@@ -51,7 +52,7 @@ export function useContactDetailsForm({ fieldPrefix, initialValues = {}, optiona
     },
     fields: (
       <ChampsCoordonnees erreurs={fieldErrors} prefixe={fieldPrefix} valeurs={values} exemples={examples}
-        facultatifs={[optionalField === "email" ? "email" : "telephone"]}
+        facultatifs={optionalField && [optionalField === "email" ? "email" : "telephone"]}
         onChange={(fieldName, value) => {
           setValues((previousValues) => ({ ...previousValues, [fieldName]: value }));
           setError(null);

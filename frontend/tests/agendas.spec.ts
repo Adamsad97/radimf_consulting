@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { getTestDay, openCalendarDay } from "./calendar";
 import { readLatestEmail } from "./read-email";
 import { administrator, agendaAgent, agent, signInAsStaff } from "./sign-in";
 
@@ -8,14 +9,6 @@ import { administrator, agendaAgent, agent, signInAsStaff } from "./sign-in";
 test.describe.configure({ mode: "default" });
 test.beforeEach(() => test.slow());
 
-/** Jour de la semaine des rendez-vous de test (`weekday` : 0 pour lundi), comme dans prepare-test-database.ts. */
-function getTestDay(weekday: number) {
-  const day = new Date(`${new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date())}T12:00:00Z`);
-  day.setUTCDate(day.getUTCDate() + 14 - ((day.getUTCDay() + 6) % 7) + weekday);
-  const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { ...options, timeZone: "UTC" }).format(day);
-  return { iso: day.toISOString().slice(0, 10), month: format({ month: "long", year: "numeric" }), label: format({ dateStyle: "full" }) };
-}
-
 const dialog = (page: Page) => page.getByRole("dialog");
 const appointment = (page: Page, name: string) => page.locator(".agenda-appointment:visible", { hasText: name });
 
@@ -23,15 +16,6 @@ async function openTestWeek(page: Page) {
   await page.getByRole("button", { name: "Semaine suivante" }).click();
   await page.getByRole("button", { name: "Semaine suivante" }).click();
   await expect(page.locator(".agenda-grid:visible")).toHaveAttribute("aria-busy", "false");
-}
-
-/** Affiche un jour dans le calendrier des créneaux. */
-async function openCalendarDay(container: Locator, { month, label }: { month: string; label: string }) {
-  const calendar = container.locator(".calendar");
-  await expect(calendar).toHaveAttribute("aria-busy", "false");
-  if ((await calendar.locator(".calendar-title").innerText()).toLowerCase() !== month) await calendar.getByRole("button", { name: "Mois suivant" }).click();
-  await expect(calendar).toHaveAttribute("aria-busy", "false");
-  return calendar.getByRole("button", { name: label });
 }
 
 test("semaine type, créneau bloqué et absence retirent les créneaux proposés", async ({ page }) => {

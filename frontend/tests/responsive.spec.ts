@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { agendaAgent, signInAsStaff } from "./sign-in";
+import { agendaAgent, signInAsBeneficiary, signInAsStaff } from "./sign-in";
 
 /** Aucun débordement horizontal sur les pages des espaces (lancé aussi en mobile). */
 
@@ -9,6 +9,7 @@ const pages = [
   "/espace-pro",
   "/espace-pro/dossiers/RAD-2026-0142",
   "/espace-beneficiaire",
+  "/rendez-vous",
 ];
 
 async function expectNoOverflow(page: Page) {
@@ -23,10 +24,10 @@ for (const chemin of pages) {
   });
 }
 
-for (const path of ["/espace-pro/agendas", "/espace-pro/agendas/disponibilites", "/espace-pro/agendas/programmer"]) {
+for (const path of ["/espace-pro/agendas", "/espace-pro/agendas/disponibilites", "/espace-pro/agendas/programmer", "/espace-beneficiaire/rendez-vous"]) {
   test(`pas de débordement horizontal, connecté : ${path}`, async ({ page }) => {
     test.slow();
-    await signInAsStaff(page, agendaAgent, path);
+    await (path.startsWith("/espace-pro") ? signInAsStaff(page, agendaAgent, path) : signInAsBeneficiary(page, path));
     await page.reload();
     await expect(page.getByText("Chargement")).toHaveCount(0);
     await page.waitForLoadState("networkidle");

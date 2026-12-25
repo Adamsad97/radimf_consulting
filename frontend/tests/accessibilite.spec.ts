@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { administrator, agent, signInAsStaff, type StaffMember } from "./sign-in";
+import { administrator, agent, signInAsBeneficiary, signInAsStaff, type StaffMember } from "./sign-in";
 
 /**
  * Audit d'accessibilité écrit à la main (aucune librairie) : les règles essentielles des
@@ -15,14 +15,14 @@ const pages = [
 ];
 
 /** Pages lues dans l'API : vérifiées avec une session. */
-const signedInPages: [StaffMember, string][] = [
+const signedInPages: [StaffMember | "beneficiary", string][] = [
   [administrator, "/espace-admin/comptes"], [administrator, "/espace-admin/beneficiaires"],
   [administrator, "/espace-admin/beneficiaires/00000000-0000-4000-8000-000000000010"],
   [administrator, "/espace-admin/affectations"], [administrator, "/espace-admin/affectations/00000000-0000-4000-8000-000000000009"],
   [agent, "/espace-pro/beneficiaires"], [agent, "/espace-pro/beneficiaires/nouveau"],
   [agent, "/espace-pro/beneficiaires/00000000-0000-4000-8000-000000000012"],
   [agent, "/espace-pro/agendas"], [agent, "/espace-pro/agendas/disponibilites"], [agent, "/espace-pro/agendas/programmer"],
-  [administrator, "/espace-admin/agendas"],
+  [administrator, "/espace-admin/agendas"], ["beneficiary", "/espace-beneficiaire/rendez-vous"], ["beneficiary", "/rendez-vous"],
 ];
 
 /** Problèmes d'accessibilité trouvés dans la page affichée (exécuté dans le navigateur). */
@@ -82,10 +82,10 @@ for (const chemin of pages) {
   });
 }
 
-for (const [staffMember, path] of signedInPages) {
+for (const [person, path] of signedInPages) {
   test(`accessibilité, connecté : ${path}`, async ({ page }) => {
     test.slow();
-    await signInAsStaff(page, staffMember, path);
+    await (person === "beneficiary" ? signInAsBeneficiary(page, path) : signInAsStaff(page, person, path));
     // Après une navigation, Next.js garde la page précédente cachée dans le document : on contrôle la page seule.
     await page.reload();
     await expect(page.getByText("Chargement")).toHaveCount(0);

@@ -9,7 +9,8 @@ import { libelleDuree, libellePrix } from "@/lib/prestations";
 type Props = {
   serviceOffering: ServiceOffering;
   slot: SlotChoice;
-  person: PersonName & { email: string | null; phoneNumber: string | null };
+  /** Sans coordonnées pour une personne connectée : l'API les connaît déjà. */
+  person: PersonName & { email?: string | null; phoneNumber?: string | null };
   /** Lignes ajoutées après le contact (l'agent, côté espace agent). */
   children?: ReactNode;
   error: string | null;
@@ -20,6 +21,7 @@ type Props = {
 
 /** Dernière étape d'une prise de rendez-vous : récapitulatif avant confirmation. */
 export default function SummaryStep({ serviceOffering: { title, durationInMinutes, priceInCents }, slot, person, children, error, isSaving, onEdit, onConfirm }: Props) {
+  const contactDetails = [person.email, person.phoneNumber && formatPhoneNumber(person.phoneNumber.replace(/\s/g, ""))].filter(Boolean);
   return (
     <>
       <h2>Récapitulatif</h2>
@@ -28,9 +30,7 @@ export default function SummaryStep({ serviceOffering: { title, durationInMinute
       <LigneInfo label="Date"><strong>{formatLongDay(slot.day)}</strong></LigneInfo>
       <LigneInfo label="Heure"><strong>{formatTime(slot.startTime)}</strong></LigneInfo>
       <LigneInfo label="Nom"><strong>{getFullName(person)}</strong></LigneInfo>
-      <LigneInfo label="Contact">
-        <strong>{[person.email, person.phoneNumber && formatPhoneNumber(person.phoneNumber.replace(/\s/g, ""))].filter(Boolean).join(" · ") || "—"}</strong>
-      </LigneInfo>
+      {contactDetails.length > 0 && <LigneInfo label="Contact"><strong>{contactDetails.join(" · ")}</strong></LigneInfo>}
       {children}
       {error && <Message type="alerte">{error}</Message>}
       <div className="booking-actions">

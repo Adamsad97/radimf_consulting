@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { agendaAgent, signInAsStaff } from "./sign-in";
+import { agendaAgent, signInAsBeneficiary, signInAsStaff } from "./sign-in";
 
 /** Thème : préférence du système, choix gardé ; contrastes lisibles (WCAG AA) en mode clair et en mode sombre. */
 
@@ -96,6 +96,13 @@ for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as c
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await signInAsStaff(page, agendaAgent, "/espace-pro/agendas");
     await expect(page.locator(".agenda-appointment").first()).toBeVisible();
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+  });
+  test(`contrastes en mode ${theme}, connecté : /espace-beneficiaire/rendez-vous`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await signInAsBeneficiary(page, "/espace-beneficiaire/rendez-vous");
+    await expect(page.locator(".my-appointment").first()).toBeVisible();
     expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
   });
 }

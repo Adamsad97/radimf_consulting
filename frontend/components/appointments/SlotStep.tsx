@@ -1,11 +1,11 @@
 import SlotPicker from "@/components/appointments/SlotPicker";
 import Message from "@/components/ui/Message";
-import type { AgentSlotSearch, ServiceOffering, SlotChoice } from "@/lib/appointments";
+import type { ServiceOffering, SlotChoice, SlotSearch } from "@/lib/appointments";
 import { libelleDuree } from "@/lib/prestations";
 
 type Props = {
   serviceOffering: ServiceOffering;
-  search: AgentSlotSearch;
+  search: SlotSearch;
   chosenSlot: SlotChoice | null;
   /** Le créneau choisi avant vient d'être pris. */
   error: string | null;

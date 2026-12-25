@@ -147,27 +147,27 @@
   }
 
   /* Mes rendez-vous (espace bénéficiaire) */
-  .rdv-list {
+  .my-appointments {
     @apply mt-0 mb-6 flex list-none flex-col gap-3 p-0;
   }
 
-  .rdv {
+  .my-appointment {
     @apply flex flex-wrap items-center justify-between gap-4 rounded-xl border border-solid border-bordure bg-surface p-5;
   }
 
-  .rdv-infos {
+  .my-appointment-details {
     @apply min-w-0;
   }
 
-  .rdv-date {
+  .my-appointment-date {
     @apply mb-1 font-bold text-titre first-letter:uppercase;
   }
 
-  .rdv-meta {
+  .my-appointment-meta {
     @apply mb-2 text-petit text-gris;
   }
 
-  .rdv-actions {
+  .my-appointment-actions {
     @apply flex flex-wrap;
   }
 

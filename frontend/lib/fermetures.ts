@@ -21,11 +21,6 @@ export function listeFermetures(): Fermeture[] {
   return fermetures;
 }
 
-/** L'agence est-elle fermée ce jour-là (date AAAA-MM-JJ) ? */
-export function estFerme(dateIso: string): boolean {
-  return fermetures.some((fermeture) => fermeture.du <= dateIso && dateIso <= fermeture.au);
-}
-
 const versDateIsoDepuis = (annee: number, mois: number, jour: number) =>
   `${annee}-${String(mois).padStart(2, "0")}-${String(jour).padStart(2, "0")}`;
 

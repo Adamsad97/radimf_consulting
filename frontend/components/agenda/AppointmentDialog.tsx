@@ -3,9 +3,9 @@
 import { useId, useState } from "react";
 import { cancelAppointment, moveAppointment, reassignAppointment, recordAttendance } from "@/app/actions/appointments";
 import AppointmentDetails, { type AppointmentAction } from "@/components/agenda/AppointmentDetails";
-import MoveForm from "@/components/agenda/MoveForm";
 import ReassignForm from "@/components/agenda/ReassignForm";
 import CancellationForm from "@/components/appointments/CancellationForm";
+import MoveForm from "@/components/appointments/MoveForm";
 import Fenetre from "@/components/ui/Fenetre";
 import { appointmentStatusLabels, describeSlot, type Agent, type Appointment } from "@/lib/appointments";
 import { formatTime } from "@/lib/format-date-time";
@@ -53,7 +53,7 @@ function DialogContent({ appointment, titleId, viewerId, activeAgents, canReassi
 
   if (action === "move") {
     return (
-      <MoveForm {...formProps} appointmentId={id} agentId={agent.id} onBack={() => openAction(null)}
+      <MoveForm {...formProps} title="Déplacer le rendez-vous" search={{ agentId: agent.id, appointmentId: id }} backText="Retour" onBack={() => openAction(null)}
         onConfirm={(slot) => save(() => moveAppointment(id, slot), `${subject} déplacé au ${describeSlot(slot)}.`)} />
     );
   }
