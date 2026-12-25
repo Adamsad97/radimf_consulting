@@ -39,8 +39,8 @@ export default function Temoignages() {
   const differer = (millisecondes: number) => { repriseA.current = performance.now() + millisecondes; };
   const visibles = useTemoignages().filter((temoignage) => temoignage.visible).toSorted((premier, second) => second.quand.localeCompare(premier.quand));
   const nombre = visibles.length;
-  // Série d'origine + copies : assez de cartes (au moins 8) pour couvrir les écrans les plus larges pendant la boucle.
-  const series = 1 + Math.ceil(7 / Math.max(nombre, 1));
+  // Série d'origine + copies : assez de cartes (au moins 11) pour couvrir les écrans les plus larges pendant la boucle.
+  const series = 1 + Math.ceil(10 / Math.max(nombre, 1));
 
   useEffect(() => {
     const defilement = defilementRef.current;

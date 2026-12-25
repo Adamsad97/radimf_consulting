@@ -8,21 +8,23 @@
   .head {
     @apply mx-auto flex max-w-entete items-center justify-between gap-4 px-5.5 py-3.5;
     @apply max-tablette:flex-wrap;
-    @apply max-mobile:gap-2 max-mobile:px-4;
+    @apply max-mobile:gap-1.5 max-mobile:px-4;
   }
 
   /* Logo : emblème + nom */
   .brand {
     @apply flex cursor-pointer items-center gap-3 text-logo leading-none font-extrabold text-titre no-underline;
+    @apply max-mobile:gap-2 max-mobile:text-logo-mobile;
   }
 
   .brand-embleme {
     @apply size-11.5 shrink-0;
-    @apply max-mobile:size-10;
+    @apply max-mobile:size-9;
   }
 
   .brand small {
     @apply mt-2 block text-sous-logo tracking-surtitre text-brun;
+    @apply max-mobile:mt-1.5 max-mobile:tracking-wide;
   }
 
   /* Menu (ordinateur : en ligne ; mobile : liste ouverte par le bouton burger) */
@@ -33,6 +35,7 @@
 
   .site-nav.open {
     @apply max-tablette:flex max-tablette:w-full max-tablette:flex-col max-tablette:border-t max-tablette:border-solid max-tablette:border-ligne max-tablette:pt-2;
+    @apply max-tablette:max-h-menu-mobile max-tablette:flex-nowrap max-tablette:overflow-y-auto;
   }
 
   .site-nav a {
@@ -112,11 +115,11 @@
   /* Barre mobile : rendez-vous + bouton burger */
   .nav-mobile-bar {
     @apply hidden items-center gap-2;
-    @apply max-tablette:flex;
+    @apply max-tablette:flex max-mobile:gap-1.5;
   }
 
   .nav-cta-mobile {
-    @apply rounded-md bg-vert px-3 py-2.25 text-petit leading-bouton font-bold text-white no-underline dark:ring-1 dark:ring-titre;
+    @apply inline-flex items-center rounded-md bg-vert px-3 py-2.25 max-mobile:px-2 text-petit leading-bouton font-bold text-white no-underline dark:ring-1 dark:ring-titre;
   }
 
   .nav-cta-court {

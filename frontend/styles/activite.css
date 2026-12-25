@@ -3,7 +3,7 @@
 @layer components {
   /* Histogramme : une barre par période, la période en cours en vert plein */
   .histogramme {
-    @apply m-0;
+    @apply @container m-0;
   }
 
   .histogramme-zone {
@@ -43,7 +43,7 @@
   /* Écran étroit : une date sur deux (et toujours la période en cours) pour qu'elles ne se chevauchent pas */
   .histogramme-axe span:nth-child(even):not(.histogramme-libelle-courant),
   .histogramme-axe span:nth-last-child(2) {
-    @apply max-mobile:invisible;
+    @apply @max-lg:invisible;
   }
 
   .histogramme-libelle-courant {
@@ -56,8 +56,7 @@
   }
 
   .alerte {
-    @apply flex items-start gap-3 rounded-lg border-0 border-l-4 border-solid p-3;
-    @apply max-mobile:flex-wrap;
+    @apply flex flex-wrap items-start gap-3 rounded-lg border-0 border-l-4 border-solid p-3;
   }
 
   .alerte-urgent {
@@ -85,7 +84,7 @@
   }
 
   .alerte-texte {
-    @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    @apply flex min-w-0 flex-1 basis-48 flex-col gap-0.5;
   }
 
   .alerte-niveau {

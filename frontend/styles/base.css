@@ -2,7 +2,12 @@
 
 @layer base {
   body {
-    @apply m-0 bg-fond font-sans leading-texte text-encre;
+    @apply m-0 flex min-h-ecran flex-col bg-fond font-sans leading-texte text-encre wrap-break-word;
+  }
+
+  /* Page courte sur un grand écran : le pied de page reste en bas */
+  main {
+    @apply flex-1;
   }
 
   h1 {
@@ -90,7 +95,7 @@
   /* Grilles de cartes : 4 colonnes par défaut */
   .cards {
     @apply grid grid-cols-4 gap-4.5;
-    @apply max-tablette:grid-cols-2 max-mobile:grid-cols-1;
+    @apply max-ordinateur:grid-cols-2 max-mobile:grid-cols-1;
   }
 
   .cards-2 {
@@ -173,6 +178,15 @@
   /* Appel à l'action en bas de l'accueil : même couleur que le pied de page, qui le suit (un seul bloc) */
   .band {
     @apply bg-pied px-6 text-white;
+  }
+
+  /* Le bandeau reste collé au pied de page quand l'écran est plus haut que la page */
+  main:has(> .band) {
+    @apply flex flex-col;
+  }
+
+  main > .band {
+    @apply mt-auto;
   }
 
   /* Bandeau resserré, aligné sur le pied de page : texte à gauche, bouton à droite */

@@ -33,6 +33,8 @@ const ASSOCIATED_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000063';
 const LINK_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000064';
 /** Nina Faye (prepare-test-database.ts) : ses démarches, vues depuis son espace. */
 const ONLINE_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000044';
+/** Mariam Touré (insert-test-messages.ts). */
+const MESSAGING_BENEFICIARY_ID = '00000000-0000-4000-8000-000000000065';
 /** Inès Martin (prepare-test-database.ts) : consultée pour avis. */
 const COLLEAGUE_ID = '00000000-0000-4000-8000-000000000040';
 
@@ -120,6 +122,9 @@ const TEST_CASE_FILES: TestCaseFile[] = [
   { beneficiaryId: ONLINE_BENEFICIARY_ID, isClosed: true },
   // 112 : liens d'envoi sécurisé.
   { beneficiaryId: LINK_BENEFICIARY_ID },
+  // 113 et 114 : documents joints à un message.
+  { beneficiaryId: MESSAGING_BENEFICIARY_ID },
+  { beneficiaryId: MESSAGING_BENEFICIARY_ID },
 ];
 /** `lifetimeInDays` négatif : lien expiré. */
 const TEST_UPLOAD_LINKS = [
@@ -131,7 +136,7 @@ const TEST_UPLOAD_LINKS = [
 const RECEIVED_DOCUMENT_NAMES = ['Justificatif de domicile', 'Titre de séjour'];
 const AWAITED_DOCUMENT_NAME = "Photos d'identité";
 const STORAGE_KEY = '00000000-0000-4000-8000-000000000900';
-const PDF = `%PDF-1.4
+export const TEST_PDF = `%PDF-1.4
 1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj
@@ -170,7 +175,7 @@ export async function insertTestCaseFiles(
       STORAGE_KEY.replace(/\d{3}$/, String(number * 2 + position + 600)),
     );
     for (const storageKey of storageKeys)
-      await writeFile(join(documentsDirectory, storageKey), PDF);
+      await writeFile(join(documentsDirectory, storageKey), TEST_PDF);
 
     await dataSource.getRepository(CaseFile).save({
       id: caseFileId,
@@ -227,7 +232,7 @@ export async function insertTestCaseFiles(
         requestedDocumentId: requests[position].id,
         name: `${requests[position].name}.pdf`,
         mediaType: 'application/pdf',
-        sizeInBytes: PDF.length,
+        sizeInBytes: TEST_PDF.length,
         storageKey,
         channel: DocumentChannel.UploadLink,
       })),
@@ -239,7 +244,7 @@ export async function insertTestCaseFiles(
         requestedDocumentId: null,
         name: "Attestation d'hébergement.pdf",
         mediaType: 'application/pdf',
-        sizeInBytes: PDF.length,
+        sizeInBytes: TEST_PDF.length,
         storageKey: storageKeys[0],
         channel: DocumentChannel.UploadLink,
       });
@@ -280,7 +285,7 @@ async function insertContentsSeenOnline(
   const document = {
     caseFileId,
     mediaType: 'application/pdf',
-    sizeInBytes: PDF.length,
+    sizeInBytes: TEST_PDF.length,
   };
   await dataSource.getRepository(CaseFileDocument).insert([
     {

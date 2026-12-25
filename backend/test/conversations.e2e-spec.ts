@@ -293,7 +293,11 @@ describe('Conversations, notifications and automatic reminders', () => {
     expect(messages).toHaveLength(2);
     expect(messages[1]).toMatchObject({
       text: 'Voici',
-      attachment: { name: 'Bail signé.pdf', isDownloadable: false },
+      attachment: {
+        name: 'Bail signé.pdf',
+        mediaType: 'application/pdf',
+        isDownloadable: false,
+      },
     });
     await send(
       'get',

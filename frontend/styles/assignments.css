@@ -54,7 +54,7 @@
   }
 
   .reassignment-agent {
-    @apply min-w-60 flex-1;
+    @apply min-w-0 flex-1 basis-60;
   }
 
   .reassignment-agent select {

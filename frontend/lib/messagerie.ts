@@ -1,7 +1,4 @@
-/**
- * Messagerie du bénéficiaire connecté.
- * Données fictives tant que le back-end n'est pas branché.
- */
+/** Conversations fictives : ne servent plus qu'aux tableaux de bord, tant qu'ils ne sont pas branchés sur l'API. */
 
 import { enDatesDemo } from "@/lib/dates-demo";
 
@@ -16,7 +13,7 @@ type PieceJointe = {
   confidentielle?: boolean;
 };
 
-export type MessageConversation = {
+type MessageConversation = {
   id: string;
   /** « moi » = la personne connectée ; « autre » = son interlocuteur. */
   auteur: "moi" | "autre";
@@ -93,17 +90,4 @@ const conversations: Conversation[] = enDatesDemo([
 export function mesConversations(): Conversation[] {
   // TODO : récupérer les conversations du bénéficiaire connecté via l'API.
   return conversations;
-}
-
-const formatDateHeure = new Intl.DateTimeFormat("fr-FR", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
-/** Date et heure au format « 25 novembre 2026 à 10:12 ». */
-export function maintenantFormate(maintenant: Date): string {
-  return formatDateHeure.format(maintenant);
 }

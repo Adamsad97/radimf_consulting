@@ -40,6 +40,7 @@ export const menuPro: EspaceMenu = {
     { href: "/espace-pro/dossiers", label: "Dossiers", icone: "dossier" },
     { href: "/espace-pro/ateliers", label: "Mes ateliers", icone: "diplome" },
     { href: "/espace-pro/messagerie", label: "Messagerie", icone: "message" },
+    { href: "/espace-pro/notifications", label: "Notifications", icone: "cloche" },
     { href: "/espace-pro/securite", label: "Sécurité", icone: "cadenas" },
   ],
 };

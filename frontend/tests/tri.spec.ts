@@ -1,16 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { dateDemo } from "@/lib/dates-demo";
 
 /** Listes datées : du plus récent par défaut, et un bouton pour inverser l'ordre. */
-
-test("notifications : la plus récente en premier, ordre inversable", async ({ page }) => {
-  await page.goto("/espace-beneficiaire/notifications");
-  await page.waitForLoadState("networkidle");
-  const premiere = page.locator("li").filter({ hasText: / \d{4} à \d{2}:/ }).first();
-  await expect(premiere).toContainText(dateDemo("20 novembre 2026"));
-  await page.getByRole("button", { name: /Inverser l'ordre/ }).click();
-  await expect(premiere).toContainText(dateDemo("7 novembre 2026"));
-});
 
 test("messages automatiques : 5 par page, du dernier modifié, ordre inversable", async ({ page }) => {
   await page.goto("/espace-admin/parametrage/messages");

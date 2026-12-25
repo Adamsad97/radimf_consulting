@@ -85,7 +85,7 @@
   }
 
   .defilement-piste {
-    @apply flex w-max;
+    @apply mx-auto flex w-max;
   }
 
   .defilement-piste > .temoignage {

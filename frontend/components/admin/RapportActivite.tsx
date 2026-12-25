@@ -86,48 +86,52 @@ export default function RapportActivite({ maintenant }: { maintenant: string }) 
 
         <section className="rapport-section">
           <h4>Dossiers en cours, par type</h4>
-          <table className="tableau-stats">
-            <thead>
-              <tr><th scope="col">Type de dossier</th><th scope="col">Nombre</th><th scope="col">Part</th></tr>
-            </thead>
-            <tbody>
-              {types.map((type) => (
-                <tr key={type.libelle}>
-                  <th scope="row">{type.libelle}</th>
-                  <td>{type.valeur}</td>
-                  <td>{Math.round((type.valeur / totalTypes) * 100)} %</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr><th scope="row">Total</th><td>{totalTypes}</td><td>100 %</td></tr>
-            </tfoot>
-          </table>
+          <div className="tableau-defilant">
+            <table className="tableau-stats">
+              <thead>
+                <tr><th scope="col">Type de dossier</th><th scope="col">Nombre</th><th scope="col">Part</th></tr>
+              </thead>
+              <tbody>
+                {types.map((type) => (
+                  <tr key={type.libelle}>
+                    <th scope="row">{type.libelle}</th>
+                    <td>{type.valeur}</td>
+                    <td>{Math.round((type.valeur / totalTypes) * 100)} %</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr><th scope="row">Total</th><td>{totalTypes}</td><td>100 %</td></tr>
+              </tfoot>
+            </table>
+          </div>
         </section>
 
         {/* Document à imprimer : tous les agents, sans pagination. */}
         <section className="rapport-section">
           <h4>Activité des agents</h4>
-          <table className="tableau-stats">
-            <thead>
-              <tr>
-                <th scope="col">Agent</th><th scope="col">Bénéficiaires</th><th scope="col">Rendez-vous</th><th scope="col">Dossiers en cours</th>
-              </tr>
-            </thead>
-            <tbody>
-              {agents.map((agent) => (
-                <tr key={agent.nom}>
-                  <th scope="row">
-                    {agent.nom}
-                    {agent.etat !== "actif" && <span className="pill pill-a-faire pill-apres">{libellesEtat[agent.etat]}</span>}
-                  </th>
-                  <td>{agent.beneficiaires}</td>
-                  <td>{agent.rendezVous}</td>
-                  <td>{agent.dossiers}</td>
+          <div className="tableau-defilant">
+            <table className="tableau-stats">
+              <thead>
+                <tr>
+                  <th scope="col">Agent</th><th scope="col">Bénéficiaires</th><th scope="col">Rendez-vous</th><th scope="col">Dossiers en cours</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {agents.map((agent) => (
+                  <tr key={agent.nom}>
+                    <th scope="row">
+                      {agent.nom}
+                      {agent.etat !== "actif" && <span className="pill pill-a-faire pill-apres">{libellesEtat[agent.etat]}</span>}
+                    </th>
+                    <td>{agent.beneficiaires}</td>
+                    <td>{agent.rendezVous}</td>
+                    <td>{agent.dossiers}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       </article>
     </>

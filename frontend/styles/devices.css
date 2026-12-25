@@ -1,0 +1,100 @@
+/* Adaptation aux appareils : écrans tactiles, écrans très étroits, téléphones couchés, très grands écrans */
+
+@layer components {
+  /* Écran tactile (téléphone, tablette) : cibles assez grandes pour le doigt */
+  .file-action,
+  .btn,
+  .resend-button,
+  .site-nav a,
+  .sous-menu-titre,
+  .nav-cta-mobile,
+  .choix-theme,
+  .bouton-tri,
+  .pagination-fleche,
+  .sidebar-title,
+  .onglet {
+    @apply pointer-coarse:min-h-11;
+  }
+
+  .file-action,
+  .pagination-fleche,
+  .choix-theme {
+    @apply pointer-coarse:min-w-11 pointer-coarse:justify-center;
+  }
+
+  .sidebar-title {
+    @apply pointer-coarse:flex pointer-coarse:items-center;
+  }
+
+  .pagination-page,
+  .agenda-pagination-button {
+    @apply pointer-coarse:min-h-10 pointer-coarse:min-w-10;
+  }
+
+  .burger {
+    @apply pointer-coarse:size-11;
+  }
+
+  .foot-liens a {
+    @apply pointer-coarse:py-3;
+  }
+
+  /* Petits boutons : l'aspect ne change pas, seule la zone sensible s'agrandit */
+  .interrupteur,
+  .bouton-oeil,
+  .avertissement-fermer,
+  .tri-colonne {
+    @apply relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 pointer-coarse:after:content-[''];
+  }
+
+  /* Téléphone couché : peu de hauteur, l'en-tête défile avec la page */
+  .site-header {
+    @apply ecran-bas:static;
+  }
+
+  .site-nav.open {
+    @apply ecran-bas:max-h-none;
+  }
+
+  /* Écran très étroit (pliable fermé, petit téléphone) : les mots longs se coupent avec un tiret */
+  body {
+    @apply max-etroit:hyphens-auto;
+  }
+
+  .etape-modele input,
+  .ajout-ligne input {
+    @apply max-etroit:basis-full;
+  }
+}
+
+/* Champs tactiles : sous 16 px, l'iPhone et l'iPad zooment sur la page à chaque saisie */
+@layer utilities {
+  input:not([type="checkbox"], [type="radio"], [type="file"]),
+  select,
+  textarea {
+    @apply pointer-coarse:min-h-11 pointer-coarse:text-base;
+  }
+
+  input:is([type="checkbox"], [type="radio"]) {
+    @apply pointer-coarse:size-5;
+  }
+}
+
+/* Très grands écrans (incurvé, 4K, téléviseur) : tout le site s'agrandit, sans allonger les lignes de texte */
+@layer base {
+  html {
+    zoom: var(--screen-zoom);
+  }
+
+  @media (min-width: 2200px) and (min-height: 1200px) {
+    html {
+      --screen-zoom: 1.25;
+    }
+  }
+
+  @media (min-width: 3400px) and (min-height: 1700px) {
+    html {
+      --screen-zoom: 1.75;
+    }
+  }
+}

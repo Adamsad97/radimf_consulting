@@ -20,7 +20,7 @@
 @import "../styles/form.css";
 @import "../styles/appointments.css";
 @import "../styles/my-case-files.css";
-@import "../styles/messagerie.css";
+@import "../styles/messaging.css";
 @import "../styles/agenda.css";
 @import "../styles/availability.css";
 @import "../styles/beneficiaires.css";
@@ -34,3 +34,4 @@
 @import "../styles/annonces.css";
 @import "../styles/ateliers.css";
 @import "../styles/satisfaction.css";
+@import "../styles/devices.css";

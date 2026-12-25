@@ -18,8 +18,8 @@ type Props = {
   newBeneficiaryPath?: string;
   /** Page ouverte par un résultat : par défaut, la fiche de l'espace agent. */
   getResultPath?: (beneficiary: Beneficiary) => string;
-  /** Choix d'une personne sans quitter la page : remplace les liens et la page de création. */
-  selection?: { chosenBeneficiary: Beneficiary | null; onChoose: (beneficiary: Beneficiary) => void; onCreate: (name: PersonName) => void };
+  /** Choix d'une personne sans quitter la page : remplace les liens et la page de création ; sans `onCreate`, seule une personne déjà suivie se choisit. */
+  selection?: { chosenBeneficiary: Beneficiary | null; onChoose: (beneficiary: Beneficiary) => void; onCreate?: (name: PersonName) => void };
 };
 
 /** Recherche d'un bénéficiaire, avec création d'une fiche. Aucun nom n'est affiché avant la recherche. */
@@ -90,15 +90,17 @@ export default function BeneficiarySearch({
         </p>
       )}
 
-      <button type="button" className="file-action recherche-nouveau"
-        onClick={() => {
-          const name = { firstName, lastName: lastNameWords.join(" ") };
-          if (selection) return selection.onCreate(name);
-          rememberPrefill(name);
-          router.push(newBeneficiaryPath);
-        }}>
-        {isName && hasNoResult ? `+ Créer « ${searchedText} » comme nouveau bénéficiaire` : "+ Nouveau bénéficiaire"}
-      </button>
+      {(!selection || selection.onCreate) && (
+        <button type="button" className="file-action recherche-nouveau"
+          onClick={() => {
+            const name = { firstName, lastName: lastNameWords.join(" ") };
+            if (selection) return selection.onCreate?.(name);
+            rememberPrefill(name);
+            router.push(newBeneficiaryPath);
+          }}>
+          {isName && hasNoResult ? `+ Créer « ${searchedText} » comme nouveau bénéficiaire` : "+ Nouveau bénéficiaire"}
+        </button>
+      )}
     </div>
   );
 }

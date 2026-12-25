@@ -10,6 +10,10 @@
     @apply flex flex-col items-start gap-1 rounded-xl border border-solid border-bordure bg-surface p-5 text-encre no-underline;
   }
 
+  .case-file-card .conversation-head {
+    @apply flex-wrap;
+  }
+
   .case-file-card:hover {
     @apply border-sable;
   }

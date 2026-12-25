@@ -1,19 +1,23 @@
-/* Messagerie et notifications (espace bénéficiaire) */
+/* Messagerie et notifications (bénéficiaires et agents) */
 
 @layer components {
   /* Liste des conversations + fil */
-  .messagerie {
-    @apply mt-5 grid grid-cols-messagerie overflow-hidden rounded-xl border border-solid border-bordure;
+  .messaging {
+    @apply mt-5 grid grid-cols-messaging overflow-hidden rounded-xl border border-solid border-bordure;
     @apply max-tablette:grid-cols-1;
   }
 
-  .conversations {
-    @apply m-0 list-none border-r border-solid border-bordure bg-fond p-0;
+  .conversation-column {
+    @apply min-w-0 border-r border-solid border-bordure bg-fond;
     @apply max-tablette:border-r-0;
   }
 
+  .conversations {
+    @apply m-0 list-none p-0;
+  }
+
   /* Sur mobile : la liste, ou bien le fil ouvert */
-  .messagerie-ouverte .conversations {
+  .messaging-open .conversation-column {
     @apply max-tablette:hidden;
   }
 
@@ -31,117 +35,121 @@
     @apply border-l-4 border-l-titre bg-surface pl-3;
   }
 
-  .conversation-haut {
+  .conversation-head {
     @apply flex items-center justify-between gap-2;
   }
 
-  .conversation-sujet {
+  .conversation-subject {
     @apply font-bold text-titre;
   }
 
-  .conversation-meta {
+  .conversation-details {
     @apply text-petit text-gris;
   }
 
-  .conversation-extrait {
+  .conversation-excerpt {
     @apply truncate text-petit text-encre;
   }
 
   /* Pastille du nombre de non-lus */
-  .badge {
+  .unread-badge {
     @apply inline-flex min-w-5 items-center justify-center rounded-pastille bg-sable px-1.5 text-surtitre font-bold text-texte-bouton;
   }
 
   /* Fil d'une conversation */
-  .fil,
-  .fil-vide {
+  .thread,
+  .thread-empty {
     @apply flex min-w-0 flex-col bg-surface;
   }
 
-  .fil-vide {
+  .thread-empty {
     @apply justify-center p-5;
     @apply max-tablette:hidden;
   }
 
-  .fil-entete {
+  .thread-head {
     @apply border-b border-solid border-bordure px-5 py-3;
   }
 
-  .fil-retour {
+  .thread-back {
     @apply hidden cursor-pointer border-0 bg-transparent p-0;
     @apply max-tablette:inline-block;
   }
 
-  .fil-sujet {
+  .thread-subject {
     @apply mb-0;
   }
 
-  .bulles {
+  .message-bubbles {
     @apply m-0 flex max-h-100 list-none flex-col gap-3 overflow-y-auto p-5;
   }
 
-  .bulle {
+  .message-bubble {
     @apply max-w-4/5 self-start rounded-xl rounded-tl-sm border border-solid border-bordure bg-surface px-4 py-3;
   }
 
-  .bulle-moi {
+  .message-bubble-mine {
     @apply self-end rounded-xl rounded-tr-sm border-creme bg-creme;
   }
 
-  .bulle-auteur {
+  .message-author {
     @apply block text-petit text-gris;
   }
 
-  .bulle-texte {
+  .message-bubble-mine .message-author {
+    @apply text-gris-sur-teinte;
+  }
+
+  .message-text {
     @apply mt-1 mb-0 whitespace-pre-line;
   }
 
-  .bulle-piece {
+  .message-attachment {
     @apply mt-2;
   }
 
   /* Pièce jointe : télécharger ou voir dans le site */
-  .bulle-pieces {
+  .message-attachments {
     @apply mt-2 flex flex-wrap items-center gap-2;
   }
 
-  .bulle-pieces .bulle-piece {
+  .message-attachments .message-attachment {
     @apply mt-0;
   }
 
   /* Document transmis par le bénéficiaire : trace seulement, sans lien */
-  .bulle-piece-transmise {
+  .message-attachment-sent {
     @apply block text-petit font-bold text-titre;
   }
 
-  .redaction-aide {
+  .composer-help {
     @apply mt-2 mb-0;
   }
 
   /* Rédaction */
-  .redaction {
+  .composer {
     @apply border-t border-solid border-bordure p-4;
   }
 
-  .redaction textarea {
+  .composer textarea {
     @apply min-h-20 w-full rounded-champ border border-solid border-bordure-champ bg-surface px-3 py-2;
   }
 
-  .redaction textarea::placeholder {
+  .composer textarea::placeholder {
     @apply text-placeholder;
   }
 
   /* Pièce jointe choisie avant l'envoi */
-  .piece-jointe {
+  .chosen-attachment {
     @apply mt-2;
   }
 
-  .redaction-bas {
+  .composer-foot {
     @apply mt-2 flex flex-wrap items-center justify-between gap-2;
   }
 
   /* Notifications */
-  .notifications-entete {
+  .notifications-head {
     @apply mb-3 flex flex-wrap items-center justify-between gap-2;
   }
 
@@ -157,19 +165,19 @@
     @apply border-sable;
   }
 
-  .notification-non-lue {
+  .notification-unread {
     @apply border-l-4 border-l-sable bg-note;
   }
 
-  .notification-non-lue .notification-texte {
+  .notification-unread .notification-text {
     @apply font-bold;
   }
 
-  .notification-icone {
+  .notification-icon {
     @apply flex size-10 shrink-0 items-center justify-center rounded-full bg-fond text-intro;
   }
 
-  .notification-icone .icon {
+  .notification-icon .icon {
     @apply size-5;
   }
 }

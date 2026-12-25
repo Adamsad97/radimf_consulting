@@ -2,7 +2,7 @@
 
 @layer components {
   .maintenance {
-    @apply relative flex min-h-screen items-center justify-center overflow-hidden bg-maintenance px-6 py-16 text-white;
+    @apply relative flex min-h-ecran items-center justify-center overflow-hidden bg-maintenance px-6 py-16 text-white;
     @apply max-tablette:flex-col max-tablette:justify-start max-tablette:py-8;
     @apply max-mobile:px-4.5;
   }

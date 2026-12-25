@@ -60,10 +60,11 @@
   /* Interrupteur (toggle switch) : rail gris, vert une fois activé ; le curseur glisse */
   .interrupteur-ligne {
     @apply flex items-center gap-3 border-0 border-b border-solid border-ligne py-3.75;
+    @apply max-etroit:flex-wrap;
   }
 
   .interrupteur-libelle {
-    @apply flex flex-1 flex-col;
+    @apply flex flex-1 flex-col max-etroit:basis-full;
   }
 
   .interrupteur-detail {

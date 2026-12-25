@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
-import Messagerie from "@/components/messagerie/Messagerie";
-import { mesConversations } from "@/lib/messagerie";
+import { Suspense } from "react";
+import { BeneficiaryMessagingContent } from "@/components/messaging/MessagingContent";
+import Message from "@/components/ui/Message";
 
 export const metadata: Metadata = {
   title: "Messagerie",
 };
 
-export default function MessageriePage() {
+export default function MessagingPage() {
   return (
     <>
       <h2>Messagerie</h2>
-      <Messagerie conversationsInitiales={mesConversations()} />
+      <Suspense fallback={<Message type="info">Chargement…</Message>}>
+        <BeneficiaryMessagingContent />
+      </Suspense>
     </>
   );
 }

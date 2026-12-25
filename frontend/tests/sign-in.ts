@@ -22,8 +22,8 @@ export const setOwnIpAddress = (page: Page) =>
 /** Ouvre une session, puis la page demandée. */
 export const signInAsStaff = (page: Page, { staffCode }: StaffMember, path: string) => signIn(page, "/connexion-pro", staffCode, path);
 /** Nina Faye : des rendez-vous à venir, imminent et passé. La connexion ramène toujours dans son espace, d'où la seconde ouverture. */
-export async function signInAsBeneficiary(page: Page, path: string) {
-  await signIn(page, "/connexion", "nina@exemple.fr", "/espace-beneficiaire/rendez-vous");
+export async function signInAsBeneficiary(page: Page, path: string, email = "nina@exemple.fr") {
+  await signIn(page, "/connexion", email, "/espace-beneficiaire/rendez-vous");
   await page.goto(path);
   await page.waitForLoadState("networkidle");
 }

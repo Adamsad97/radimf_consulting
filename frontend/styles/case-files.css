@@ -37,7 +37,7 @@
   }
 
   .ajout-ligne input {
-    @apply min-w-0 flex-1 rounded-champ border border-solid border-bordure-champ bg-surface h-9.5 px-3 leading-tight;
+    @apply min-w-0 flex-1 basis-40 rounded-champ border border-solid border-bordure-champ bg-surface h-9.5 px-3 leading-tight;
   }
 
   .ajout-ligne input[type="date"] {

@@ -137,6 +137,7 @@ export class ConversationsService {
         sentAt: message.sentAt,
         attachment: message.attachmentName && {
           name: message.attachmentName,
+          mediaType: message.attachmentMediaType,
           sizeInBytes: message.attachmentSizeInBytes,
           isDownloadable: message.attachmentStorageKey !== null,
           ...(this.isViewerStaff &&

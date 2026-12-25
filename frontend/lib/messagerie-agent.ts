@@ -1,7 +1,4 @@
-/**
- * Conversations de l'agent connecté avec les bénéficiaires.
- * Données fictives tant que le back-end n'est pas branché.
- */
+/** Voir lib/messagerie.ts : tableau de bord de l'agent. */
 
 import type { Conversation } from "@/lib/messagerie";
 import { enDatesDemo } from "@/lib/dates-demo";

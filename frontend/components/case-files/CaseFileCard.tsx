@@ -10,7 +10,7 @@ export default function CaseFileCard({ caseFile }: { caseFile: CaseFileSummary }
   return (
     <li>
       <Link href={`/espace-pro/dossiers/${caseFile.id}`} className="case-file-card">
-        <span className="conversation-haut">
+        <span className="conversation-head">
           <span className="case-file-title">{caseFile.title}</span>
           {access === "invited" && <span className="pill pill-a-faire">Avis demandé</span>}
           {access === "substitute" && <span className="pill pill-neutre">Suppléance</span>}

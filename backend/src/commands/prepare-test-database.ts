@@ -22,6 +22,10 @@ import {
   TEST_CASE_FILE_ACCOUNTS,
 } from './insert-test-case-files.js';
 import {
+  resetTestMessages,
+  TEST_MESSAGING_ACCOUNTS,
+} from './insert-test-messages.js';
+import {
   addDays,
   getParisToday,
   getWeekdayIndex,
@@ -243,6 +247,7 @@ const TEST_ACCOUNTS: Partial<UserAccount>[] = [
     referentAgentId: AGENDA_AGENT_ID,
   },
   ...TEST_CASE_FILE_ACCOUNTS,
+  ...TEST_MESSAGING_ACCOUNTS,
   // Non affectés, assez nombreux pour deux pages d'annuaire.
   ...['Adama', 'Bakary', 'Djénéba', 'Kadiatou', 'Lassana', 'Zoé'].map(
     (firstName, index) => ({
@@ -463,6 +468,11 @@ try {
   await resetTestAccounts(dataSource);
   await resetTestActivity(dataSource);
   await insertTestCaseFiles(dataSource, environment.DOCUMENTS_DIRECTORY);
+  await resetTestMessages(
+    dataSource,
+    TEST_ACCOUNTS.flatMap(({ id }) => id ?? []),
+    environment.DOCUMENTS_DIRECTORY,
+  );
   await resetTestAppointments(dataSource);
 } finally {
   await dataSource.destroy();

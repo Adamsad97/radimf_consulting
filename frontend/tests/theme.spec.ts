@@ -76,7 +76,7 @@ function contrastesInsuffisants(): string[] {
 
 const pagesContraste = [
   "/", "/services", "/rendez-vous", "/contact", "/connexion", "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous",
-  "/depot/lien-de-test-consultation", "/espace-beneficiaire/messagerie", "/espace-pro",
+  "/depot/lien-de-test-consultation", "/espace-pro",
   "/espace-admin", "/espace-admin/comptes", "/espace-admin/journal", "/espace-admin/statistiques",
   "/espace-admin/ateliers", "/espace-admin/envois", "/espace-admin/securite", "/espace-admin/satisfaction", "/espace-admin/temoignages", "/espace-admin/parametrage",
 ];
@@ -113,6 +113,21 @@ for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as c
     expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
     await page.goto("/espace-beneficiaire/documents");
     await expect(page.locator(".file:visible").first()).toBeVisible();
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+  });
+  test(`contrastes en mode ${theme}, connecté : notifications du bénéficiaire`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await signInAsBeneficiary(page, "/espace-beneficiaire/notifications", "penda@exemple.fr");
+    await expect(page.locator(".notification").first()).toBeVisible();
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+  });
+  test(`contrastes en mode ${theme}, connecté : conversation de l'agent`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await signInAsStaff(page, agendaAgent, "/espace-pro/messagerie");
+    await page.locator(".conversation", { hasText: "Pièces à fournir" }).click();
+    await expect(page.locator(".message-bubble").first()).toBeVisible();
     expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
   });
   test(`contrastes en mode ${theme}, connecté : /espace-beneficiaire/rendez-vous`, async ({ page }) => {

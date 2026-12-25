@@ -10,8 +10,10 @@
   --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;
 
   /* Points de rupture de la maquette */
+  --breakpoint-etroit: 340px;
   --breakpoint-mobile: 540px;
   --breakpoint-tablette: 850px;
+  --breakpoint-ordinateur: 1024px;
 
   /* Largeurs maximales */
   --container-texte: 720px;
@@ -71,11 +73,16 @@
   --text-h3: 20px;
   --text-pied-titre: 20px;
   --text-logo: 27px;
+  --text-logo-mobile: 22px;
   --text-prix: 28px;
   --text-h2: 28px;
   --text-titre-page: 40px;
   --text-h1: clamp(32px, 5vw, 52px);
-  --text-h1-mobile: clamp(22px, 7vw, 34px);
+  --text-h1-mobile: clamp(18px, 6.6vw, 34px);
+
+  /* Menu mobile ouvert : il défile s'il dépasse la hauteur de l'écran, sous l'en-tête */
+  --spacing-ecran: calc(100dvh / var(--screen-zoom));
+  --spacing-menu-mobile: calc(100dvh - 8.5rem);
 
   /* Interlignes */
   --leading-texte: 1.6;
@@ -105,8 +112,8 @@
 
   /* Grilles */
   --grid-template-columns-hero: 1.4fr 0.6fr;
-  --grid-template-columns-tableau: 230px 1fr;
-  --grid-template-columns-messagerie: 280px 1fr;
+  --grid-template-columns-tableau: 230px minmax(0, 1fr);
+  --grid-template-columns-messaging: 280px 1fr;
 
   /* Titre du bandeau d'accueil : un reflet sable parcourt le texte blanc */
   --background-image-reflet: linear-gradient(
@@ -134,4 +141,12 @@
   /* Cartes de témoignage de l'accueil */
   --text-guillemet: 140px;
   --shadow-temoignage: 0 12px 28px #17372d33;
+}
+
+/* Téléphone couché : écran large mais très peu haut */
+@custom-variant ecran-bas (@media (max-height: 500px));
+
+/* Agrandissement du site sur les très grands écrans (devices.css) */
+:root {
+  --screen-zoom: 1;
 }

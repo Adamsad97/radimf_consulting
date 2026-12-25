@@ -19,11 +19,11 @@
   }
 
   .time-period-field {
-    @apply flex items-center gap-2 text-petit;
+    @apply flex max-w-full items-center gap-2 text-petit;
   }
 
   .time-period-field input {
-    @apply h-9.5 rounded-champ border border-solid border-bordure-champ bg-surface px-2 leading-tight;
+    @apply h-9.5 min-w-0 rounded-champ border border-solid border-bordure-champ bg-surface px-2 leading-tight;
   }
 
   /* Formulaire sur une ligne (créneau bloqué, absence) */

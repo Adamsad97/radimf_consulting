@@ -8,11 +8,29 @@
 
   /* Menu latéral */
   .sidebar {
-    @apply flex flex-col rounded-xl bg-vert p-5 text-white;
+    @apply flex flex-col rounded-xl bg-vert p-5 text-white max-tablette:py-3;
   }
 
   .sidebar-title {
     @apply font-bold text-white no-underline;
+  }
+
+  /* Téléphone et tablette : les liens se déplient avec le bouton, pour voir le contenu de la page en premier */
+  .sidebar-head {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  .sidebar-toggle {
+    @apply hidden min-h-11 cursor-pointer items-center gap-2 rounded-md border border-solid border-separateur bg-transparent px-3 text-petit font-bold text-white;
+    @apply max-tablette:inline-flex;
+  }
+
+  .sidebar-links {
+    @apply flex flex-col max-tablette:hidden;
+  }
+
+  .sidebar-links-open {
+    @apply max-tablette:mt-3 max-tablette:flex;
   }
 
   .sidebar-link {
@@ -39,6 +57,7 @@
   /* Ligne d'information */
   .mockrow {
     @apply flex justify-between gap-3.75 border-b border-solid border-ligne py-3.75;
+    @apply max-etroit:flex-wrap;
   }
 
   /* Case à cocher de confirmation */
