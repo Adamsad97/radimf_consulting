@@ -139,8 +139,8 @@
   --background-image-barre: linear-gradient(90deg, var(--color-sable), #ecd0ad);
 
   /* Cartes de témoignage de l'accueil */
-  --text-guillemet: 140px;
-  --shadow-temoignage: 0 12px 28px #17372d33;
+  --text-quote-mark: 140px;
+  --shadow-testimonial: 0 12px 28px #17372d33;
 }
 
 /* Téléphone couché : écran large mais très peu haut */

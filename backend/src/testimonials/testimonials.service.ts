@@ -62,7 +62,7 @@ export class TestimonialsService {
   async findPage({ isVisible, page, pageSize, order }: TestimonialSearch) {
     const testimonialRepository = this.dataSource.getRepository(Testimonial);
     const testimonials = await testimonialRepository.find({
-      where: { isVisible },
+      where: { ...(isVisible !== undefined && { isVisible }) },
       order: { receivedOn: order, createdAt: order },
       skip: (page - 1) * pageSize,
       take: pageSize,

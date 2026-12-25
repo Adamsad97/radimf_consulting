@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import CheminRadimf from "@/components/accueil/CheminRadimf";
 import FicheEntreprise from "@/components/accueil/FicheEntreprise";
-import Temoignages from "@/components/accueil/Temoignages";
 import Pictogramme from "@/components/icones/Pictogramme";
+import PublicTestimonials from "@/components/testimonials/PublicTestimonials";
 
 const engagements = [
   {
@@ -75,7 +76,9 @@ export default function HomePage() {
         </div>
       </div>
 
-      <Temoignages />
+      <Suspense>
+        <PublicTestimonials />
+      </Suspense>
 
       {/* Appel à l'action */}
       <div className="band">

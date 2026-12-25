@@ -84,11 +84,5 @@ export function renvoyer(envoiARenvoyer: Envoi, maintenant: string, adresse = en
   modifier(envoiARenvoyer.id, { statut: "attente", quand: maintenant, adresse, motifEchec: undefined, tentatives: envoiARenvoyer.tentatives + 1 });
 }
 
-/** Ajoute des messages au suivi (envoi manuel : enquête de satisfaction…). TODO : l'API les envoie et remplit le suivi. */
-export function ajouterEnvois(nouveaux: Envoi[]): void {
-  envois = [...nouveaux, ...envois];
-  abonnes.forEach((abonne) => abonne());
-}
-
 /** Annule un message encore en attente : il ne partira pas. TODO : via l'API. */
 export const annulerEnvoi = (id: string) => modifier(id, { statut: "annule" });

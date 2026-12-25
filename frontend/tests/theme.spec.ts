@@ -76,9 +76,9 @@ function contrastesInsuffisants(): string[] {
 
 const pagesContraste = [
   "/", "/services", "/rendez-vous", "/contact", "/connexion", "/espace-beneficiaire", "/espace-beneficiaire/rendez-vous",
-  "/depot/lien-de-test-consultation", "/espace-pro",
+  "/depot/lien-de-test-consultation", "/avis/avis-de-test-consultation", "/espace-pro",
   "/espace-admin", "/espace-admin/comptes", "/espace-admin/journal", "/espace-admin/statistiques",
-  "/espace-admin/envois", "/espace-admin/securite", "/espace-admin/satisfaction", "/espace-admin/temoignages", "/espace-admin/parametrage",
+  "/espace-admin/envois", "/espace-admin/securite", "/espace-admin/parametrage",
 ];
 
 for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as const) for (const chemin of pagesContraste) {
@@ -139,6 +139,17 @@ for (const [theme, colorScheme] of [["clair", "light"], ["sombre", "dark"]] as c
     await page.getByRole("tab", { name: /Terminées et annulées/ }).click();
     await page.locator(".workshop", { hasText: "Préparer son rendez-vous" }).getByRole("button", { name: /^Présences/ }).click();
     await expect(page.locator(".participant").first()).toBeVisible();
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+  });
+  test(`contrastes en mode ${theme}, connecté : satisfaction et témoignages`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await signInAsStaff(page, administrator, "/espace-admin/satisfaction");
+    await expect(page.locator(".comment-text").first()).toBeVisible();
+    await expect(page.locator(".barre").first()).toBeVisible();
+    expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
+    await page.goto("/espace-admin/temoignages");
+    await expect(page.locator(".testimonial-row").first()).toBeVisible();
     expect(await page.evaluate(contrastesInsuffisants)).toEqual([]);
   });
   test(`contrastes en mode ${theme}, connecté : /espace-beneficiaire/rendez-vous`, async ({ page }) => {

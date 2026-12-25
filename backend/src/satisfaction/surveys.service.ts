@@ -98,7 +98,7 @@ export class SurveysService {
     const questions = await this.getQuestions();
     const responses = await this.dataSource
       .getRepository(SurveyResponse)
-      .findBy({ subject });
+      .findBy({ ...(subject && { subject }) });
     const mainRatings = this.getMainRatings(questions, responses).filter(
       isRating,
     );
@@ -145,7 +145,10 @@ export class SurveysService {
     const questions = await this.getQuestions();
     const responses = await this.dataSource
       .getRepository(SurveyResponse)
-      .find({ where: { subject }, order: { answeredOn: order, id: order } });
+      .find({
+        where: { ...(subject && { subject }) },
+        order: { answeredOn: order, id: order },
+      });
     const mainRatings = this.getMainRatings(questions, responses);
     const comments = responses.flatMap(({ answers, ...response }, index) => {
       const rating = mainRatings[index];

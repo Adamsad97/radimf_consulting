@@ -1,0 +1,117 @@
+/* Témoignages : défilement de l'accueil, photo, liste et formulaire de l'administration */
+
+@layer components {
+  /* Témoignages de l'accueil : cartes blanches à bande verte (côté gauche), grand guillemet vert pâle en filigrane */
+  .testimonials-section {
+    @apply bg-fond;
+  }
+
+  .testimonials-section .wrap {
+    @apply pb-8 max-mobile:pb-6;
+  }
+
+  .testimonials-head {
+    @apply flex flex-wrap items-end justify-between gap-4;
+  }
+
+  .testimonials-arrows {
+    @apply flex gap-2;
+  }
+
+  /* Flèches précédent / suivant : comme celles de la pagination */
+  .testimonial-arrow {
+    @apply flex size-11 cursor-pointer items-center justify-center rounded-full border border-solid border-bordure-bouton bg-surface p-0 text-titre transition-colors;
+    @apply hover:border-titre hover:bg-pastille;
+  }
+
+  .testimonial-arrow .icon {
+    @apply size-5;
+  }
+
+  /* Défilement (déplacé en continu par le script, ou à la main / au doigt) ; fondu sur les bords */
+  .testimonial-carousel {
+    @apply relative overflow-x-auto pt-2 pb-8 fondu-bords sans-barre;
+  }
+
+  .testimonial-carousel-track {
+    @apply mx-auto flex w-max;
+  }
+
+  .testimonial-carousel-track > .testimonial {
+    @apply mr-4.5 w-90 max-mobile:w-72;
+  }
+
+  .testimonial-carousel-track > .testimonial-copy {
+    @apply motion-reduce:hidden;
+  }
+
+  .testimonial {
+    @apply relative m-0 flex flex-col gap-4 overflow-hidden border-l-6 border-l-vert bg-surface text-encre shadow-testimonial dark:border-l-titre;
+  }
+
+  .testimonial-quote-mark {
+    @apply pointer-events-none absolute -top-4 right-4 font-serif text-quote-mark leading-none text-vert/12 select-none dark:text-titre/20;
+  }
+
+  .testimonial-text {
+    @apply relative m-0 italic;
+  }
+
+  .testimonial-author {
+    @apply relative flex items-center gap-3 font-bold text-titre;
+  }
+
+  .testimonial-name {
+    @apply flex flex-col;
+  }
+
+  .testimonial-context {
+    @apply text-legende font-normal text-gris;
+  }
+
+  /* Photo du témoin (facultative) ou, à défaut, son initiale (ou une silhouette) */
+  .testimonial-photo {
+    @apply size-14 shrink-0 rounded-full object-cover;
+  }
+
+  .testimonial-photo-initial {
+    @apply flex items-center justify-center bg-pastille text-pied-titre font-bold text-titre;
+  }
+
+  .testimonial-photo-icon {
+    @apply size-7;
+  }
+
+  .photo-choice {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  /* Cercle cliquable du formulaire : ouvre le choix de la photo ; pastille appareil photo en bas à droite */
+  .photo-circle {
+    @apply relative cursor-pointer rounded-full transition-shadow hover:ring-2 hover:ring-sable;
+  }
+
+  .photo-circle .testimonial-photo {
+    @apply size-20;
+  }
+
+  .photo-choice:has(input:focus-visible) .photo-circle {
+    @apply outline-2 outline-offset-2 outline-titre outline-solid;
+  }
+
+  .photo-circle-badge {
+    @apply absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full border-2 border-solid border-surface bg-vert text-white dark:bg-pastille dark:text-titre;
+  }
+
+  .photo-circle-badge .icon {
+    @apply size-4;
+  }
+
+  .testimonial-original .file-action {
+    @apply m-3 mt-0;
+  }
+
+  .testimonial-row {
+    @apply flex-wrap;
+  }
+}

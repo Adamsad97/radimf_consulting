@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { fetchUpcomingSessions } from "@/app/actions/workshops";
+import DateSortButton from "@/components/ui/DateSortButton";
 import Message from "@/components/ui/Message";
 import Pagination from "@/components/ui/Pagination";
 import { useApiSearch } from "@/components/ui/useApiSearch";
 import Vide from "@/components/ui/Vide";
 import RegistrationDialog from "@/components/workshops/RegistrationDialog";
 import SessionCard from "@/components/workshops/SessionCard";
-import SessionSortButton from "@/components/workshops/SessionSortButton";
 import { isFull, SESSIONS_PER_PAGE, type UpcomingSessionFilters, type WorkshopSession } from "@/lib/workshops";
 
 const initialFilters: UpcomingSessionFilters = { search: "", order: "oldest", page: 1 };
@@ -24,7 +24,7 @@ export default function UpcomingSessions() {
   return (
     <>
       {confirmation && <Message type="succes">{confirmation}</Message>}
-      <SessionSortButton order={filters.order} onChange={(order) => change({ order })} />
+      <DateSortButton isUpcoming order={filters.order} onChange={(order) => change({ order })} />
       {page.sessions.length > 0 ? (
         <ul key={`${filters.order}-${filters.page}`} className="workshops liste-paginee">
           {page.sessions.map((session) => (

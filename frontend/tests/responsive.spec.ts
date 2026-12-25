@@ -11,6 +11,7 @@ const pages = [
   "/espace-pro",
   "/espace-beneficiaire",
   "/rendez-vous",
+  "/avis/avis-de-test-consultation",
 ];
 
 /** Pliable fermé, petit téléphone, Android, iPhone, téléphone couché, iPad, iPad couché, portable, écran incurvé, 4K. */
@@ -33,7 +34,7 @@ for (const chemin of pages) {
 }
 
 for (const path of ["/espace-pro/agendas", "/espace-pro/agendas/disponibilites", "/espace-pro/agendas/programmer", "/espace-beneficiaire/rendez-vous",
-  getMyCaseFilePath(109), "/espace-beneficiaire/documents", "/espace-pro/messagerie", "/espace-pro/notifications", "/espace-beneficiaire/deposer-une-piece", "/espace-beneficiaire/ateliers", "/espace-pro/ateliers"]) {
+  getMyCaseFilePath(109), "/espace-beneficiaire/documents", "/espace-pro/messagerie", "/espace-pro/notifications", "/espace-beneficiaire/deposer-une-piece", "/espace-beneficiaire/ateliers", "/espace-pro/ateliers", "/espace-beneficiaire/avis"]) {
   test(`pas de débordement horizontal, connecté : ${path}`, async ({ page }) => {
     test.slow();
     await (path.startsWith("/espace-pro") ? signInAsStaff(page, agendaAgent, path) : signInAsBeneficiary(page, path));
@@ -44,7 +45,7 @@ for (const path of ["/espace-pro/agendas", "/espace-pro/agendas/disponibilites",
   });
 }
 
-for (const [person, path] of [[caseFileAgent, "/espace-pro/dossiers"], [caseFileAgent, getCaseFilePath(103)], [administrator, "/espace-admin/dossiers"], [administrator, "/espace-admin/ateliers"]] as const) {
+for (const [person, path] of [[caseFileAgent, "/espace-pro/dossiers"], [caseFileAgent, getCaseFilePath(103)], [administrator, "/espace-admin/dossiers"], [administrator, "/espace-admin/ateliers"], [administrator, "/espace-admin/satisfaction"], [administrator, "/espace-admin/satisfaction/questionnaire"], [administrator, "/espace-admin/temoignages"]] as const) {
   test(`pas de débordement horizontal, listes : ${path}`, async ({ page }) => {
     test.slow();
     await signInAsStaff(page, person, path);

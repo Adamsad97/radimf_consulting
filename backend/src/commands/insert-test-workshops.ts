@@ -1,6 +1,7 @@
 import type { DataSource } from 'typeorm';
 import { addDays, getParisToday } from '../date-time/paris-time.js';
 import {
+  WorkshopAttendance,
   WorkshopRegistration,
   WorkshopSession,
 } from '../workshops/workshop.entity.js';
@@ -65,13 +66,28 @@ const TEST_SESSIONS = [
     participantNames: [],
     cancelledAt: new Date(),
   },
+  // Questionnaire à envoyer à la main : trop ancien pour l'envoi automatique.
+  {
+    title: 'Lire ses factures',
+    description: 'Comprendre chaque ligne.',
+    daysFromToday: -30,
+    capacity: 8,
+    facilitatorId: OTHER_FACILITATOR_ID,
+    participantNames: ['Aïda Camara', 'Lamine Sow'],
+    attendance: WorkshopAttendance.Present,
+  },
 ];
 
 export async function insertTestWorkshops(
   dataSource: DataSource,
 ): Promise<void> {
   const sessionRepository = dataSource.getRepository(WorkshopSession);
-  for (const { daysFromToday, participantNames, ...details } of TEST_SESSIONS) {
+  for (const {
+    daysFromToday,
+    participantNames,
+    attendance,
+    ...details
+  } of TEST_SESSIONS) {
     const { id: sessionId } = await sessionRepository.save({
       ...details,
       day: addDays(getParisToday(), daysFromToday),
@@ -91,7 +107,8 @@ export async function insertTestWorkshops(
           specialNeeds: index === 1 ? 'Accès en fauteuil roulant' : '',
           isAddedByAgency: index === 2,
           isReminderPending: daysFromToday > 0,
-          isSurveyPending: false,
+          attendance,
+          isSurveyPending: attendance === WorkshopAttendance.Present,
         };
       }),
     );

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cancelSession, countWorkshopSessions, fetchWorkshopSessions } from "@/app/actions/workshops";
+import DateSortButton from "@/components/ui/DateSortButton";
 import FenetreConfirmation from "@/components/ui/FenetreConfirmation";
 import Message from "@/components/ui/Message";
 import Pagination from "@/components/ui/Pagination";
@@ -11,7 +12,6 @@ import Vide from "@/components/ui/Vide";
 import ParticipantsDialog from "@/components/workshops/ParticipantsDialog";
 import SessionCard from "@/components/workshops/SessionCard";
 import SessionDialog, { type Facilitator } from "@/components/workshops/SessionDialog";
-import SessionSortButton from "@/components/workshops/SessionSortButton";
 import { nombre } from "@/lib/texte";
 import { isFull, SESSIONS_PER_PAGE, sessionTabs, type SessionFilters, type SessionTab, type StaffWorkshopSession } from "@/lib/workshops";
 
@@ -62,7 +62,7 @@ export default function WorkshopManagement({ facilitators }: { facilitators?: Fa
           </button>
         ))}
       </div>
-      <SessionSortButton order={filters.order} isUpcoming={filters.tab === "upcoming"} onChange={(order) => change({ order })} />
+      <DateSortButton order={filters.order} isUpcoming={filters.tab === "upcoming"} onChange={(order) => change({ order })} />
 
       {error && <Message type="alerte">{error}</Message>}
       {!page && !error && <Message type="info">Chargement des sessions…</Message>}

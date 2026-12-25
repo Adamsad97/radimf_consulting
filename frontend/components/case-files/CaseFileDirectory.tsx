@@ -2,8 +2,8 @@
 
 import { useId, useState } from "react";
 import { searchCaseFiles, transferCaseFile } from "@/app/actions/case-files";
-import CaseFileSortButton from "@/components/case-files/CaseFileSortButton";
 import TransferDialog from "@/components/case-files/TransferDialog";
+import DateSortButton from "@/components/ui/DateSortButton";
 import Message from "@/components/ui/Message";
 import Pagination from "@/components/ui/Pagination";
 import { useActionFeedback } from "@/components/ui/useActionFeedback";
@@ -53,7 +53,7 @@ export default function CaseFileDirectory({ agents, initialAgentId }: Props) {
             ))}
           </select>
         </div>
-        <CaseFileSortButton order={filters.order} onChange={(order) => change({ order })} />
+        <DateSortButton order={filters.order} onChange={(order) => change({ order })} />
       </div>
 
       {error && <Message type="alerte">{error}</Message>}

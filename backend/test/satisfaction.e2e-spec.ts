@@ -282,6 +282,21 @@ describe('Satisfaction, testimonials and announcements', () => {
       .getRepository(WorkshopRegistration)
       .insert([present, absent, unknown]);
     const target = { workshopSessionId: session.id };
+    const findWorkshop = async () =>
+      (
+        await send(
+          'get',
+          '/survey-invitations/workshops',
+          administrator,
+        ).expect(200)
+      ).body.find(({ id }: { id: string }) => id === session.id);
+    await send('get', '/survey-invitations/workshops', agent).expect(403);
+    expect(await findWorkshop()).toEqual({
+      id: session.id,
+      title: people.lastName,
+      day: yesterday,
+      recipientCount: 1,
+    });
     const { body } = await send(
       'post',
       '/survey-invitations',
@@ -289,6 +304,7 @@ describe('Satisfaction, testimonials and announcements', () => {
       target,
     ).expect(200);
     expect(body).toEqual({ recipientCount: 1 });
+    expect(await findWorkshop()).toBeUndefined();
     // Déjà envoyé : ni un second envoi à la main, ni l'envoi automatique du lendemain.
     await send('post', '/survey-invitations', administrator, target).expect(
       409,
@@ -347,6 +363,17 @@ describe('Satisfaction, testimonials and announcements', () => {
       expect.objectContaining({ comment: 'En retard', rating: 1 }),
     ]);
     expect(await readComments('good')).toEqual([]);
+    // Sans filtre : rendez-vous et ateliers ensemble.
+    const all = await send('get', '/survey-results', administrator).expect(200);
+    expect(all.body.responseCount).toBeGreaterThanOrEqual(after.responseCount);
+    const { body } = await send(
+      'get',
+      '/survey-comments?pageSize=100',
+      administrator,
+    ).expect(200);
+    expect(body.comments).toContainEqual(
+      expect.objectContaining({ label, comment: 'En retard' }),
+    );
   });
 
   it('publishes a testimonial only when the administrator decides', async () => {
@@ -358,6 +385,10 @@ describe('Satisfaction, testimonials and announcements', () => {
       text: `Très utile ${people.lastName}`,
     }).expect(204);
     expect(await findPublicTestimonial(id)).toBeUndefined();
+    const all = await send('get', '/testimonials', administrator).expect(200);
+    expect(all.body.testimonials).toContainEqual(
+      expect.objectContaining({ id, isVisible: false }),
+    );
     await send('put', `/testimonials/${id}/visibility`, administrator, {
       isVisible: true,
     }).expect(204);

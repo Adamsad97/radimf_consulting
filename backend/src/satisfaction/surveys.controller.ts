@@ -94,6 +94,11 @@ export class SurveyResultsController {
     return this.surveyInvitationsService.sendNow(target);
   }
 
+  @Get('survey-invitations/workshops')
+  findWorkshops() {
+    return this.surveyInvitationsService.findWorkshops();
+  }
+
   @Get('survey-results')
   getResults(@Query({ schema: subjectFilterSchema }) filter: SubjectFilter) {
     return this.surveysService.getResults(filter);

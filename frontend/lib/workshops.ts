@@ -1,3 +1,4 @@
+import type { DateOrder } from "@/components/ui/DateSortButton";
 import type { ContactDetails, PersonName } from "@/lib/person";
 
 /** Atelier à une date donnée. Les personnes inscrites après les `capacity` premières sont en liste d'attente. */
@@ -57,8 +58,7 @@ export type ReminderRecipients = keyof typeof reminderRecipients;
 
 export const sessionTabs = { upcoming: "À venir", past: "Terminées et annulées" };
 export type SessionTab = keyof typeof sessionTabs;
-export type SessionOrder = "newest" | "oldest";
-export type UpcomingSessionFilters = { search: string; order: SessionOrder; page: number };
+export type UpcomingSessionFilters = { search: string; order: DateOrder; page: number };
 export type SessionFilters = UpcomingSessionFilters & { tab: SessionTab };
 
 export const SESSIONS_PER_PAGE = 5;

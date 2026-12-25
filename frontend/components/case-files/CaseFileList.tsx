@@ -3,7 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { countCaseFiles, searchCaseFiles } from "@/app/actions/case-files";
 import CaseFileCard from "@/components/case-files/CaseFileCard";
-import CaseFileSortButton from "@/components/case-files/CaseFileSortButton";
+import DateSortButton from "@/components/ui/DateSortButton";
 import Message from "@/components/ui/Message";
 import Pagination from "@/components/ui/Pagination";
 import { useApiSearch } from "@/components/ui/useApiSearch";
@@ -44,7 +44,7 @@ export default function CaseFileList() {
       </label>
       <input id={searchId} type="search" className="recherche-champ" placeholder="Référence, démarche ou nom du bénéficiaire"
         value={filters.search} onChange={(event) => change({ search: event.target.value })} />
-      <CaseFileSortButton order={filters.order} onChange={(order) => change({ order })} />
+      <DateSortButton order={filters.order} onChange={(order) => change({ order })} />
 
       {error && <Message type="alerte">{error}</Message>}
       {!page && !error && <Message type="info">Chargement…</Message>}

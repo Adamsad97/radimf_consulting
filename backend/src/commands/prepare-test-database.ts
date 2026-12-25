@@ -25,6 +25,7 @@ import {
   resetTestMessages,
   TEST_MESSAGING_ACCOUNTS,
 } from './insert-test-messages.js';
+import { insertTestSatisfaction } from './insert-test-satisfaction.js';
 import { insertTestWorkshops } from './insert-test-workshops.js';
 import {
   addDays,
@@ -472,6 +473,7 @@ try {
   await resetTestAccounts(dataSource);
   await resetTestActivity(dataSource);
   await insertTestWorkshops(dataSource);
+  await insertTestSatisfaction(dataSource);
   await insertTestCaseFiles(dataSource, environment.DOCUMENTS_DIRECTORY);
   await resetTestMessages(
     dataSource,

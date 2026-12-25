@@ -111,6 +111,30 @@ export class SurveyInvitationsService {
     }
   }
 
+  /** Ateliers dont des personnes présentes n'ont pas encore reçu le questionnaire, du plus récent au plus ancien. */
+  async findWorkshops() {
+    const registrations = await this.dataSource
+      .getRepository(WorkshopRegistration)
+      .find({
+        where: {
+          attendance: WorkshopAttendance.Present,
+          isSurveyPending: true,
+        },
+        relations: { session: true },
+        order: { session: { day: 'DESC', startTime: 'DESC' } },
+      });
+    const workshops = new Map<
+      string,
+      { id: string; title: string; day: string; recipientCount: number }
+    >();
+    for (const { session } of registrations) {
+      const { id, title, day } = session;
+      const recipientCount = (workshops.get(id)?.recipientCount ?? 0) + 1;
+      workshops.set(id, { id, title, day, recipientCount });
+    }
+    return [...workshops.values()];
+  }
+
   /** Aux personnes présentes à un atelier qui ne l'ont pas encore reçu, ou à un bénéficiaire. */
   async sendNow(target: SurveyTarget): Promise<{ recipientCount: number }> {
     if (!(await this.hasQuestions()))
